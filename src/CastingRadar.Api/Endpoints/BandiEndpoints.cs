@@ -139,7 +139,8 @@ public static class BandiEndpoints
                 baseUrl: request.BaseUrl.Trim(),
                 priority: request.Priority is > 15 ? request.Priority.Value : 20,
                 isOfficial: request.IsOfficial ?? false,
-                isEnabled: true);
+                isEnabled: true,
+                regione: request.Regione?.Trim());
 
             await repo.AddAsync(source, ct);
             return Results.Created($"/api/bandi/sources/{Uri.EscapeDataString(source.Name)}", BandoSourceDto.FromEntity(source));
@@ -147,7 +148,7 @@ public static class BandiEndpoints
 
         group.MapPost("/scrape-p1", async (ScrapeBandiPhaseOneHandler handler, CancellationToken ct) =>
         {
-            var result = await handler.HandleAsync(1, 4, ct);
+            var result = await handler.HandleAsync(1, 4, "P1", ct);
             return Results.Ok(BandoScrapeResultDto.Create(
                 totalFound: result.TotalFound,
                 totalEligible: result.TotalEligible,
@@ -157,7 +158,7 @@ public static class BandiEndpoints
 
         group.MapPost("/scrape-p2", async (ScrapeBandiPhaseOneHandler handler, CancellationToken ct) =>
         {
-            var result = await handler.HandleAsync(10, 19, ct);
+            var result = await handler.HandleAsync(10, 19, "P2", ct);
             return Results.Ok(BandoScrapeResultDto.Create(
                 totalFound: result.TotalFound,
                 totalEligible: result.TotalEligible,
@@ -167,7 +168,7 @@ public static class BandiEndpoints
 
         group.MapPost("/scrape-p3", async (ScrapeBandiPhaseOneHandler handler, CancellationToken ct) =>
         {
-            var result = await handler.HandleAsync(20, 99, ct);
+            var result = await handler.HandleAsync(20, 99, "P3", ct);
             return Results.Ok(BandoScrapeResultDto.Create(
                 totalFound: result.TotalFound,
                 totalEligible: result.TotalEligible,
@@ -271,7 +272,8 @@ public record CreateCuratedBandoSourceRequest(
     string Name,
     string BaseUrl,
     int? Priority,
-    bool? IsOfficial);
+    bool? IsOfficial,
+    string? Regione);
 
 public record UpdateBandoSourceRequest(string? BaseUrl, string? Regione);
 public record SetUserStatusRequest(string? Status);
