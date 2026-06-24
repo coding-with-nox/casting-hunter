@@ -1,15 +1,6 @@
 import { useEffect, useState } from 'react';
 import { castingApi } from '../api/castingApi';
-import type { BandiPlan, Bando, BandoKeywordExclusion, BandoScrapeResult, BandoSource, TeatroContact, TeatroScrapeResult } from '../api/types';
-
-const FALLBACK_PLAN: BandiPlan = {
-  status: 'Planning locale',
-  summary: 'Roadmap iniziale per integrare i bandi di concorso artistici con fonti ufficiali, parsing PDF e classificazione per ente.',
-  priorityPlan: [],
-  extractionFlow: [],
-  issuerTypes: [],
-  sourceGroups: [],
-};
+import type { Bando, BandoKeywordExclusion, BandoScrapeResult, BandoSource, TeatroContact, TeatroScrapeResult } from '../api/types';
 
 type SortMode = 'recent' | 'deadline' | 'confidence';
 type ConfidenceFilter = 'all' | 'high' | 'medium' | 'low';
@@ -63,7 +54,6 @@ export function BandiPhase3() {
   const [bandiTab, setBandiTab] = useState<BandiTab>('dashboard');
 
   // Data
-  const [, setPlan] = useState<BandiPlan | null>(null);
   const [bandi, setBandi] = useState<Bando[]>([]);
   const [sources, setSources] = useState<BandoSource[]>([]);
   const [loading, setLoading] = useState(true);
@@ -121,17 +111,13 @@ export function BandiPhase3() {
     setLoading(true);
     const nextWarnings: string[] = [];
     try {
-      const [planResult, bandiResult, sourcesResult, exclusionsResult, contactsResult, regioniResult] = await Promise.allSettled([
-        castingApi.getBandiPlan(),
+      const [bandiResult, sourcesResult, exclusionsResult, contactsResult, regioniResult] = await Promise.allSettled([
         castingApi.getBandi(),
         castingApi.getBandiSources(),
         castingApi.getExclusions(),
         castingApi.getTeatroContacts(),
         castingApi.getTeatroRegioni(),
       ]);
-      setPlan(planResult.status === 'fulfilled' ? planResult.value : FALLBACK_PLAN);
-      if (planResult.status === 'rejected')
-        nextWarnings.push(planResult.reason instanceof Error ? planResult.reason.message : 'Piano bandi non disponibile');
       setBandi(bandiResult.status === 'fulfilled' ? bandiResult.value : []);
       if (bandiResult.status === 'rejected')
         nextWarnings.push(bandiResult.reason instanceof Error ? bandiResult.reason.message : 'Archivio bandi non disponibile');
