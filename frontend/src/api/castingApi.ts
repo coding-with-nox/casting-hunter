@@ -153,7 +153,7 @@ export const castingApi = {
     return request<void>(`/bandi/sources/${id}`, { method: 'DELETE' });
   },
 
-  createCuratedBandoSource(data: { name: string; baseUrl: string; priority?: number; isOfficial?: boolean }): Promise<BandoSource> {
+  createCuratedBandoSource(data: { name: string; baseUrl: string; priority?: number; isOfficial?: boolean; regione?: string }): Promise<BandoSource> {
     return request<BandoSource>('/bandi/sources/curated', {
       method: 'POST',
       body: JSON.stringify(data),
