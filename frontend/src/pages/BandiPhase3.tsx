@@ -63,7 +63,7 @@ export function BandiPhase3() {
   const [bandiTab, setBandiTab] = useState<BandiTab>('dashboard');
 
   // Data
-  const [plan, setPlan] = useState<BandiPlan | null>(null);
+  const [, setPlan] = useState<BandiPlan | null>(null);
   const [bandi, setBandi] = useState<Bando[]>([]);
   const [sources, setSources] = useState<BandoSource[]>([]);
   const [loading, setLoading] = useState(true);
@@ -88,8 +88,8 @@ export function BandiPhase3() {
   const [sortMode, setSortMode] = useState<SortMode>('recent');
   const [confidenceFilter, setConfidenceFilter] = useState<ConfidenceFilter>('all');
   const [onlyPublic, setOnlyPublic] = useState(false);
-  const [hideExcluded, setHideExcluded] = useState(true);
   const [userStatusFilter, setUserStatusFilter] = useState<UserStatusFilter>('all');
+  const [onlyActorial, setOnlyActorial] = useState(true);
 
   // Sources (impostazioni)
   const [regioneFilter, setRegioneFilter] = useState('all');
@@ -159,6 +159,7 @@ export function BandiPhase3() {
 
   const filteredBandi = [...bandi]
     .filter(b => {
+      if (onlyActorial && (b.discipline === 'Musica' || b.discipline === 'Danza')) return false;
       const hay = `${b.title} ${b.issuerName} ${b.role ?? ''} ${b.bodyText}`.toLowerCase();
       const needle = search.trim().toLowerCase();
       if (needle && !hay.includes(needle)) return false;
@@ -170,10 +171,9 @@ export function BandiPhase3() {
       if (confidenceFilter === 'medium' && (b.confidenceScore < 0.70 || b.confidenceScore >= 0.85)) return false;
       if (confidenceFilter === 'low' && b.confidenceScore >= 0.70) return false;
       if (onlyPublic && !b.isPublic) return false;
-      if (hideExcluded && b.userStatus === 'Escluso') return false;
-       if (userStatusFilter === 'Considerato' && b.userStatus !== 'Considerato') return false;
-       if (userStatusFilter === 'Escluso' && b.userStatus !== 'Escluso') return false;
-       return true;
+      if (userStatusFilter === 'Considerato' && b.userStatus !== 'Considerato') return false;
+      if (userStatusFilter === 'Escluso' && b.userStatus !== 'Escluso') return false;
+      return true;
     })
     .sort((l, r) => {
       if (sortMode === 'confidence') return l.confidenceScore - r.confidenceScore;
@@ -464,16 +464,16 @@ export function BandiPhase3() {
               </div>
               <div className="mt-3 flex flex-wrap items-center gap-3">
                 <label className="inline-flex items-center gap-2 rounded-lg border border-[#262626] bg-[#101010] px-3 py-2 text-sm text-[#d0d0d0]">
+                  <input type="checkbox" checked={onlyActorial} onChange={e => setOnlyActorial(e.target.checked)} className="accent-[#d4af37]" />
+                  Solo attoriali
+                </label>
+                <label className="inline-flex items-center gap-2 rounded-lg border border-[#262626] bg-[#101010] px-3 py-2 text-sm text-[#d0d0d0]">
                   <input type="checkbox" checked={onlyPublic} onChange={e => setOnlyPublic(e.target.checked)} className="accent-[#d4af37]" />
                   Solo pubblici
                 </label>
-                <label className="inline-flex items-center gap-2 rounded-lg border border-red-900/40 bg-red-900/10 px-3 py-2 text-sm text-red-300">
-                  <input type="checkbox" checked={hideExcluded} onChange={e => setHideExcluded(e.target.checked)} className="accent-red-500" />
-                  No esclusi
-                </label>
                 <button
                   type="button"
-                  onClick={() => { setSearch(''); setSourceFilter('all'); setIssuerTypeFilter('all'); setDisciplineFilter('all'); setStatusFilter('all'); setSortMode('recent'); setConfidenceFilter('all'); setOnlyPublic(false); setHideExcluded(false); setUserStatusFilter('all'); }}
+                  onClick={() => { setSearch(''); setSourceFilter('all'); setIssuerTypeFilter('all'); setDisciplineFilter('all'); setStatusFilter('all'); setSortMode('recent'); setConfidenceFilter('all'); setOnlyPublic(false); setUserStatusFilter('all'); setOnlyActorial(true); }}
                   className="rounded-lg border border-[#262626] bg-[#101010] px-3 py-2 text-sm text-[#d0d0d0] transition hover:border-[#d4af37]/40"
                 >
                   Reset filtri
@@ -481,8 +481,8 @@ export function BandiPhase3() {
               </div>
             </section>
 
-            {/* List + Detail */}
-            <section className="grid grid-cols-1 gap-5 xl:grid-cols-[1.1fr_0.9fr] items-start">
+            {/* List */}
+            <section>
               {/* List */}
               <div className="rounded-xl border border-[#1e1e1e] bg-[#141414] p-5">
                 <div className="mb-4 flex items-center justify-between">
@@ -563,24 +563,23 @@ export function BandiPhase3() {
                 )}
               </div>
 
-              {/* Detail */}
-              <div className="sticky top-0 rounded-xl border border-[#1e1e1e] bg-[#141414] p-5">
-                <div className="mb-4 flex items-center justify-between">
-                  <h3 className="text-xs font-semibold uppercase tracking-wider text-[#555]">Dettaglio</h3>
-                  {detailLoading && <span className="text-xs text-[#777]">Aggiornamento...</span>}
-                </div>
-                {!selectedBando ? (
-                  <div className="rounded-xl border border-dashed border-[#2a2a2a] bg-[#101010] px-4 py-6">
-                    <p className="text-sm text-[#7a7a7a]">Seleziona un bando dalla lista.</p>
-                  </div>
-                ) : (
-                  <div className="flex flex-col gap-4">
+            </section>
+            {selectedBando && (
+              <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4" role="dialog" aria-modal="true" onClick={closeDetail}>
+                <div className="max-h-[88vh] w-full max-w-3xl overflow-y-auto rounded-xl border border-[#2a2a2a] bg-[#141414] p-5 shadow-2xl" onClick={e => e.stopPropagation()}>
+                  <div className="mb-4 flex items-start justify-between gap-4">
                     <div>
-                      <h3 className="text-lg font-semibold text-[#f5f5f5] leading-snug">{selectedBando.title}</h3>
+                      <p className="text-xs uppercase tracking-[0.16em] text-[#555]">Dettaglio bando</p>
+                      <h3 className="mt-2 text-lg font-semibold leading-snug text-[#f5f5f5]">{selectedBando.title}</h3>
                       <p className="mt-1 text-sm text-[#8d8d8d]">{selectedBando.issuerName}</p>
                     </div>
+                    <button type="button" onClick={closeDetail} className="rounded-lg border border-[#333] px-3 py-1.5 text-sm text-[#aaa] hover:text-[#f5f5f5]">
+                      Chiudi
+                    </button>
+                  </div>
+                  {detailLoading && <p className="mb-3 text-xs text-[#777]">Aggiornamento...</p>}
 
-                    {/* Azioni valutazione */}
+                  <div className="flex flex-col gap-4">
                     <div className="flex gap-2">
                       <button
                         type="button"
@@ -591,7 +590,7 @@ export function BandiPhase3() {
                             : 'border-[#2a2a2a] bg-[#101010] text-[#777] hover:border-emerald-700/50 hover:text-emerald-300'
                         }`}
                       >
-                        ✓ Considera
+                        Considera
                       </button>
                       <button
                         type="button"
@@ -602,7 +601,7 @@ export function BandiPhase3() {
                             : 'border-[#2a2a2a] bg-[#101010] text-[#777] hover:border-red-800/50 hover:text-red-300'
                         }`}
                       >
-                        ✕ Escludi
+                        Escludi
                       </button>
                     </div>
 
@@ -614,6 +613,7 @@ export function BandiPhase3() {
 
                     <div className="flex flex-wrap gap-1.5 text-[11px]">
                       <span className={`rounded-md border px-2 py-0.5 ${getStatusTone(selectedBando.status)}`}>{selectedBando.status}</span>
+                      <span className={`rounded-md border px-2 py-0.5 ${getUserStatusTone(selectedBando.userStatus)}`}>{getUserStatusLabel(selectedBando.userStatus)}</span>
                       {selectedBando.discipline && <span className="rounded-md border border-sky-900/40 bg-sky-900/20 px-2 py-0.5 text-sky-200">{selectedBando.discipline}</span>}
                       <span className="rounded-md border border-[#2a2a2a] bg-[#171717] px-2 py-0.5 text-[#c9c9c9]">{selectedBando.issuerType}</span>
                       <span className="rounded-md border border-[#2a2a2a] bg-[#171717] px-2 py-0.5 text-[#c9c9c9]">{selectedBando.isPublic ? 'Pubblico' : 'Privato'}</span>
@@ -621,7 +621,7 @@ export function BandiPhase3() {
                       {selectedBando.role && <span className="rounded-md border border-[#2a2a2a] bg-[#171717] px-2 py-0.5 text-[#c9c9c9]">{selectedBando.role}</span>}
                     </div>
 
-                    <div className="grid grid-cols-2 gap-2">
+                    <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
                       <div className="rounded-xl border border-[#222] bg-[#101010] px-3 py-2">
                         <p className="text-[10px] uppercase tracking-[0.14em] text-[#666]">Fonte</p>
                         <p className="mt-1 text-sm text-[#f5f5f5]">{selectedBando.sourceName}</p>
@@ -640,19 +640,19 @@ export function BandiPhase3() {
                     <div className="flex flex-wrap gap-2">
                       <a href={selectedBando.sourceUrl} target="_blank" rel="noreferrer"
                         className="rounded-lg border border-[#d4af37]/40 bg-[#d4af37]/10 px-4 py-2 text-sm font-medium text-[#f3d67a] transition hover:bg-[#d4af37]/20">
-                        ↗ Pagina web
+                        Pagina web
                       </a>
                       {selectedBando.applicationUrl && (
                         <a href={selectedBando.applicationUrl} target="_blank" rel="noreferrer"
                           className="rounded-lg border border-[#2d6c4b]/40 bg-[#153323] px-4 py-2 text-sm font-medium text-emerald-200 transition hover:bg-[#1b432e]">
-                          ↓ PDF / Candidatura
+                          PDF / Candidatura
                         </a>
                       )}
                     </div>
                   </div>
-                )}
+                </div>
               </div>
-            </section>
+            )}
           </div>
         )}
 
