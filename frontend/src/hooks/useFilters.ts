@@ -1,8 +1,14 @@
 import { useState } from 'react';
 import type { CastingType, FilterState, SourceRegion } from '../api/types';
 
+export const ACTING_TYPES: CastingType[] = [
+  'Film', 'TV', 'Teatro', 'Pubblicità', 'Cortometraggio', 'Internazionale',
+];
+
+const DEFAULT_FILTER: FilterState = { types: ACTING_TYPES };
+
 export function useFilters(initial?: FilterState) {
-  const [filter, setFilter] = useState<FilterState>(initial ?? {});
+  const [filter, setFilter] = useState<FilterState>(initial ?? DEFAULT_FILTER);
 
   const setKeywords = (keywords: string) => setFilter(f => ({ ...f, keywords: keywords || undefined }));
   const toggleType = (type: CastingType) => setFilter(f => {
@@ -15,7 +21,7 @@ export function useFilters(initial?: FilterState) {
   });
   const setOnlyPaid = (onlyPaid: boolean) => setFilter(f => ({ ...f, onlyPaid }));
   const toggleShowHidden = () => setFilter(f => ({ ...f, showHidden: !f.showHidden }));
-  const reset = () => setFilter({});
+  const reset = () => setFilter(DEFAULT_FILTER);
 
   return { filter, setKeywords, toggleType, toggleRegion, setOnlyPaid, toggleShowHidden, reset };
 }
