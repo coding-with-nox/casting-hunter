@@ -14,7 +14,7 @@ const FALLBACK_PLAN: BandiPlan = {
 type SortMode = 'recent' | 'deadline' | 'confidence';
 type ConfidenceFilter = 'all' | 'high' | 'medium' | 'low';
 type UserStatusFilter = 'all' | 'Considerato' | 'Escluso';
-type BandiTab = 'dashboard' | 'contatti' | 'impostazioni';
+type BandiTab = 'dashboard' | 'contatti' | 'impostazioni' | 'internazionali';
 
 function formatDate(value: string | null) {
   if (!value) return 'Non indicata';
@@ -156,6 +156,10 @@ export function BandiPhase3() {
   const curatedSources = sources.filter(s => s.category.includes('P3'));
   const regioneOptions = Array.from(new Set(sources.map(s => s.regione).filter(Boolean) as string[])).sort((a, b) => a.localeCompare(b));
   const filteredSources = regioneFilter === 'all' ? sources : sources.filter(s => s.regione === regioneFilter);
+  const internationalSourceNames = new Set(
+    sources.filter(s => s.regione === 'International').map(s => s.name)
+  );
+  const internationalBandi = bandi.filter(b => internationalSourceNames.has(b.sourceName));
 
   const filteredBandi = [...bandi]
     .filter(b => {
@@ -345,7 +349,7 @@ export function BandiPhase3() {
       {/* Sub-tab bar */}
       <div className="flex-shrink-0 border-b border-[#1a1a1a] bg-[#0d0d0d] px-5">
         <div className="flex gap-0.5">
-          {(['dashboard', 'contatti', 'impostazioni'] as BandiTab[]).map(t => (
+          {(['dashboard', 'internazionali', 'contatti', 'impostazioni'] as BandiTab[]).map(t => (
             <button
               key={t}
               type="button"
@@ -356,7 +360,7 @@ export function BandiPhase3() {
                   : 'border-transparent text-[#555] hover:text-[#999]'
               }`}
             >
-              {t === 'dashboard' ? 'Dashboard' : t === 'contatti' ? 'Contatti' : 'Impostazioni'}
+              {t === 'dashboard' ? 'Dashboard' : t === 'internazionali' ? '🌍 Internazionali' : t === 'contatti' ? 'Contatti' : 'Impostazioni'}
             </button>
           ))}
         </div>
@@ -653,6 +657,101 @@ export function BandiPhase3() {
                 </div>
               </div>
             )}
+          </div>
+        )}
+
+        {/* ── INTERNAZIONALI ── */}
+        {bandiTab === 'internazionali' && (
+          <div className="p-6 flex flex-col gap-5">
+            {/* Header */}
+            <section className="grid grid-cols-2 gap-3 md:grid-cols-3">
+              <div className="rounded-xl border border-[#1e1e1e] bg-[#141414] p-4">
+                <p className="text-[10px] uppercase tracking-[0.16em] text-[#666]">Bandi internazionali</p>
+                <p className="mt-1 text-2xl font-semibold text-[#f5f5f5]">{internationalBandi.length}</p>
+              </div>
+              <div className="rounded-xl border border-emerald-800/30 bg-[#0d1a12] p-4">
+                <p className="text-[10px] uppercase tracking-[0.16em] text-emerald-600">Considerati</p>
+                <p className="mt-1 text-2xl font-semibold text-emerald-300">{internationalBandi.filter(b => b.userStatus === 'Considerato').length}</p>
+              </div>
+              <div className="rounded-xl border border-sky-900/30 bg-[#0d1322] p-4">
+                <p className="text-[10px] uppercase tracking-[0.16em] text-sky-600">Fonti attive</p>
+                <p className="mt-1 text-2xl font-semibold text-sky-300">{internationalSourceNames.size}</p>
+              </div>
+            </section>
+
+            {/* Note lingua */}
+            <div className="rounded-lg border border-sky-900/30 bg-sky-900/10 px-4 py-3 text-xs text-sky-300">
+              🌍 I bandi internazionali sono pubblicati in lingua originale (inglese, francese, ecc.).
+            </div>
+
+            {/* Lista */}
+            <section className="rounded-xl border border-[#1e1e1e] bg-[#141414] p-5">
+              <div className="mb-4 flex items-center justify-between">
+                <h3 className="text-xs font-semibold uppercase tracking-wider text-[#555]">Archivio internazionale</h3>
+                <p className="text-xs text-[#777]">{internationalBandi.length} risultati</p>
+              </div>
+              {internationalBandi.length === 0 ? (
+                <div className="rounded-xl border border-dashed border-[#2a2a2a] bg-[#101010] px-4 py-6">
+                  <p className="text-sm font-semibold text-[#f5f5f5]">Nessun bando internazionale</p>
+                  <p className="mt-1 text-sm text-[#7a7a7a]">Aggiungi fonti internazionali in Impostazioni → P3 (checkbox Internazionale), poi esegui lo scrape.</p>
+                </div>
+              ) : (
+                <div className="flex flex-col gap-3">
+                  {[...internationalBandi]
+                    .sort((a, b) => new Date(b.publishedAt ?? b.createdAt).getTime() - new Date(a.publishedAt ?? a.createdAt).getTime())
+                    .map(bando => (
+                      <div
+                        key={bando.id}
+                        role="button"
+                        tabIndex={0}
+                        onClick={() => setSelectedBandoId(bando.id)}
+                        onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') setSelectedBandoId(bando.id); }}
+                        className={`w-full rounded-xl border px-4 py-4 text-left transition cursor-pointer ${
+                          selectedBandoId === bando.id
+                            ? 'border-[#d4af37]/40 bg-[#15120a]'
+                            : bando.userStatus === 'Escluso'
+                              ? 'border-[#1e1010] bg-[#0d0808] opacity-50 hover:opacity-70'
+                              : bando.userStatus === 'Considerato'
+                                ? 'border-emerald-800/40 bg-[#0a110e] hover:border-emerald-700/50'
+                                : 'border-[#222] bg-[#101010] hover:border-[#343434]'
+                        }`}
+                      >
+                        <div className="flex items-start justify-between gap-4">
+                          <div className="min-w-0 flex-1">
+                            <div className="flex items-center gap-2 flex-wrap">
+                              <span className="text-[10px] rounded-full border border-sky-800/40 bg-sky-900/20 px-1.5 py-0.5 text-sky-300">🌍 Int'l</span>
+                              <p className="text-sm font-semibold text-[#f5f5f5]">{bando.title}</p>
+                              {bando.sourceUrl && (
+                                <a
+                                  href={bando.sourceUrl}
+                                  target="_blank"
+                                  rel="noreferrer"
+                                  onClick={e => e.stopPropagation()}
+                                  className="flex-shrink-0 rounded border border-[#333] bg-[#1a1a1a] px-1.5 py-0.5 text-[10px] text-[#aaa] hover:border-[#d4af37]/50 hover:text-[#f3d67a] transition-colors whitespace-nowrap"
+                                >
+                                  ↗ pagina
+                                </a>
+                              )}
+                            </div>
+                            <p className="mt-0.5 text-xs text-[#8a8a8a]">{bando.issuerName} — {bando.sourceName}</p>
+                            <p className="mt-2 text-xs text-[#9a9a9a]">{getPreview(bando.bodyText)}</p>
+                          </div>
+                          <div className={`min-w-[100px] rounded-xl border px-3 py-2 text-right flex-shrink-0 ${getDeadlineTone(bando.deadline)}`}>
+                            <p className="text-[10px] uppercase tracking-[0.14em]">Scadenza</p>
+                            <p className="mt-1 text-xs font-semibold">{formatDate(bando.deadline)}</p>
+                          </div>
+                        </div>
+                        <div className="mt-3 flex flex-wrap gap-1.5 text-[11px]">
+                          <span className={`rounded-md border px-2 py-0.5 ${getStatusTone(bando.status)}`}>{bando.status}</span>
+                          {bando.discipline && <span className="rounded-md border border-sky-900/40 bg-sky-900/20 px-2 py-0.5 text-sky-200">{bando.discipline}</span>}
+                          {bando.userStatus === 'Considerato' && <span className="rounded-md border border-emerald-700/40 bg-emerald-900/20 px-2 py-0.5 text-emerald-300">✓ Considerato</span>}
+                          {bando.userStatus === 'Escluso' && <span className="rounded-md border border-red-800/40 bg-red-900/20 px-2 py-0.5 text-red-300">✕ Escluso</span>}
+                        </div>
+                      </div>
+                    ))}
+                </div>
+              )}
+            </section>
           </div>
         )}
 
