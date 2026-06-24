@@ -55,8 +55,8 @@ public class Bando
             SourceName = sourceName,
             SourceUrl = sourceUrl,
             ApplicationUrl = applicationUrl,
-            PublishedAt = publishedAt,
-            Deadline = deadline,
+            PublishedAt = NormalizeUtc(publishedAt),
+            Deadline = NormalizeUtc(deadline),
             Location = location,
             Discipline = discipline,
             Role = role,
@@ -70,6 +70,18 @@ public class Bando
     }
 
     public void SetUserStatus(string? status) => UserStatus = status;
+
+    private static DateTime? NormalizeUtc(DateTime? value)
+    {
+        if (!value.HasValue)
+        {
+            return null;
+        }
+
+        return value.Value.Kind == DateTimeKind.Utc
+            ? value
+            : DateTime.SpecifyKind(value.Value, DateTimeKind.Utc);
+    }
 
     public static string ComputeHash(string title, string issuerName, string sourceUrl)
     {

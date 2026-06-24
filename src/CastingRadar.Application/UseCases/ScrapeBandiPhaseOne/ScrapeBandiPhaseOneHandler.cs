@@ -87,9 +87,9 @@ public class ScrapeBandiPhaseOneHandler(
     ];
 
     public Task<BandoScrapeResult> HandleAsync(CancellationToken ct = default) =>
-        HandleAsync(1, 4, ct);
+        HandleAsync(1, 4, "P1", ct);
 
-    public async Task<BandoScrapeResult> HandleAsync(int minPriority, int maxPriority, CancellationToken ct = default)
+    public async Task<BandoScrapeResult> HandleAsync(int minPriority, int maxPriority, string? categoryPrefix = null, CancellationToken ct = default)
     {
         var userExclusions = exclusionRepository is not null
             ? (await exclusionRepository.GetAllAsync(ct)).Select(e => e.Word).ToHashSet(StringComparer.OrdinalIgnoreCase)
@@ -97,6 +97,7 @@ public class ScrapeBandiPhaseOneHandler(
 
         var enabledSources = (await sourceRepository.GetAllAsync(ct))
             .Where(source => source.IsEnabled && source.Priority >= minPriority && source.Priority <= maxPriority)
+            .Where(source => categoryPrefix is null || source.Category.StartsWith(categoryPrefix, StringComparison.OrdinalIgnoreCase))
             .ToList();
 
         var scraperMap = scrapers.ToDictionary(scraper => scraper.SourceName, StringComparer.OrdinalIgnoreCase);
@@ -115,10 +116,7 @@ public class ScrapeBandiPhaseOneHandler(
             logger.LogInformation("Scraping bandi source {SourceName}", source.Name);
 
             var scrapeResult = await scraper.ScrapeAsync(source, ct);
-            var today = DateTime.UtcNow.Date;
-            var items = scrapeResult.Items
-                .Where(i => i.Deadline == null || i.Deadline.Value.Date >= today)
-                .ToList();
+            var items = scrapeResult.Items.ToList();
             touchedSources.Add(source.Name);
             totalFound += items.Count;
 
@@ -128,13 +126,17 @@ public class ScrapeBandiPhaseOneHandler(
             foreach (var item in items)
             {
                 var text = CleanText($"{item.Title} {item.BodyText}");
-                if (!IsArtistic(text) || userExclusions.Any(w => text.ToLowerInvariant().Contains(w)))
+                if (userExclusions.Any(w => text.ToLowerInvariant().Contains(w)))
                 {
                     continue;
                 }
 
-                totalEligible++;
-                sourceEligible++;
+                var isArtistic = IsArtistic(text);
+                if (isArtistic)
+                {
+                    totalEligible++;
+                    sourceEligible++;
+                }
 
                 var issuerName = item.IssuerName ?? InferIssuerName(source.Name, item.Title, item.BodyText);
                 var discipline = InferDiscipline(item.Title, item.BodyText);
@@ -205,8 +207,6 @@ public class ScrapeBandiPhaseOneHandler(
                 items = [];
             }
 
-            var todayC = DateTime.UtcNow.Date;
-            items = items.Where(i => i.Deadline == null || i.Deadline.Value.Date >= todayC).ToList();
             touchedSources.Add(source.Name);
             totalFound += items.Count;
 
@@ -216,13 +216,17 @@ public class ScrapeBandiPhaseOneHandler(
             foreach (var item in items)
             {
                 var text = CleanText($"{item.Title} {item.BodyText}");
-                if (!IsArtistic(text) || userExclusions.Any(w => text.ToLowerInvariant().Contains(w)))
+                if (userExclusions.Any(w => text.ToLowerInvariant().Contains(w)))
                 {
                     continue;
                 }
 
-                totalEligible++;
-                sourceEligibleC++;
+                var isArtistic = IsArtistic(text);
+                if (isArtistic)
+                {
+                    totalEligible++;
+                    sourceEligibleC++;
+                }
 
                 var issuerName = item.IssuerName ?? source.Name;
                 var discipline = InferDiscipline(item.Title, item.BodyText);

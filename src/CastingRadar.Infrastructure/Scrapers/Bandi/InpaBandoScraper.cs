@@ -11,6 +11,10 @@ namespace CastingRadar.Infrastructure.Scrapers.Bandi;
 public class InpaBandoScraper(IHttpClientFactory httpClientFactory, ILogger<InpaBandoScraper> logger)
     : BaseBandoScraper(httpClientFactory, logger)
 {
+    private const int ApiPageSize = 100;
+    private const int ApiMaxPages = 8;
+    private const int MaxApiItems = 800;
+
     public override string SourceName => "inPA - bandi e avvisi";
 
     protected override async Task<IEnumerable<ScrapedBandoItem>> ScrapeInternalAsync(BandoSource source, CancellationToken ct)
@@ -22,7 +26,7 @@ public class InpaBandoScraper(IHttpClientFactory httpClientFactory, ILogger<Inpa
         {
             return results
                 .DistinctBy(item => item.SourceUrl, StringComparer.OrdinalIgnoreCase)
-                .Take(25)
+                .Take(MaxApiItems)
                 .ToList();
         }
 
@@ -63,9 +67,13 @@ public class InpaBandoScraper(IHttpClientFactory httpClientFactory, ILogger<Inpa
         }
 
         using var client = CreateClient();
-        using var request = new HttpRequestMessage(HttpMethod.Post, $"{apiBaseUrl.TrimEnd('/')}/concorsi-smart/api/concorso-public-area/search-better?page=0&size=24")
+        var results = new List<ScrapedBandoItem>();
+
+        for (var page = 0; page < ApiMaxPages; page++)
         {
-            Content = new StringContent("""
+            using var request = new HttpRequestMessage(HttpMethod.Post, $"{apiBaseUrl.TrimEnd('/')}/concorsi-smart/api/concorso-public-area/search-better?page={page}&size={ApiPageSize}")
+            {
+                Content = new StringContent("""
                 {
                   "text": "",
                   "categoriaId": null,
@@ -82,19 +90,35 @@ public class InpaBandoScraper(IHttpClientFactory httpClientFactory, ILogger<Inpa
                   "enteRiferimentoName": ""
                 }
                 """, Encoding.UTF8, "application/json")
-        };
+            };
 
-        using var response = await client.SendAsync(request, ct);
-        if (!response.IsSuccessStatusCode)
-        {
-            return [];
+            using var response = await client.SendAsync(request, ct);
+            if (!response.IsSuccessStatusCode)
+            {
+                break;
+            }
+
+            var payload = await response.Content.ReadAsStringAsync(ct);
+            using var document = JsonDocument.Parse(payload);
+            var pageItems = ExtractItems(document.RootElement)
+                .DistinctBy(item => item.SourceUrl, StringComparer.OrdinalIgnoreCase)
+                .ToList();
+
+            if (pageItems.Count == 0)
+            {
+                break;
+            }
+
+            results.AddRange(pageItems);
+            if (pageItems.Count < ApiPageSize)
+            {
+                break;
+            }
         }
 
-        var payload = await response.Content.ReadAsStringAsync(ct);
-        using var document = JsonDocument.Parse(payload);
-        return ExtractItems(document.RootElement)
+        return results
             .DistinctBy(item => item.SourceUrl, StringComparer.OrdinalIgnoreCase)
-            .Take(25)
+            .Take(MaxApiItems)
             .ToList();
     }
 
