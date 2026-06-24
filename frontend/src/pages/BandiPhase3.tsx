@@ -99,6 +99,7 @@ export function BandiPhase3() {
   const [savingSource, setSavingSource] = useState(false);
   const [curatedName, setCuratedName] = useState('');
   const [curatedBaseUrl, setCuratedBaseUrl] = useState('');
+  const [curatedInternazionale, setCuratedInternazionale] = useState(false);
   const [savingCurated, setSavingCurated] = useState(false);
 
   // Teatro contacts
@@ -283,8 +284,8 @@ export function BandiPhase3() {
     }
     setSavingCurated(true); setWarnings([]);
     try {
-      await castingApi.createCuratedBandoSource({ name: curatedName.trim(), baseUrl: curatedBaseUrl.trim(), priority: 20, isOfficial: false });
-      setCuratedName(''); setCuratedBaseUrl(''); await load();
+      await castingApi.createCuratedBandoSource({ name: curatedName.trim(), baseUrl: curatedBaseUrl.trim(), priority: 20, isOfficial: false, regione: curatedInternazionale ? 'International' : undefined });
+      setCuratedName(''); setCuratedBaseUrl(''); setCuratedInternazionale(false); await load();
     } catch (error) {
       setWarnings([error instanceof Error ? error.message : 'Registrazione fonte non disponibile']);
     } finally { setSavingCurated(false); }
@@ -933,6 +934,15 @@ export function BandiPhase3() {
                     {savingCurated ? 'Salvataggio...' : 'Registra'}
                   </button>
                 </div>
+                <label className="inline-flex items-center gap-2 mt-1 text-sm text-[#9fb9a8]">
+                  <input
+                    type="checkbox"
+                    checked={curatedInternazionale}
+                    onChange={e => setCuratedInternazionale(e.target.checked)}
+                    className="accent-[#d4af37]"
+                  />
+                  Fonte internazionale (regione = "International")
+                </label>
               </div>
 
               {/* Fonti list */}
