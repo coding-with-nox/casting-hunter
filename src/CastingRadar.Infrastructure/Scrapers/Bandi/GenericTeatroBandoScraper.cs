@@ -21,6 +21,7 @@ public class GenericTeatroBandoScraper(IHttpClientFactory httpClientFactory, ILo
         "/lavora-con-noi", "/lavora-con-noi/concorsi",
         "/it/il-teatro/lavora-con-noi", "/chi-siamo/lavora-con-noi",
         "/formazione", "/accademia", "/scuola",
+        "/open-calls", "/opportunities", "/calls", "/news", "/grants",
     ];
 
     // Solo keyword che identificano inequivocabilmente un bando/selezione, NON un concerto o articolo
@@ -34,6 +35,9 @@ public class GenericTeatroBandoScraper(IHttpClientFactory httpClientFactory, ILo
         "corso per attori", "formazione attori",
         "danzatore", "danzatrice",
         "ballerino", "ballerina",
+        "open call", "call for", "audition", "casting",
+        "submission", "apply by", "deadline",
+        "residency", "grant", "funding", "mobility",
     ];
 
     protected override Task<IEnumerable<ScrapedBandoItem>> ScrapeInternalAsync(BandoSource source, CancellationToken ct)
@@ -85,7 +89,7 @@ public class GenericTeatroBandoScraper(IHttpClientFactory httpClientFactory, ILo
                         var detail = await LoadDocumentAsync(pageUrl, ct);
                         var dt = CleanText(detail.QuerySelector("main, article, .content, body")?.TextContent);
                         if (!string.IsNullOrWhiteSpace(dt)) bodyText = dt;
-                        deadline = ExtractItalianDateFromText(bodyText);
+                        deadline = ExtractItalianDateFromText(bodyText) ?? ExtractEnglishDateFromText(bodyText);
 
                         // Cerca PDF nella pagina di dettaglio → diventa ApplicationUrl
                         pdfUrl = detail.QuerySelectorAll("a[href]")
@@ -96,6 +100,10 @@ public class GenericTeatroBandoScraper(IHttpClientFactory httpClientFactory, ILo
                                     || u.Contains("download", StringComparison.OrdinalIgnoreCase)));
                     }
                     catch { /* keep fallback */ }
+
+                    // Verifica: scarta candidati con solo match da titolo ma nessun segnale reale (scadenza o PDF)
+                    if (deadline is null && pdfUrl is null)
+                        continue;
 
                     results.Add(new ScrapedBandoItem(
                         Title: candidate.Title,

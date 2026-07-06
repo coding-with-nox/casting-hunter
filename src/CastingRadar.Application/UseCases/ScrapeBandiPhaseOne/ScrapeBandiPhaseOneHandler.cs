@@ -30,7 +30,10 @@ public class ScrapeBandiPhaseOneHandler(
         ["ballerina"] = 0.16m,
         ["performer"] = 0.16m,
         ["maestro collaboratore"] = 0.18m,
-        ["strumentista"] = 0.16m
+        ["strumentista"] = 0.16m,
+        ["actor"] = 0.18m,
+        ["actress"] = 0.18m,
+        ["dancer"] = 0.18m
     };
 
     private static readonly Dictionary<string, decimal> MediumSignalKeywords = new(StringComparer.OrdinalIgnoreCase)
@@ -58,7 +61,10 @@ public class ScrapeBandiPhaseOneHandler(
         ["trombone"] = 0.06m,
         ["arpa"] = 0.06m,
         ["percussioni"] = 0.06m,
-        ["teatro"] = 0.06m
+        ["teatro"] = 0.06m,
+        ["singer"] = 0.08m,
+        ["musician"] = 0.08m,
+        ["choir"] = 0.08m
     };
 
     private static readonly Dictionary<string, decimal> ReviewPenaltyKeywords = new(StringComparer.OrdinalIgnoreCase)
@@ -498,6 +504,10 @@ public class ScrapeBandiPhaseOneHandler(
             }
             catch { /* keep title as body */ }
 
+            // Verifica: scarta candidati con solo match da titolo ma nessun segnale reale (scadenza o PDF)
+            if (deadline is null && pdfUrl is null)
+                continue;
+
             results.Add(new ScrapedBandoItem(
                 Title: title,
                 SourceUrl: pageUrl,
@@ -537,13 +547,45 @@ public class ScrapeBandiPhaseOneHandler(
                 return d2;
         }
 
+        var enCulture = System.Globalization.CultureInfo.GetCultureInfo("en-US");
+        var enPatterns = new[]
+        {
+            @"(?:deadline|apply\s+by|closes?\s+on|closing\s+date|due\s+by|submission\s+deadline)[:\s]+(?<date>\d{1,2}[/.\-]\d{1,2}[/.\-]\d{2,4}|\d{1,2}\s+[A-Za-z]+\s+\d{4}|[A-Za-z]+\s+\d{1,2},?\s+\d{4})",
+            @"(?<date>\d{1,2}\s+(?:January|February|March|April|May|June|July|August|September|October|November|December)\s+\d{4}|(?:January|February|March|April|May|June|July|August|September|October|November|December)\s+\d{1,2},?\s+\d{4})",
+        };
+
+        foreach (var pattern in enPatterns)
+        {
+            var match = Regex.Match(text, pattern, RegexOptions.IgnoreCase);
+            if (!match.Success) continue;
+
+            var raw = match.Groups["date"].Value.Trim();
+            if (DateTime.TryParse(raw, enCulture, System.Globalization.DateTimeStyles.AssumeLocal, out var d)
+                && d.Year >= 2020 && d.Year <= 2035)
+                return d;
+
+            var normalized = Regex.Replace(raw, @"[/.]", "-");
+            if (DateTime.TryParseExact(normalized, ["d-M-yyyy", "dd-MM-yyyy", "M-d-yyyy", "MM-dd-yyyy"],
+                enCulture, System.Globalization.DateTimeStyles.AssumeLocal, out var d2)
+                && d2.Year >= 2020 && d2.Year <= 2035)
+                return d2;
+        }
+
         return null;
     }
+
+    private static readonly string[] EnglishCuratedKeywords =
+    [
+        "open call", "call for", "audition", "casting",
+        "submission", "apply by", "deadline",
+        "residency", "grant", "funding", "mobility"
+    ];
 
     private static bool LooksCuratedAndArtistic(string title)
     {
         var text = title.ToLowerInvariant();
-        return (text.Contains("bando") || text.Contains("audizione") || text.Contains("selezione") || text.Contains("concorso"))
+        return (text.Contains("bando") || text.Contains("audizione") || text.Contains("selezione") || text.Contains("concorso")
+                || EnglishCuratedKeywords.Any(keyword => text.Contains(keyword)))
             && GetPositiveSignalScore(text) > 0m
             && !HardExcludedKeywords.Any(keyword => text.Contains(keyword));
     }

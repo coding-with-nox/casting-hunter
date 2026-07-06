@@ -134,5 +134,47 @@ public abstract class BaseBandoScraper(IHttpClientFactory httpClientFactory, ILo
         return null;
     }
 
+    protected static DateTime? ExtractEnglishDateFromText(string? text)
+    {
+        if (string.IsNullOrWhiteSpace(text))
+            return null;
+
+        var deadlinePatterns = new[]
+        {
+            // "deadline: 12 January 2027", "apply by 12/01/2027", "closes on 12 January 2027"
+            @"(?:deadline|apply\s+by|closes?\s+on|closing\s+date|due\s+by|submission\s+deadline)[:\s]+(?<date>\d{1,2}[/.\-]\d{1,2}[/.\-]\d{2,4}|\d{1,2}\s+[A-Za-z]+\s+\d{4}|[A-Za-z]+\s+\d{1,2},?\s+\d{4})",
+            // bare "12 January 2027" / "January 12, 2027"
+            @"(?<date>\d{1,2}\s+(?:January|February|March|April|May|June|July|August|September|October|November|December)\s+\d{4}|(?:January|February|March|April|May|June|July|August|September|October|November|December)\s+\d{1,2},?\s+\d{4})",
+        };
+
+        var enCulture = CultureInfo.GetCultureInfo("en-US");
+
+        foreach (var pattern in deadlinePatterns)
+        {
+            var match = Regex.Match(text, pattern, RegexOptions.IgnoreCase);
+            if (!match.Success)
+                continue;
+
+            var raw = match.Groups["date"].Value.Trim();
+
+            if (DateTime.TryParse(raw, enCulture, DateTimeStyles.AssumeLocal, out var parsed)
+                && parsed.Year >= 2020 && parsed.Year <= 2035)
+            {
+                return parsed;
+            }
+
+            var normalized = Regex.Replace(raw, @"[/.]", "-");
+            if (DateTime.TryParseExact(normalized,
+                ["d-M-yyyy", "d-M-yy", "dd-MM-yyyy", "dd-MM-yy", "M-d-yyyy", "MM-dd-yyyy"],
+                enCulture, DateTimeStyles.AssumeLocal, out var parsed2)
+                && parsed2.Year >= 2020 && parsed2.Year <= 2035)
+            {
+                return parsed2;
+            }
+        }
+
+        return null;
+    }
+
     protected abstract Task<IEnumerable<ScrapedBandoItem>> ScrapeInternalAsync(BandoSource source, CancellationToken ct);
 }
