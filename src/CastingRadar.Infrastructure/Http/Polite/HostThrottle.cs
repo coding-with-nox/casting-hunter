@@ -1,6 +1,6 @@
 using System.Collections.Concurrent;
 
-namespace CastingRadar.Infrastructure.Connectors.Runtime;
+namespace CastingRadar.Infrastructure.Http;
 
 /// <summary>
 /// Un solo accesso concorrente per host e ritardo minimo tra accessi, condivisi da tutti i run (singleton).

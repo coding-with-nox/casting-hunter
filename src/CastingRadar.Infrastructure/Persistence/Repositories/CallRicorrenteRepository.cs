@@ -24,6 +24,22 @@ public class CallRicorrenteRepository(CastingRadarDbContext db) : ICallRicorrent
         await db.SaveChangesAsync(ct);
     }
 
+    public async Task<bool> TryAddAsync(CallRicorrente call, CancellationToken ct = default)
+    {
+        if (await db.CallRicorrenti.AnyAsync(c => c.Name == call.Name, ct)) return false;
+        db.CallRicorrenti.Add(call);
+        try
+        {
+            await db.SaveChangesAsync(ct);
+            return true;
+        }
+        catch (DbUpdateException)
+        {
+            db.Entry(call).State = EntityState.Detached;
+            return false;
+        }
+    }
+
     public async Task UpdateAsync(CallRicorrente call, CancellationToken ct = default)
     {
         if (db.Entry(call).State == EntityState.Detached) db.CallRicorrenti.Update(call);
@@ -38,4 +54,8 @@ public class CallRicorrenteRepository(CastingRadarDbContext db) : ICallRicorrent
                          select c.Id).ToListAsync(ct);
         return ids.ToHashSet();
     }
+
+    public async Task<IReadOnlySet<int>> GetDataSourceIdsWithUnreviewedChangesAsync(CancellationToken ct = default) =>
+        (await db.PageChangeEvents.Where(e => e.ReviewedAt == null).Select(e => e.DataSourceId).Distinct().ToListAsync(ct))
+        .ToHashSet();
 }

@@ -2,7 +2,7 @@ using CastingRadar.Application.Connectors;
 using CastingRadar.Application.Connectors.Runtime;
 using CastingRadar.Application.Scheduling;
 using CastingRadar.Application.Scoring;
-using CastingRadar.Infrastructure.Connectors.Runtime;
+using CastingRadar.Infrastructure.Http;
 using CastingRadar.Application.Interfaces;
 using CastingRadar.Application.UseCases.GetCastingCalls;
 using CastingRadar.Application.UseCases.MarkAsApplied;

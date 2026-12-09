@@ -19,7 +19,7 @@ public class HtmlTextTests
     // PROBLEMA (backend-dev): ToPlainText usa TextContent, che non inserisce uno spazio tra elementi di blocco
     // adiacenti senza whitespace nel sorgente ("</p><p>" -> "paragrafoSecondo"). Parole fuse degradano keyword
     // match e scoring dei connettori che passano HTML nel BodyText. Test disabilitato finche' non corretto.
-    [Fact(Skip = "PROBLEMA backend-dev: elementi di blocco adiacenti vengono fusi senza spazio")]
+    [Fact]
     public void ToPlainText_separates_adjacent_block_elements() =>
         Assert.Equal("Titolo Primo Secondo", HtmlText.ToPlainText("<h1>Titolo</h1><p>Primo</p><p>Secondo</p>"));
 

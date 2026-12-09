@@ -46,7 +46,7 @@ public sealed partial class AnacPvlConnector : IDataSourceConnector
             OptionsJson: """
                 {"cpv":["92312000","923*","79952000"],"overlapDays":2,"pageSize":50,"defaultDestinatario":"Compagnia","emitLeads":true,"scoringProfile":"opportunity"}
                 """.Trim(),
-            LicenseName: null,
+            LicenseName: "Da verificare",
             LicenseUrl: null,
             LicenseNotes: "Licenza della piattaforma PVL non dichiarata (da verificare). I dati BDNCP correlati sono CC BY-SA 4.0: attribuzione ad ANAC.",
             RobotsPolicy: RobotsPolicy.Respect,

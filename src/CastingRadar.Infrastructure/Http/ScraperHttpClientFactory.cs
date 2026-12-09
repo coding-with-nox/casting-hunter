@@ -41,10 +41,10 @@ public static class ScraperHttpClientFactory
         .AddPolicyHandler(GetRetryPolicy())
         .AddPolicyHandler(GetCircuitBreakerPolicy())
         // Innermost: applica policy di rispetto solo quando il runner ha impostato un ConnectorRunContext.
-        .AddHttpMessageHandler<Connectors.Runtime.PoliteHttpHandler>()
+        .AddHttpMessageHandler<PoliteHttpHandler>()
         .ConfigurePrimaryHttpMessageHandler(sp => new SocketsHttpHandler
         {
-            ConnectCallback = Connectors.Runtime.PrivateAddressGuard.CreateConnectCallback(
-                sp.GetRequiredService<Connectors.Runtime.ScrapingOptions>()),
+            ConnectCallback = PrivateAddressGuard.CreateConnectCallback(
+                sp.GetRequiredService<ScrapingOptions>()),
         });
 }

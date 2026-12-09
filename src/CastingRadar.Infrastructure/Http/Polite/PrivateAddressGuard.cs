@@ -1,7 +1,7 @@
 using System.Net;
 using System.Net.Sockets;
 
-namespace CastingRadar.Infrastructure.Connectors.Runtime;
+namespace CastingRadar.Infrastructure.Http;
 
 /// <summary>
 /// Blocco SSRF: loopback, privati, link-local, CGNAT, multicast e non specificati sono rifiutati al momento della

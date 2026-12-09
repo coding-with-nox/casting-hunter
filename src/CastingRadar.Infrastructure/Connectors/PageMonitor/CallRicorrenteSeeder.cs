@@ -61,12 +61,11 @@ public sealed class CallRicorrenteSeedHostedService(
     public Task StopAsync(CancellationToken ct) => Task.CompletedTask;
 }
 
-/// <summary>Registrazione (scansione di AddConnectors): repository e seed all'avvio.</summary>
+/// <summary>Registrazione (scansione di AddConnectors): seed all'avvio (il repository e' registrato in AddInfrastructure).</summary>
 public sealed class PageMonitorModule : IConnectorModule
 {
     public void Register(IServiceCollection services)
     {
-        services.AddScoped<ICallRicorrenteRepository, CallRicorrenteRepository>();
         services.TryAddSingleton(TimeProvider.System);
         services.AddHostedService<CallRicorrenteSeedHostedService>();
     }

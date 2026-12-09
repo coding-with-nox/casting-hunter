@@ -2,7 +2,7 @@ using CastingRadar.Application.Connectors;
 using CastingRadar.Domain.Enums;
 using Microsoft.Extensions.Logging;
 
-namespace CastingRadar.Infrastructure.Connectors.Runtime;
+namespace CastingRadar.Infrastructure.Http;
 
 /// <summary>
 /// DelegatingHandler del client nominato "Scraper" (scraper legacy). Se il runner ha impostato un

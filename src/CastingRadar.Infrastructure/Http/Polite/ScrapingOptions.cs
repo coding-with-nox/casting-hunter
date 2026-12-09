@@ -1,6 +1,6 @@
 using System.Reflection;
 
-namespace CastingRadar.Infrastructure.Connectors.Runtime;
+namespace CastingRadar.Infrastructure.Http;
 
 /// <summary>Sezione di configurazione "Scraping" (regole di rispetto del PoliteFetcher).</summary>
 public sealed class ScrapingOptions

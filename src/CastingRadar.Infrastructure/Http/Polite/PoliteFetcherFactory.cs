@@ -2,7 +2,7 @@ using CastingRadar.Application.Connectors;
 using CastingRadar.Domain.Entities;
 using Microsoft.Extensions.Logging;
 
-namespace CastingRadar.Infrastructure.Connectors.Runtime;
+namespace CastingRadar.Infrastructure.Http;
 
 public sealed class PoliteFetcherFactory(
     IHttpClientFactory httpFactory, RobotsService robots, HostThrottle throttle, ScrapingOptions options,

@@ -96,6 +96,7 @@ public static class CallRicorrenteSeedData
         Monitors.Select(m => new DataSourceSeed(
             m.Name, DataSourceKind.PageMonitor, m.Url,
             ScheduleMode.Interval, IntervalMinutes: 10080,
+            LicenseName: "n.d.",
             LicenseNotes: "n.d.: si memorizza solo l'hash del testo della pagina, nessun contenuto ripubblicato.",
             Region: m.Region, Regione: m.Regione, Category: "Call ricorrenti", Priority: 200, IsOfficial: true,
             IsEnabled: m.Enabled,

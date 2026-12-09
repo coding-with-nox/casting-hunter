@@ -1,7 +1,7 @@
 using System.Collections.Concurrent;
 using Microsoft.Extensions.Logging;
 
-namespace CastingRadar.Infrastructure.Connectors.Runtime;
+namespace CastingRadar.Infrastructure.Http;
 
 /// <summary>
 /// robots.txt per host con cache (singleton, 24 h). 2xx = regole; 4xx = tutto consentito; 5xx/timeout/rete =

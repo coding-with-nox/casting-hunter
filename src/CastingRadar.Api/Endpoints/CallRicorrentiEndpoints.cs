@@ -1,7 +1,7 @@
 using CastingRadar.Application.DTOs;
 using CastingRadar.Domain.Entities;
 using CastingRadar.Domain.Enums;
-using CastingRadar.Infrastructure.Connectors.PageMonitor;
+using CastingRadar.Application.Interfaces;
 
 namespace CastingRadar.Api.Endpoints;
 

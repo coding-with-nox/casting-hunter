@@ -4,7 +4,7 @@ using CastingRadar.Application.Connectors;
 using CastingRadar.Domain.Enums;
 using Microsoft.Extensions.Logging;
 
-namespace CastingRadar.Infrastructure.Connectors.Runtime;
+namespace CastingRadar.Infrastructure.Http;
 
 /// <summary>
 /// IPoliteFetcher: unico accesso alla rete dei connettori. Applica robots.txt (secondo RobotsPolicy), crawl-delay,

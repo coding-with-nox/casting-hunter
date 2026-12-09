@@ -1,4 +1,4 @@
-namespace CastingRadar.Infrastructure.Connectors.Runtime;
+namespace CastingRadar.Infrastructure.Http;
 
 /// <summary>
 /// Parser robots.txt (RFC 9309): gruppi per User-agent, Allow/Disallow con '*' e '$', vince la regola piu' lunga
