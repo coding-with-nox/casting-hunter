@@ -1,0 +1,162 @@
+{
+ "content": [
+  {
+   "codiceScheda": "M2",
+   "tipologia": "MODIFICHE_CONTRATTUALI",
+   "dataPubblicazione": "2026-10-22T06:00:00.555+00:00",
+   "dataScadenza": null,
+   "templates": [
+    {
+     "template": {
+      "metadata": {
+       "link_eform_ted": null,
+       "titolo": null,
+       "descrizione": "Attuazione programma della MANIFESTAZIONE AUTUNNO IN BARBAGIA 'CORTES APERTAS 2026' - Decisione a contrarre "
+      },
+      "sections": [
+       {
+        "name": "SEZ. A - Committente",
+        "fields": {
+         "soggetti_sa": [
+          {
+           "codice_fiscale": "00180590911",
+           "denominazione_amministrazione": "COMUNE DI AUSTIS"
+          }
+         ]
+        }
+       },
+       {
+        "name": "SEZ. B - Dati Generali",
+        "fields": {
+         "documenti_di_gara_link": "https://dati.anticorruzione.it/superset/dashboard/appalti/"
+        }
+       },
+       {
+        "name": "SEZ. C - Oggetto",
+        "items": [
+         {
+          "tipo_oggetto": "aggiudicazione",
+          "cig": "BCE5775D59",
+          "natura_principale": "Servizi",
+          "descrizione": "Attuazione programma della MANIFESTAZIONE AUTUNNO IN BARBAGIA 'CORTES APERTAS 2026' - Decisione a contrarre ",
+          "cpv": "Servizi artistici di produttori teatrali, cori, bande musicali e orchestre",
+          "documenti_di_gara_link": "https://dati.anticorruzione.it/superset/dashboard/appalti/",
+          "luogo_nuts": "Nuoro",
+          "luogo_istat": "AUSTIS",
+          "motivazione_modifica": "Necessità di ulteriori lavori, forniture e servizi eseguiti dall'appaltatore originale."
+         }
+        ]
+       }
+      ]
+     },
+     "lingua": "it"
+    }
+   ],
+   "idAvviso": "65855c8b-b1d2-443b-8f45-337d6e32b356",
+   "count": 907.0,
+   "paginationToken": "CIbXMRoCYAEaBhDw46OiCCIOWgxq2N5xgym8PH8xbuM=",
+   "oscurato": false,
+   "noteOscuramento": null,
+   "idAppalto": "4fab1e3e-35b9-450b-9629-59dae5b1f03c",
+   "dataPubblicazioneNuovoAvviso": null,
+   "tipoNuovoAvviso": null,
+   "dataPCP": "2026-10-21T17:46:57.000+00:00",
+   "dataCreazione": "2026-10-21T15:46:57.555+00:00",
+   "tipo": "avviso",
+   "attivo": true,
+   "nuovoAvviso": null,
+   "codiceEform": null,
+   "stato": "NON_VERIFICATO",
+   "ambiente": null,
+   "categorie": null
+  },
+  {
+   "codiceScheda": "P1_16",
+   "tipologia": "BANDI",
+   "dataPubblicazione": "2026-09-21T06:00:00.958+00:00",
+   "dataScadenza": "2026-09-29T10:00:00.000+00:00",
+   "templates": [
+    {
+     "template": {
+      "metadata": {
+       "link_eform_ted": "https://ted.europa.eu/udl?uri=TED:NOTICE:644362-2026:TEXT:IT:HTML",
+       "titolo": "PROCEDURA APERTA, SUDDIVISA IN QUATTRO LOTTI, PER L'AFFIDAMENTO DEL SERVIZIO DI PROGRAMMAZIONE ARTISTICA E CULTURALE E DEI SERVIZI DI GESTIONE CONNESSI DEI TEATRI APPARTENENTI AL SISTEMA TEATRALE CAPITOLINO TEATRI IN COMUNE",
+       "descrizione": "PROCEDURA APERTA, SUDDIVISA IN QUATTRO LOTTI, PER L'AFFIDAMENTO DEL SERVIZIO DI PROGRAMMAZIONE ARTISTICA E CULTURALE E DEI SERVIZI DI GESTIONE CONNESSI DEI TEATRI APPARTENENTI AL SISTEMA TEATRALE CAPITOLINO TEATRI IN COMUNE"
+      },
+      "sections": [
+       {
+        "name": "SEZ. A - Committente",
+        "fields": {
+         "soggetti_sa": [
+          {
+           "codice_fiscale": "05625051007",
+           "denominazione_amministrazione": "ZETEMA PROGETTO CULTURA SRL"
+          }
+         ]
+        }
+       },
+       {
+        "name": "SEZ. B - Dati Generali",
+        "fields": {
+         "documenti_di_gara_link": "https://gareappalti.zetema.it/PortaleAppalti/it/procedure/codice/G04325",
+         "accordo_quadro": "Nulla",
+         "sistema_dinamico_acquisizione": "Nessun sistema dinamico di acquisizione",
+         "tipo_procedura_aggiudicazione": "Aperta",
+         "asta_elettronica": "false"
+        }
+       },
+       {
+        "name": "SEZ. C - Oggetto",
+        "items": [
+         {
+          "tipo_oggetto": "lotto",
+          "cig": "BCA571AA2F",
+          "natura_principale": "Servizi",
+          "descrizione": "Teatro Tor Bella Monaca",
+          "cpv": "Servizi artistici di produttori teatrali",
+          "valore_complessivo_stimato": 772200.0,
+          "documenti_di_gara_link": "https://gareappalti.zetema.it/PortaleAppalti/it/procedure/codice/G04325",
+          "luogo_nuts": "Roma",
+          "luogo_istat": "ROMA",
+          "asta_elettronica": "false",
+          "criteri_aggiudicazione": "Qualità",
+          "termine_ricezione": "2026-09-29+02:00",
+          "accordo_quadro": "Nulla",
+          "sistema_dinamico_acquisizione": "Nessun sistema dinamico di acquisizione",
+          "categorie": [
+           {
+            "codice": "FS",
+            "descrizione": "FORNITURA DI SERVIZI"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     "lingua": "it"
+    }
+   ],
+   "idAvviso": "4236706c-229a-4f53-9a40-717941de4096",
+   "count": 907.0,
+   "paginationToken": "CJ+tORoCYAEaBhDAmu2eCCIOWgxqrKJHXtw1bJUl8C8=",
+   "oscurato": false,
+   "noteOscuramento": null,
+   "idAppalto": "de08b73a-8b0c-4059-bc77-34c3bd8ee431",
+   "dataPubblicazioneNuovoAvviso": null,
+   "tipoNuovoAvviso": null,
+   "dataPCP": "2026-09-17T22:00:00.000+00:00",
+   "dataCreazione": "2026-09-18T02:30:31.959+00:00",
+   "tipo": "rettifica",
+   "attivo": true,
+   "nuovoAvviso": null,
+   "codiceEform": "16",
+   "stato": "NON_VERIFICATO",
+   "ambiente": null,
+   "categorie": null
+  }
+ ],
+ "count": 7.0,
+ "firstPaginationToken": "TOKEN-INIZIO-2",
+ "lastPaginationToken": "TOKEN-PAGINA-2-OPACO"
+}
