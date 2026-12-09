@@ -164,8 +164,9 @@ export const mockSourcesApi: SourcesApi = {
       ...(r.isEnabled !== undefined ? { isEnabled: r.isEnabled, health: r.isEnabled ? 'Ok' : 'Disabled' } : {}),
       ...(r.scheduleMode ? { scheduleMode: r.scheduleMode } : {}),
       ...(r.intervalMinutes ? { intervalMinutes: r.intervalMinutes } : {}),
+      ...(r.cronExpression ? { cronExpression: r.cronExpression } : {}),
     });
-    return delay(undefined);
+    return delay({ ...find(id) });
   },
   getPageChanges: async opts => {
     return delay(changes.filter(c => opts?.reviewed === undefined || (opts.reviewed ? !!c.reviewedAt : !c.reviewedAt)));
@@ -191,6 +192,12 @@ export const mockSourcesApi: SourcesApi = {
       ...(r.reliability ? { reliability: r.reliability } : {}),
       ...(r.verifiedAt ? { verifiedAt: r.verifiedAt } : {}),
     } : c));
-    return delay(undefined);
+    const updated = calls.find(c => c.id === id);
+    if (!updated) throw new SourcesApiError(404, 'Call non trovata');
+    return delay({ ...updated });
   },
+  getHealth: async () => delay(sources.map(s => ({
+    id: s.id, name: s.name, kind: s.kind, health: s.health, lastSuccessAt: s.lastSuccessAt ?? null,
+    consecutiveFailures: s.consecutiveFailures, pendingPageChanges: s.pendingPageChanges,
+  }))),
 };
