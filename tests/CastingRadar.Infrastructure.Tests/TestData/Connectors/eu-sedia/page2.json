@@ -1,0 +1,176 @@
+{
+ "apiVersion": "2.161",
+ "terms": "***",
+ "responseTime": 17,
+ "totalResults": 26,
+ "pageNumber": 2,
+ "pageSize": 3,
+ "sort": "relevance",
+ "groupByField": "sortStatus",
+ "queryLanguage": {
+  "language": "en",
+  "probability": 0.0
+ },
+ "bestBets": [],
+ "results": [
+  {
+   "reference": "52519621TOPICSen",
+   "url": "https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/opportunities/topic-details/CREA-MEDIA-2027-TVONLINE-1",
+   "contentType": "text/plain",
+   "language": "en",
+   "summary": "TV and online content Animation projects",
+   "content": "TV and online content Animation projects",
+   "metadata": {
+    "title": [
+     "TV and online content Animation projects"
+    ],
+    "callTitle": [
+     "TV and online content"
+    ],
+    "identifier": [
+     "CREA-MEDIA-2027-TVONLINE-1"
+    ],
+    "callIdentifier": [
+     "CREA-MEDIA-2027-TVONLINE"
+    ],
+    "type": [
+     "1"
+    ],
+    "status": [
+     "31094502"
+    ],
+    "frameworkProgramme": [
+     "43251814"
+    ],
+    "deadlineDate": [
+     "2027-02-10T00:00:00.000+0000",
+     "2027-09-15T00:00:00.000+0000"
+    ],
+    "deadlineModel": [
+     "multiple cut-off"
+    ],
+    "startDate": [
+     "2026-09-30T00:00:00.000+0000"
+    ],
+    "esDA_FirstIngestDate": [
+     "2026-09-30T11:21:55.218+0200"
+    ],
+    "descriptionByte": [
+     "<p class=\"topicdescriptionkind\">Scope:</p><p>The objective of the support to TV and online content is to increase the capacity of audiovisual producers to develop and produce strong projects with significant potential to circulate throughout Europe and beyond, and to facilitate European and international co-productions within the television and online sector.</p><p>The action aims to strengthen the independence of producers in relation to broadcasters and digital platforms, to enhance collaboration between operators, including independent producers, broadcasters, digital platforms and sales ag"
+    ],
+    "url": [
+     "https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/opportunities/topic-details/CREA-MEDIA-2027-TVONLINE-1"
+    ],
+    "programmePeriod": [
+     "2021 - 2027"
+    ]
+   }
+  },
+  {
+   "reference": "52519656TOPICSen",
+   "url": "https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/opportunities/topic-details/CREA-MEDIA-2027-TVONLINE-2",
+   "contentType": "text/plain",
+   "language": "en",
+   "summary": "TV and online content Documentary projects",
+   "content": "TV and online content Documentary projects",
+   "metadata": {
+    "title": [
+     "TV and online content Documentary projects"
+    ],
+    "callTitle": [
+     "TV and online content"
+    ],
+    "identifier": [
+     "CREA-MEDIA-2027-TVONLINE-2"
+    ],
+    "callIdentifier": [
+     "CREA-MEDIA-2027-TVONLINE"
+    ],
+    "type": [
+     "1"
+    ],
+    "status": [
+     "31094502"
+    ],
+    "frameworkProgramme": [
+     "43251814"
+    ],
+    "deadlineDate": [
+     "2027-02-10T00:00:00.000+0000",
+     "2027-09-15T00:00:00.000+0000"
+    ],
+    "deadlineModel": [
+     "multiple cut-off"
+    ],
+    "startDate": [
+     "2026-09-30T00:00:00.000+0000"
+    ],
+    "esDA_FirstIngestDate": [
+     "2026-09-30T11:21:56.799+0200"
+    ],
+    "descriptionByte": [
+     "<p class=\"topicdescriptionkind\">Scope:</p><p>The objective of the support to TV and online content is to increase the capacity of audiovisual producers to develop and produce strong projects with significant potential to circulate throughout Europe and beyond, and to facilitate European and international co-productions within the television and online sector.</p><p>The action aims to strengthen the independence of producers in relation to broadcasters and digital platforms, to enhance collaboration between operators, including independent producers, broadcasters, digital platforms and sales ag"
+    ],
+    "url": [
+     "https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/opportunities/topic-details/CREA-MEDIA-2027-TVONLINE-2"
+    ],
+    "programmePeriod": [
+     "2021 - 2027"
+    ]
+   }
+  },
+  {
+   "reference": "52359060TOPICSen",
+   "url": "https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/opportunities/topic-details/CREA-MEDIA-2027-AUDFILMEDU",
+   "contentType": "text/plain",
+   "language": "en",
+   "summary": "Audience Development and Film Education",
+   "content": "Audience Development and Film Education",
+   "metadata": {
+    "title": [
+     "Audience Development and Film Education"
+    ],
+    "callTitle": [
+     "Audience Development and Film Education"
+    ],
+    "identifier": [
+     "CREA-MEDIA-2027-AUDFILMEDU"
+    ],
+    "callIdentifier": [
+     "CREA-MEDIA-2027-AUDFILMEDU"
+    ],
+    "type": [
+     "1"
+    ],
+    "status": [
+     "31094502"
+    ],
+    "frameworkProgramme": [
+     "43251814"
+    ],
+    "deadlineDate": [
+     "2027-03-02T00:00:00.000+0000"
+    ],
+    "deadlineModel": [
+     "single-stage"
+    ],
+    "startDate": [
+     "2026-09-30T00:00:00.000+0000"
+    ],
+    "esDA_FirstIngestDate": [
+     "2026-09-30T00:16:12.406+0200"
+    ],
+    "descriptionByte": [
+     "<p class=\"topicdescriptionkind\">Expected Impact:</p><ul level=\"0\"><li>Stimulate interest and increase knowledge of audiences in European films, including specific programmes on film heritage, and other audiovisual works including videogames and immersive content</li><li>Strengthen pan-European cooperation for innovative audience development and film education projects especially using new digital tools</li><li>Increase pan-European impact and audience outreach</li><li>Develop film education projects across European and non-European territories</li> </ul><p class=\"topicdescriptionkind\">Scope:</"
+    ],
+    "url": [
+     "https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/opportunities/topic-details/CREA-MEDIA-2027-AUDFILMEDU"
+    ],
+    "programmePeriod": [
+     "2021 - 2027"
+    ]
+   }
+  }
+ ],
+ "warnings": []
+}
