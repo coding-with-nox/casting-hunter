@@ -119,6 +119,7 @@ app.MapSourceEndpoints();
 app.MapProfileEndpoints();
 app.MapStatsEndpoints();
 app.MapCrmEndpoints();
+app.MapCallRicorrentiEndpoints();
 app.MapHealthChecks("/health");
 
 // SPA fallback
