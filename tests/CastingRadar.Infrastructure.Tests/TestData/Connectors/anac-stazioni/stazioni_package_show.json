@@ -1,0 +1,44 @@
+{
+ "help": "fixture ridotta (package_show)",
+ "success": true,
+ "result": {
+  "id": "d7ae6177-907f-4f3a-9773-20eafeccbd37",
+  "name": "stazioni-appaltanti",
+  "title": "Stazioni appaltanti",
+  "license_id": "CC-BY-SA-4.0",
+  "resources": [
+   {
+    "id": "988f7185-6b7c-4d35-b7eb-c8ce4c62c342",
+    "name": "stazioni-appaltanti_csv",
+    "format": "CSV",
+    "url": "https://dati.anticorruzione.it/opendata/download/dataset/stazioni-appaltanti/filesystem/stazioni-appaltanti_csv.zip",
+    "size": "12945255",
+    "last_modified": "2026-12-03T00:00:00"
+   },
+   {
+    "id": "5c7d9e8b-f10f-4a53-a40c-f67a573e7f01",
+    "name": "stazioni-appaltanti_json",
+    "format": "JSON",
+    "url": "https://dati.anticorruzione.it/opendata/download/dataset/stazioni-appaltanti/filesystem/stazioni-appaltanti_json.zip",
+    "size": "27506728",
+    "last_modified": "2026-12-03T00:00:00"
+   },
+   {
+    "id": "2997be41-3a91-4d18-bcbd-b2c4d3348934",
+    "name": "stazioni-appaltanti_ttl",
+    "format": "TTL",
+    "url": "https://dati.anticorruzione.it/opendata/download/dataset/stazioni-appaltanti/filesystem/stazioni-appaltanti_ttl.zip",
+    "size": "92172230",
+    "last_modified": "2026-12-03T00:00:00"
+   },
+   {
+    "id": "d9fd6186-c6e0-4e3d-bef1-1d168b870a5b",
+    "name": "stazioni-appaltanti_csv_logCsv",
+    "format": "CSV",
+    "url": "https://dati.anticorruzione.it/opendata/download/dataset/stazioni-appaltanti/filesystem/stazioni-appaltanti_csv_logCsv.csv",
+    "size": "15172",
+    "last_modified": "2026-12-03T00:00:00"
+   }
+  ]
+ }
+}
