@@ -3,7 +3,6 @@ using CastingRadar.Application.Interfaces;
 using CastingRadar.Application.UseCases.ScrapeAllSources;
 using CastingRadar.Domain.Entities;
 using CastingRadar.Domain.Enums;
-using CastingRadar.Domain.ValueObjects;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 
@@ -19,7 +18,7 @@ public static class SourceEndpoints
 
         group.MapPost("/scrape-all", async (ScrapeAllSourcesHandler handler, CancellationToken ct) =>
         {
-            var result = await handler.HandleAsync(ScraperFilter.Default, ct);
+            var result = await handler.HandleAsync(ct);
             return Results.Ok(new { result.TotalFound, result.TotalNew });
         }).RequireRateLimiting("scrape");
 
@@ -109,22 +108,13 @@ public static class SourceEndpoints
 
         group.MapPost("/{name}/scrape", async (
             string name,
-            IEnumerable<ICastingScraperStrategy> scrapers,
-            ICastingRepository castingRepo,
-            ISourceRepository sourceRepo,
-            INotificationService notifications,
-            ILoggerFactory loggerFactory,
+            ScrapeAllSourcesHandler handler,
             CancellationToken ct) =>
         {
-            var scraper = scrapers.FirstOrDefault(s => s.SourceName.Equals(name, StringComparison.OrdinalIgnoreCase));
-            if (scraper is null) return Results.NotFound($"Source '{name}' not found");
-
-            var handler = new ScrapeAllSourcesHandler(
-                [scraper], castingRepo, sourceRepo, notifications,
-                loggerFactory.CreateLogger<ScrapeAllSourcesHandler>());
-
-            var result = await handler.HandleAsync(ScraperFilter.Default, ct);
-            return Results.Ok(new { result.TotalFound, result.TotalNew });
+            var result = await handler.HandleAsync(name, ct);
+            return result is null
+                ? Results.NotFound($"Source '{name}' not found")
+                : Results.Ok(new { result.TotalFound, result.TotalNew });
         }).RequireRateLimiting("scrape");
 
         return app;
