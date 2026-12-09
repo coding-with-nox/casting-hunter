@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { sourcesApi } from '../../api/sourcesApi';
-import type { DataSource } from '../../api/sourcesTypes';
+import { sourcesApi, SourcesApiError } from '../../api/sourcesApi';
+import type { DataSource, ScheduleMode } from '../../api/sourcesTypes';
 import { Alert } from '../ui/Alert';
 import { Button } from '../ui/Button';
 import { Dialog } from '../ui/Dialog';
@@ -39,16 +39,19 @@ export function ScheduleDialog({ source, open, onOpenChange, nested, onSaved }: 
 function ScheduleDialogInner({ source, onOpenChange, nested, onSaved }: { source: DataSource; onOpenChange: (o: boolean) => void; nested?: boolean; onSaved: () => void }) {
   const { toast } = useToast();
   const init = initialInterval(source.intervalMinutes);
-  const [mode, setMode] = useState<'Manual' | 'Interval'>(source.scheduleMode === 'Interval' ? 'Interval' : 'Manual');
+  const [mode, setMode] = useState<ScheduleMode>(source.scheduleMode);
   const [value, setValue] = useState(init.value);
   const [unit, setUnit] = useState<Unit>(init.unit);
   const [enabled, setEnabled] = useState(source.isEnabled);
+  const [cron, setCron] = useState(source.cronExpression ?? '');
   const [fieldError, setFieldError] = useState<string | null>(null);
+  const [cronError, setCronError] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
   const save = async () => {
     setError(null);
+    setCronError(null);
     let minutes: number | undefined;
     if (mode === 'Interval') {
       const n = Number(value);
@@ -56,19 +59,29 @@ function ScheduleDialogInner({ source, onOpenChange, nested, onSaved }: { source
       if (!Number.isInteger(n) || n <= 0) { setFieldError('Indica un numero intero maggiore di zero.'); return; }
       if (minutes < MIN_INTERVAL_MINUTES) { setFieldError('L’intervallo minimo è 1 ora.'); return; }
     }
+    if (mode === 'Cron' && !cron.trim()) { setCronError('Indica un’espressione cron (5 campi, UTC).'); return; }
     setFieldError(null);
     setSaving(true);
     try {
       await sourcesApi.updateSource(source.id, {
         scheduleMode: mode,
         ...(minutes !== undefined ? { intervalMinutes: minutes } : {}),
+        ...(mode === 'Cron' ? { cronExpression: cron.trim() } : {}),
         isEnabled: enabled,
       });
       toast({ tone: 'ok', title: 'Pianificazione aggiornata' });
       onSaved();
       onOpenChange(false);
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Salvataggio non riuscito');
+      if (e instanceof SourcesApiError && e.status === 422) {
+        const fe = e.fieldErrors;
+        if (fe.intervalMinutes) setFieldError(fe.intervalMinutes);
+        if (fe.cronExpression) setCronError(fe.cronExpression);
+        const other = Object.entries(fe).filter(([k]) => k !== 'intervalMinutes' && k !== 'cronExpression').map(([, v]) => v);
+        setError(other.length > 0 ? other.join(' ') : Object.keys(fe).length > 0 ? null : e.message);
+      } else {
+        setError(e instanceof Error ? e.message : 'Salvataggio non riuscito');
+      }
     } finally {
       setSaving(false);
     }
@@ -91,8 +104,8 @@ function ScheduleDialogInner({ source, onOpenChange, nested, onSaved }: { source
       <div className="flex flex-col gap-4">
         {error && <Alert tone="danger">{error}</Alert>}
         <RadioGroup
-          legend="Modalità" value={mode} onValueChange={v => setMode(v as 'Manual' | 'Interval')} orientation="vertical"
-          options={[{ value: 'Manual', label: 'Solo manuale' }, { value: 'Interval', label: 'A intervalli' }]}
+          legend="Modalità" value={mode} onValueChange={v => setMode(v as ScheduleMode)} orientation="vertical"
+          options={[{ value: 'Manual', label: 'Solo manuale' }, { value: 'Interval', label: 'A intervalli' }, { value: 'Cron', label: 'Espressione cron (UTC)' }]}
         />
         {mode === 'Interval' && (
           <div className="grid grid-cols-[minmax(0,1fr)_8rem] gap-2">
@@ -107,6 +120,11 @@ function ScheduleDialogInner({ source, onOpenChange, nested, onSaved }: { source
               </Select>
             </Field>
           </div>
+        )}
+        {mode === 'Cron' && (
+          <Field label="Espressione cron" required error={cronError ?? undefined} hint="5 campi, orari in UTC (es. 0 6 * * 1).">
+            <Input value={cron} onChange={e => setCron(e.target.value)} spellCheck={false} autoComplete="off" />
+          </Field>
         )}
         <div className="flex items-center justify-between gap-3">
           <span className="text-body text-ink">Fonte attiva</span>

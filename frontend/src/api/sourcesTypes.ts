@@ -116,6 +116,8 @@ export interface UpdateDataSourceRequest {
   baseUrl?: string;
   scheduleMode?: ScheduleMode;
   intervalMinutes?: number;
+  /** 5 campi, UTC; usata con scheduleMode 'Cron'. */
+  cronExpression?: string;
   optionsJson?: string;
   robotsPolicy?: RobotsPolicy;
   robotsExceptionReason?: string;
@@ -132,4 +134,18 @@ export interface UpdateCallRicorrenteRequest {
   verifiedAt?: string;
 }
 
-export interface SourcesQuery { kind?: SourceKind; enabled?: boolean }
+export interface SourcesQuery { kind?: SourceKind; enabled?: boolean; status?: SourceHealth }
+
+/** Voce di GET /api/sources/health. */
+export interface DataSourceHealth {
+  id: number;
+  name: string;
+  kind: SourceKind;
+  health: SourceHealth;
+  lastSuccessAt?: string | null;
+  consecutiveFailures: number;
+  pendingPageChanges: number;
+}
+
+/** Risposta 202 di POST /api/sources/{id}/run. */
+export interface RunRequested { message: string; manualRunRequestedAt: string }

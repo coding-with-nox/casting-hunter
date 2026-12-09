@@ -65,7 +65,7 @@ export const castingApi = {
   },
 
   getSources(): Promise<SourceStatus[]> {
-    return request<SourceStatus[]>('/sources');
+    return request<SourceStatus[]>('/sources?kind=Casting');
   },
 
   toggleSourceEnabled(name: string, enabled: boolean): Promise<void> {
