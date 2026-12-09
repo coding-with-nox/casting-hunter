@@ -50,7 +50,23 @@ builder.Services.AddRateLimiter(options =>
         cfg.QueueLimit = 5;
     });
 
+    // Run manuale di una fonte (POST /api/sources/{id}/run): 10 ogni 10 minuti
+    options.AddFixedWindowLimiter("source-run", cfg =>
+    {
+        cfg.PermitLimit = 10;
+        cfg.Window = TimeSpan.FromMinutes(10);
+        cfg.QueueProcessingOrder = QueueProcessingOrder.OldestFirst;
+        cfg.QueueLimit = 0;
+    });
+
     options.RejectionStatusCode = 429;
+    // Corpo leggibile dalla UI (Toast)
+    options.OnRejected = async (context, token) =>
+    {
+        context.HttpContext.Response.StatusCode = 429;
+        await context.HttpContext.Response.WriteAsJsonAsync(
+            new { message = "Troppe richieste: riprova tra qualche minuto" }, token);
+    };
 });
 
 var keycloakSection = builder.Configuration.GetSection("Keycloak");
@@ -74,6 +90,8 @@ var app = builder.Build();
 
 // Apply migrations
 await app.Services.MigrateAsync();
+// Righe DataSource mancanti (connettori e scraper casting legacy)
+await app.Services.SeedDataSourcesAsync();
 
 // Security headers middleware
 app.Use(async (context, next) =>
@@ -116,9 +134,13 @@ app.MapCastingEndpoints();
 app.MapBandiEndpoints();
 app.MapTeatroEndpoints();
 app.MapSourceEndpoints();
+app.MapDataSourceEndpoints();
 app.MapProfileEndpoints();
 app.MapStatsEndpoints();
 app.MapCrmEndpoints();
+// --- connector endpoints (blocco riservato: i WP dei connettori aggiungono qui la propria riga) ---
+// app.MapCallRicorrentiEndpoints();   // WP10
+// --- fine connector endpoints ---
 app.MapHealthChecks("/health");
 
 // SPA fallback

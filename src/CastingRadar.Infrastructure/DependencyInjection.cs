@@ -1,4 +1,8 @@
 using CastingRadar.Application.Connectors;
+using CastingRadar.Application.Connectors.Runtime;
+using CastingRadar.Application.Scheduling;
+using CastingRadar.Application.Scoring;
+using CastingRadar.Infrastructure.Connectors.Runtime;
 using CastingRadar.Application.Interfaces;
 using CastingRadar.Application.UseCases.GetCastingCalls;
 using CastingRadar.Application.UseCases.MarkAsApplied;
@@ -66,6 +70,7 @@ public static class DependencyInjection
         services.AddScoped<IDataSourceRepository, DataSourceRepository>();
         services.AddScoped<IDataSourceRunRepository, DataSourceRunRepository>();
         services.AddScoped<IPageChangeEventRepository, PageChangeEventRepository>();
+        services.AddScoped<ICallRicorrenteRepository, CallRicorrenteRepository>();
 
         // CRM Distribuzione
         services.AddScoped<IProductionRepository, ProductionRepository>();
@@ -77,8 +82,35 @@ public static class DependencyInjection
         // Notifications
         services.AddScoped<INotificationService, TelegramNotificationService>();
 
-        // HTTP clients
+        // Configurazione runtime connettori
+        var scraping = configuration.GetSection(ScrapingOptions.SectionName).Get<ScrapingOptions>() ?? new ScrapingOptions();
+        services.AddSingleton(scraping);
+        services.AddSingleton(configuration.GetSection(SchedulerOptions.SectionName).Get<SchedulerOptions>() ?? new SchedulerOptions());
+        services.TryAddSingleton(TimeProvider.System);
+
+        // HTTP clients: "Scraper" (legacy, con PoliteHttpHandler) e "Polite" (PoliteFetcher: redirect manuali)
+        services.AddSingleton<HostThrottle>();
+        services.AddSingleton<RobotsService>();
+        services.AddTransient<PoliteHttpHandler>();
         services.AddScraperHttpClient("Scraper");
+        services.AddHttpClient(RobotsService.ClientName, c => c.Timeout = Timeout.InfiniteTimeSpan)
+            .ConfigurePrimaryHttpMessageHandler(sp => new SocketsHttpHandler
+            {
+                AllowAutoRedirect = false,
+                AutomaticDecompression = System.Net.DecompressionMethods.All,
+                PooledConnectionLifetime = TimeSpan.FromMinutes(5),
+                ConnectCallback = PrivateAddressGuard.CreateConnectCallback(sp.GetRequiredService<ScrapingOptions>()),
+            });
+        services.AddSingleton<IPoliteFetcherFactory, PoliteFetcherFactory>();
+
+        // Runtime connettori
+        services.AddScoped<IBandoEvaluator, LegacyBandoEvaluator>();
+        services.AddScoped<BandoIngestor>();
+        services.AddScoped<LeadBatcher>();
+        services.AddScoped<PageChangeStore>();
+        services.AddScoped<CastingIngestor>();
+        services.AddScoped<DataSourceRunner>();
+        services.AddScoped<DataSourceSeeder>();
 
         // Generic teatro scraper (used by handler for sources without a dedicated scraper)
         services.AddScoped<IGenericTeatroBandoScraper, GenericTeatroBandoScraper>();
@@ -146,6 +178,13 @@ public static class DependencyInjection
         }
         services.AddScoped<ConnectorRegistry>();
         return services;
+    }
+
+    /// <summary>Crea le righe DataSource mancanti (connettori e scraper casting legacy). Dopo MigrateAsync.</summary>
+    public static async Task SeedDataSourcesAsync(this IServiceProvider services, CancellationToken ct = default)
+    {
+        using var scope = services.CreateScope();
+        await scope.ServiceProvider.GetRequiredService<DataSourceSeeder>().SeedAsync(ct);
     }
 
     public static async Task MigrateAsync(this IServiceProvider services)

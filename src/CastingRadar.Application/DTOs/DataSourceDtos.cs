@@ -125,4 +125,13 @@ public record UpdateCallRicorrenteRequest(string? ApertureText, string? Notes, R
 public record UpdateDataSourceRequest(
     bool? IsEnabled, string? BaseUrl, ScheduleMode? ScheduleMode, int? IntervalMinutes, string? OptionsJson,
     RobotsPolicy? RobotsPolicy, string? RobotsExceptionReason,
-    UserAgentPolicy? UserAgentPolicy, string? UserAgentExceptionReason);
+    UserAgentPolicy? UserAgentPolicy, string? UserAgentExceptionReason,
+    string? CronExpression = null);
+
+/// <summary>Voce di GET /api/sources/health.</summary>
+public record DataSourceHealthDto(
+    int Id, string Name, DataSourceKind Kind, SourceHealth Health, DateTime? LastSuccessAt,
+    int ConsecutiveFailures, int PendingPageChanges);
+
+/// <summary>Risposta di POST /api/sources/{id}/run (202).</summary>
+public record RunRequestedDto(string Message, DateTime ManualRunRequestedAt);

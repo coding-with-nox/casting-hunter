@@ -274,7 +274,7 @@ public class ScrapeBandiPhaseOneHandler(
         return new BandoScrapeResult(totalFound, totalEligible, totalNew, touchedSources);
     }
 
-    private static bool IsArtistic(string text)
+    internal static bool IsArtistic(string text)
     {
         var normalized = text.ToLowerInvariant();
         if (HardExcludedKeywords.Any(keyword => normalized.Contains(keyword)))
@@ -286,7 +286,7 @@ public class ScrapeBandiPhaseOneHandler(
         return score >= 0.10m;
     }
 
-    private static string InferIssuerType(DataSource source)
+    internal static string InferIssuerType(DataSource source)
     {
         if (source.Name.Contains("MiC", StringComparison.OrdinalIgnoreCase) ||
             source.Name.Contains("inPA", StringComparison.OrdinalIgnoreCase) ||
@@ -303,7 +303,7 @@ public class ScrapeBandiPhaseOneHandler(
         return "Teatro o organismo culturale";
     }
 
-    private static string InferIssuerName(string sourceName, string title, string bodyText)
+    internal static string InferIssuerName(string sourceName, string title, string bodyText)
     {
         if (sourceName.Contains("Gazzetta", StringComparison.OrdinalIgnoreCase))
         {
@@ -317,7 +317,7 @@ public class ScrapeBandiPhaseOneHandler(
         return sourceName;
     }
 
-    private static string? InferDiscipline(string title, string bodyText)
+    internal static string? InferDiscipline(string title, string bodyText)
     {
         var text = $"{title} {bodyText}".ToLowerInvariant();
         if (text.Contains("danza") || text.Contains("ballo")) return "Danza";
@@ -326,7 +326,7 @@ public class ScrapeBandiPhaseOneHandler(
         return "Spettacolo";
     }
 
-    private static string? InferRole(string title, string bodyText)
+    internal static string? InferRole(string title, string bodyText)
     {
         var text = $"{title} {bodyText}".ToLowerInvariant();
         var role = HighSignalKeywords.Keys.Concat(MediumSignalKeywords.Keys)
@@ -334,7 +334,7 @@ public class ScrapeBandiPhaseOneHandler(
         return role is null ? null : CleanText(role);
     }
 
-    private static decimal CalculateConfidence(
+    internal static decimal CalculateConfidence(
         string text,
         DataSource source,
         string? role,
@@ -375,7 +375,7 @@ public class ScrapeBandiPhaseOneHandler(
         return Math.Clamp(score, 0.05m, 0.99m);
     }
 
-    private static string InferStatus(DateTime? deadline, decimal confidenceScore, string? role, string? discipline)
+    internal static string InferStatus(DateTime? deadline, decimal confidenceScore, string? role, string? discipline)
     {
         if (deadline.HasValue && deadline.Value.Date < DateTime.UtcNow.Date)
         {
@@ -392,7 +392,7 @@ public class ScrapeBandiPhaseOneHandler(
         return "Pubblicato";
     }
 
-    private static string CleanText(string value) =>
+    internal static string CleanText(string value) =>
         Regex.Replace(value, @"\s+", " ").Trim();
 
     private static decimal GetPositiveSignalScore(string text)

@@ -15,26 +15,7 @@ public static class SourceEndpoints
     {
         var group = app.MapGroup("/api/sources");
 
-        group.MapGet("/", async (
-            ISourceRepository repo,
-            IEnumerable<ICastingScraperStrategy> scrapers,
-            CancellationToken ct) =>
-        {
-            var dbSources = (await repo.GetAllAsync(ct)).ToDictionary(s => s.Name, StringComparer.OrdinalIgnoreCase);
-
-            // Registered scrapers — use DB record if available (mark as hasCustomScraper=true)
-            var result = scrapers.Select(s => dbSources.TryGetValue(s.SourceName, out var db)
-                ? SourceStatusDto.FromEntity(db, hasCustomScraper: true)
-                : SourceStatusDto.FromScraper(s.SourceName, s.Region)).ToList();
-
-            // Generic DB-only sources (no registered scraper)
-            var registeredNames = scrapers.Select(s => s.SourceName).ToHashSet(StringComparer.OrdinalIgnoreCase);
-            result.AddRange(dbSources.Values
-                .Where(s => !registeredNames.Contains(s.Name))
-                .Select(s => SourceStatusDto.FromEntity(s)));
-
-            return Results.Ok(result);
-        });
+        // GET /api/sources (lista unificata per Kind) e gli endpoint per id sono in DataSourceEndpoints.
 
         group.MapPost("/scrape-all", async (ScrapeAllSourcesHandler handler, CancellationToken ct) =>
         {

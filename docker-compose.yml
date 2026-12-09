@@ -36,9 +36,14 @@ services:
       ConnectionStrings__DefaultConnection: "Host=db;Database=castingradar;Username=castingradar;Password=${DB_PASSWORD:-castingradar_secret}"
       CastingRadar__Telegram__BotToken: "${TELEGRAM_BOT_TOKEN:-}"
       CastingRadar__Telegram__ChatId: "${TELEGRAM_CHAT_ID:-}"
+      Scraping__TempDirectory: /var/cache/castingradar
+    volumes:
+      # Download temporanei dei connettori (zip ANAC ~90 MB/mese): fuori dal layer del container
+      - scrapetmp:/var/cache/castingradar
     depends_on:
       db:
         condition: service_healthy
 
 volumes:
+  scrapetmp:
   pgdata:

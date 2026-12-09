@@ -39,5 +39,12 @@ public static class ScraperHttpClientFactory
             client.DefaultRequestHeaders.Add("User-Agent", NextUserAgent());
         })
         .AddPolicyHandler(GetRetryPolicy())
-        .AddPolicyHandler(GetCircuitBreakerPolicy());
+        .AddPolicyHandler(GetCircuitBreakerPolicy())
+        // Innermost: applica policy di rispetto solo quando il runner ha impostato un ConnectorRunContext.
+        .AddHttpMessageHandler<Connectors.Runtime.PoliteHttpHandler>()
+        .ConfigurePrimaryHttpMessageHandler(sp => new SocketsHttpHandler
+        {
+            ConnectCallback = Connectors.Runtime.PrivateAddressGuard.CreateConnectCallback(
+                sp.GetRequiredService<Connectors.Runtime.ScrapingOptions>()),
+        });
 }
