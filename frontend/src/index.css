@@ -182,6 +182,7 @@
   --container-drawer-md: 30rem;
   --container-drawer-lg: 40rem;
   --container-drawer-xl: 56rem;
+  --matrix-cell-w: 2.25rem;
 
   --ease-out-soft: cubic-bezier(0.2, 0.7, 0.2, 1);
 
