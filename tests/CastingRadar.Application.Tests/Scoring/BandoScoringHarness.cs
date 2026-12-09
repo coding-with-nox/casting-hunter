@@ -44,19 +44,19 @@ internal static class BandoScoringHarness
 
     public static async Task<GoldenExpected> EvaluateAsync(GoldenInput input)
     {
-        var source = BandoSource.Create("GoldenSource", "P1 Golden", "https://example.invalid/", 1, input.IsOfficial);
+        var source = DataSource.CreateBando("GoldenSource", "P1 Golden", "https://example.invalid/", 1, input.IsOfficial);
 
         DateTime? deadline = input.DeadlineOffsetDays is { } d ? DateTime.UtcNow.Date.AddDays(d) : null;
         var item = new ScrapedBandoItem(input.Title, "https://example.invalid/item", input.Body, Deadline: deadline);
 
         var scraper = new Mock<IBandoScraperStrategy>();
         scraper.SetupGet(s => s.SourceName).Returns(source.Name);
-        scraper.Setup(s => s.ScrapeAsync(It.IsAny<BandoSource>(), It.IsAny<CancellationToken>()))
+        scraper.Setup(s => s.ScrapeAsync(It.IsAny<DataSource>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(BandoScrapeSourceResult.Ok([item]));
 
         var sources = new Mock<IBandoSourceRepository>();
         sources.Setup(r => r.GetAllAsync(It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new List<BandoSource> { source });
+            .ReturnsAsync(new List<DataSource> { source });
 
         var saved = new List<Bando>();
         var bandi = new Mock<IBandoRepository>();
