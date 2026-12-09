@@ -103,7 +103,7 @@ public class ScrapeBandiPhaseOneHandler(
 
         var enabledSources = (await sourceRepository.GetAllAsync(ct))
             .Where(source => source.IsEnabled && source.Priority >= minPriority && source.Priority <= maxPriority)
-            .Where(source => categoryPrefix is null || source.Category.StartsWith(categoryPrefix, StringComparison.OrdinalIgnoreCase))
+            .Where(source => categoryPrefix is null || (source.Category ?? string.Empty).StartsWith(categoryPrefix, StringComparison.OrdinalIgnoreCase))
             .ToList();
 
         var scraperMap = scrapers.ToDictionary(scraper => scraper.SourceName, StringComparer.OrdinalIgnoreCase);
@@ -157,7 +157,7 @@ public class ScrapeBandiPhaseOneHandler(
                     sourceName: source.Name,
                     sourceUrl: item.SourceUrl,
                     bodyText: CleanText(item.BodyText),
-                    isPublic: source.Category.Contains("P1", StringComparison.OrdinalIgnoreCase),
+                    isPublic: (source.Category ?? string.Empty).Contains("P1", StringComparison.OrdinalIgnoreCase),
                     confidenceScore: confidenceScore,
                     status: status,
                     applicationUrl: item.ApplicationUrl,
@@ -191,7 +191,7 @@ public class ScrapeBandiPhaseOneHandler(
             {
                 // Teatro/fondazione sources (P2) use the generic teatro scraper which tries known paths.
                 // Pure P3 curated sources use the simple link-regex fallback.
-                if (genericScraper is not null && !source.Category.Contains("P3", StringComparison.OrdinalIgnoreCase))
+                if (genericScraper is not null && !(source.Category ?? string.Empty).Contains("P3", StringComparison.OrdinalIgnoreCase))
                 {
                     items = (await genericScraper.ScrapeForSourceAsync(source, ct)).ToList();
                 }
@@ -247,7 +247,7 @@ public class ScrapeBandiPhaseOneHandler(
                     sourceName: source.Name,
                     sourceUrl: item.SourceUrl,
                     bodyText: CleanText(item.BodyText),
-                    isPublic: source.Category.Contains("P1", StringComparison.OrdinalIgnoreCase),
+                    isPublic: (source.Category ?? string.Empty).Contains("P1", StringComparison.OrdinalIgnoreCase),
                     confidenceScore: confidenceScore,
                     status: status,
                     applicationUrl: item.ApplicationUrl,
@@ -286,7 +286,7 @@ public class ScrapeBandiPhaseOneHandler(
         return score >= 0.10m;
     }
 
-    private static string InferIssuerType(BandoSource source)
+    private static string InferIssuerType(DataSource source)
     {
         if (source.Name.Contains("MiC", StringComparison.OrdinalIgnoreCase) ||
             source.Name.Contains("inPA", StringComparison.OrdinalIgnoreCase) ||
@@ -336,7 +336,7 @@ public class ScrapeBandiPhaseOneHandler(
 
     private static decimal CalculateConfidence(
         string text,
-        BandoSource source,
+        DataSource source,
         string? role,
         string? discipline,
         DateTime? deadline)
@@ -433,14 +433,14 @@ public class ScrapeBandiPhaseOneHandler(
         return score;
     }
 
-    private static async Task<IEnumerable<ScrapedBandoItem>> ScrapeCuratedSourceAsync(BandoSource source, CancellationToken ct)
+    private static async Task<IEnumerable<ScrapedBandoItem>> ScrapeCuratedSourceAsync(DataSource source, CancellationToken ct)
     {
         using var http = new HttpClient();
         http.DefaultRequestHeaders.Add("User-Agent",
             "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/124 Safari/537.36");
 
         var html = await http.GetStringAsync(source.BaseUrl, ct);
-        var baseUri = new Uri(source.BaseUrl);
+        var baseUri = new Uri(source.BaseUrl!);
         var candidates = new List<(string Title, string PageUrl)>();
 
         var linkMatches = Regex.Matches(

@@ -5,7 +5,7 @@ namespace CastingRadar.Application.Interfaces;
 public interface IBandoScraperStrategy
 {
     string SourceName { get; }
-    Task<BandoScrapeSourceResult> ScrapeAsync(BandoSource source, CancellationToken ct = default);
+    Task<BandoScrapeSourceResult> ScrapeAsync(DataSource source, CancellationToken ct = default);
 }
 
 public record BandoScrapeSourceResult(IReadOnlyList<ScrapedBandoItem> Items, string? Error = null)

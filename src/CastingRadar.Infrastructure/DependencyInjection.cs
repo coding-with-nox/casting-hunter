@@ -1,3 +1,4 @@
+using CastingRadar.Application.Connectors;
 using CastingRadar.Application.Interfaces;
 using CastingRadar.Application.UseCases.GetCastingCalls;
 using CastingRadar.Application.UseCases.MarkAsApplied;
@@ -18,6 +19,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Logging;
 
 namespace CastingRadar.Infrastructure;
@@ -61,6 +63,9 @@ public static class DependencyInjection
         services.AddScoped<ICastingRepository, CastingRepository>();
         services.AddScoped<ISourceRepository, SourceRepository>();
         services.AddScoped<IUserProfileRepository, UserProfileRepository>();
+        services.AddScoped<IDataSourceRepository, DataSourceRepository>();
+        services.AddScoped<IDataSourceRunRepository, DataSourceRunRepository>();
+        services.AddScoped<IPageChangeEventRepository, PageChangeEventRepository>();
 
         // CRM Distribuzione
         services.AddScoped<IProductionRepository, ProductionRepository>();
@@ -100,6 +105,10 @@ public static class DependencyInjection
         services.AddScoped<ICastingScraperStrategy, MandyScraper>();
         services.AddScoped<ICastingScraperStrategy, BackstageScraper>();
 
+        // Connettori (scoperti per scansione) e sink lead di default
+        services.AddConnectors();
+        services.TryAddScoped<ILeadSink, NullLeadSink>();
+
         // Use cases
         services.AddScoped<ScrapeBandiPhaseOneHandler>(sp =>
             new ScrapeBandiPhaseOneHandler(
@@ -117,6 +126,25 @@ public static class DependencyInjection
         services.AddScoped<ToggleHiddenHandler>();
         services.AddScoped<UpdateUserProfileHandler>();
 
+        return services;
+    }
+
+    /// <summary>
+    /// Registra per scansione dell'assembly Infrastructure ogni classe concreta IDataSourceConnector (scoped)
+    /// e applica ogni IConnectorModule (costruttore senza parametri). Un nuovo connettore non richiede
+    /// modifiche a file condivisi.
+    /// </summary>
+    public static IServiceCollection AddConnectors(this IServiceCollection services)
+    {
+        var asm = typeof(DependencyInjection).Assembly;
+        foreach (var type in asm.GetTypes().Where(t => t is { IsClass: true, IsAbstract: false }))
+        {
+            if (typeof(IDataSourceConnector).IsAssignableFrom(type))
+                services.AddScoped(typeof(IDataSourceConnector), type);
+            if (typeof(IConnectorModule).IsAssignableFrom(type) && type.GetConstructor(Type.EmptyTypes) is not null)
+                ((IConnectorModule)Activator.CreateInstance(type)!).Register(services);
+        }
+        services.AddScoped<ConnectorRegistry>();
         return services;
     }
 

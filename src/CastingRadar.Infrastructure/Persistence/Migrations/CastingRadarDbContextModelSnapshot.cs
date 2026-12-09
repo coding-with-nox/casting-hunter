@@ -46,11 +46,23 @@ namespace CastingRadar.Infrastructure.Persistence.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<int?>("DataSourceId")
+                        .HasColumnType("integer");
+
                     b.Property<DateTime?>("Deadline")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<string>("Destinatario")
+                        .HasColumnType("text");
+
                     b.Property<string>("Discipline")
                         .HasColumnType("text");
+
+                    b.Property<string>("ExternalId")
+                        .HasColumnType("text");
+
+                    b.Property<DateTime?>("FetchedAt")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<bool>("IsPublic")
                         .HasColumnType("boolean");
@@ -91,10 +103,20 @@ namespace CastingRadar.Infrastructure.Persistence.Migrations
                     b.Property<string>("UserStatus")
                         .HasColumnType("text");
 
+                    b.Property<string>("VerificationStatus")
+                        .HasColumnType("text");
+
+                    b.Property<DateTime?>("VerifiedAt")
+                        .HasColumnType("timestamp with time zone");
+
                     b.HasKey("Id");
 
                     b.HasIndex("ContentHash")
                         .IsUnique();
+
+                    b.HasIndex("DataSourceId", "ExternalId")
+                        .IsUnique()
+                        .HasFilter("\"ExternalId\" IS NOT NULL");
 
                     b.ToTable("Bandi");
                 });
@@ -122,7 +144,7 @@ namespace CastingRadar.Infrastructure.Persistence.Migrations
                     b.ToTable("BandoKeywordExclusions");
                 });
 
-            modelBuilder.Entity("CastingRadar.Domain.Entities.BandoSource", b =>
+            modelBuilder.Entity("CastingRadar.Domain.Entities.CallRicorrente", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -130,51 +152,71 @@ namespace CastingRadar.Infrastructure.Persistence.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
-                    b.Property<string>("BaseUrl")
+                    b.Property<int?>("ApertureFromMonth")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("ApertureText")
                         .IsRequired()
                         .HasColumnType("text");
+
+                    b.Property<int?>("ApertureToMonth")
+                        .HasColumnType("integer");
 
                     b.Property<string>("Category")
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.Property<bool>("IsEnabled")
+                    b.Property<int?>("DataSourceId")
+                        .HasColumnType("integer");
+
+                    b.Property<bool>("IsEstimate")
                         .HasColumnType("boolean");
 
-                    b.Property<bool>("IsOfficial")
-                        .HasColumnType("boolean");
-
-                    b.Property<DateTime?>("LastRunAt")
+                    b.Property<DateTime?>("LastChangeDetectedAt")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<int>("LastRunEligible")
-                        .HasColumnType("integer");
-
-                    b.Property<string>("LastRunError")
-                        .HasColumnType("text");
-
-                    b.Property<int>("LastRunFound")
-                        .HasColumnType("integer");
-
-                    b.Property<int>("LastRunNew")
-                        .HasColumnType("integer");
+                    b.Property<DateTime?>("LastCheckedAt")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.Property<int>("Priority")
-                        .HasColumnType("integer");
-
-                    b.Property<string>("Regione")
+                    b.Property<string>("Notes")
                         .HasColumnType("text");
 
+                    b.Property<string>("Origin")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Recurrence")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Reliability")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("TargetNote")
+                        .HasColumnType("text");
+
+                    b.Property<string>("TargetProject")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Url")
+                        .HasColumnType("text");
+
+                    b.Property<DateTime?>("VerifiedAt")
+                        .HasColumnType("timestamp with time zone");
+
                     b.HasKey("Id");
+
+                    b.HasIndex("DataSourceId");
 
                     b.HasIndex("Name")
                         .IsUnique();
 
-                    b.ToTable("BandoSources");
+                    b.ToTable("CallRicorrenti");
                 });
 
             modelBuilder.Entity("CastingRadar.Domain.Entities.Campaign", b =>
@@ -441,6 +483,211 @@ namespace CastingRadar.Infrastructure.Persistence.Migrations
                     b.ToTable("CrmOrganizations");
                 });
 
+            modelBuilder.Entity("CastingRadar.Domain.Entities.DataSource", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("BaseUrl")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Category")
+                        .HasColumnType("text");
+
+                    b.Property<string>("ConnectorType")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<int>("ConsecutiveFailures")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("CronExpression")
+                        .HasColumnType("text");
+
+                    b.Property<int?>("IntervalMinutes")
+                        .HasColumnType("integer");
+
+                    b.Property<bool>("IsBuiltIn")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsEnabled")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsOfficial")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTime?>("LastRunAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int?>("LastRunDurationMs")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("LastRunEligible")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("LastRunError")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<int>("LastRunFound")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("LastRunNew")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("LastRunStatus")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("LastRunTrigger")
+                        .HasColumnType("text");
+
+                    b.Property<DateTime?>("LastSuccessAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("LicenseName")
+                        .HasColumnType("text");
+
+                    b.Property<string>("LicenseNotes")
+                        .HasColumnType("text");
+
+                    b.Property<string>("LicenseUrl")
+                        .HasColumnType("text");
+
+                    b.Property<DateTime?>("ManualRunRequestedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int?>("MinDelayMs")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<DateTime?>("NextRunAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Notes")
+                        .HasColumnType("text");
+
+                    b.Property<string>("OptionsJson")
+                        .HasColumnType("text");
+
+                    b.Property<int>("Priority")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Region")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Regione")
+                        .HasColumnType("text");
+
+                    b.Property<string>("RobotsExceptionReason")
+                        .HasColumnType("text");
+
+                    b.Property<string>("RobotsPolicy")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("RunningBy")
+                        .HasColumnType("text");
+
+                    b.Property<DateTime?>("RunningSince")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("ScheduleMode")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("StateJson")
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("UserAgentExceptionReason")
+                        .HasColumnType("text");
+
+                    b.Property<string>("UserAgentPolicy")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("NextRunAt");
+
+                    b.HasIndex("Kind", "Name")
+                        .IsUnique();
+
+                    b.ToTable("DataSources");
+                });
+
+            modelBuilder.Entity("CastingRadar.Domain.Entities.DataSourceRun", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("DataSourceId")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("DurationMs")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Eligible")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Error")
+                        .HasColumnType("text");
+
+                    b.Property<DateTime?>("FinishedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("Found")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Merged")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("New")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Skipped")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("StartedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Trigger")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DataSourceId", "StartedAt");
+
+                    b.ToTable("DataSourceRuns");
+                });
+
             modelBuilder.Entity("CastingRadar.Domain.Entities.Opportunity", b =>
                 {
                     b.Property<Guid>("Id")
@@ -628,6 +875,44 @@ namespace CastingRadar.Infrastructure.Persistence.Migrations
                     b.ToTable("OrganizationCampaigns");
                 });
 
+            modelBuilder.Entity("CastingRadar.Domain.Entities.PageChangeEvent", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("DataSourceId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("DetectedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("NewHash")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("PreviousHash")
+                        .HasColumnType("text");
+
+                    b.Property<DateTime?>("ReviewedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Title")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Url")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DataSourceId", "ReviewedAt");
+
+                    b.ToTable("PageChangeEvents");
+                });
+
             modelBuilder.Entity("CastingRadar.Domain.Entities.Production", b =>
                 {
                     b.Property<Guid>("Id")
@@ -685,42 +970,6 @@ namespace CastingRadar.Infrastructure.Persistence.Migrations
                     b.HasIndex("OwnerId");
 
                     b.ToTable("Productions");
-                });
-
-            modelBuilder.Entity("CastingRadar.Domain.Entities.Source", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("integer");
-
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
-
-                    b.Property<int>("ErrorCount")
-                        .HasColumnType("integer");
-
-                    b.Property<bool>("IsEnabled")
-                        .HasColumnType("boolean");
-
-                    b.Property<DateTime?>("LastScrapedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.Property<string>("Region")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.Property<string>("Url")
-                        .HasColumnType("text");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("Name")
-                        .IsUnique();
-
-                    b.ToTable("Sources");
                 });
 
             modelBuilder.Entity("CastingRadar.Domain.Entities.TeatroContact", b =>
@@ -809,6 +1058,22 @@ namespace CastingRadar.Infrastructure.Persistence.Migrations
                     b.ToTable("UserProfiles");
                 });
 
+            modelBuilder.Entity("CastingRadar.Domain.Entities.Bando", b =>
+                {
+                    b.HasOne("CastingRadar.Domain.Entities.DataSource", null)
+                        .WithMany()
+                        .HasForeignKey("DataSourceId")
+                        .OnDelete(DeleteBehavior.SetNull);
+                });
+
+            modelBuilder.Entity("CastingRadar.Domain.Entities.CallRicorrente", b =>
+                {
+                    b.HasOne("CastingRadar.Domain.Entities.DataSource", null)
+                        .WithMany()
+                        .HasForeignKey("DataSourceId")
+                        .OnDelete(DeleteBehavior.SetNull);
+                });
+
             modelBuilder.Entity("CastingRadar.Domain.Entities.Campaign", b =>
                 {
                     b.HasOne("CastingRadar.Domain.Entities.Production", null)
@@ -823,6 +1088,15 @@ namespace CastingRadar.Infrastructure.Persistence.Migrations
                     b.HasOne("CastingRadar.Domain.Entities.CrmOrganization", null)
                         .WithMany()
                         .HasForeignKey("OrganizationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("CastingRadar.Domain.Entities.DataSourceRun", b =>
+                {
+                    b.HasOne("CastingRadar.Domain.Entities.DataSource", null)
+                        .WithMany()
+                        .HasForeignKey("DataSourceId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
@@ -886,6 +1160,15 @@ namespace CastingRadar.Infrastructure.Persistence.Migrations
                     b.HasOne("CastingRadar.Domain.Entities.CrmOrganization", null)
                         .WithMany("CampaignLinks")
                         .HasForeignKey("OrganizationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("CastingRadar.Domain.Entities.PageChangeEvent", b =>
+                {
+                    b.HasOne("CastingRadar.Domain.Entities.DataSource", null)
+                        .WithMany()
+                        .HasForeignKey("DataSourceId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });

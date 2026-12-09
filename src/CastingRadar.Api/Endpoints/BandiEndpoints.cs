@@ -133,7 +133,7 @@ public static class BandiEndpoints
                 return Results.Conflict($"Fonte '{request.Name}' gia presente");
             }
 
-            var source = BandoSource.Create(
+            var source = DataSource.CreateBando(
                 name: request.Name.Trim(),
                 category: "P3 - Associazioni e organismi curati",
                 baseUrl: request.BaseUrl.Trim(),

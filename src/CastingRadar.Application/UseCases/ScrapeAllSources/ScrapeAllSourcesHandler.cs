@@ -25,7 +25,7 @@ public class ScrapeAllSourcesHandler(
             if (!scraper.IsEnabled) continue;
 
             var source = await sourceRepository.GetByNameAsync(scraper.SourceName, ct)
-                ?? Source.Create(scraper.SourceName, scraper.Region);
+                ?? DataSource.CreateCasting(scraper.SourceName, scraper.Region);
 
             // Respect DB toggle — skip if disabled (default: enabled)
             if (!source.IsEnabled) continue;
@@ -83,14 +83,14 @@ public class ScrapeAllSourcesHandler(
         var registeredNames = scrapers.Select(s => s.SourceName).ToHashSet(StringComparer.OrdinalIgnoreCase);
         var allSources = await sourceRepository.GetAllAsync(ct);
         var genericSources = allSources
-            .Where(s => s.IsEnabled && s.Url is not null && !registeredNames.Contains(s.Name))
+            .Where(s => s.IsEnabled && s.BaseUrl is not null && !registeredNames.Contains(s.Name))
             .ToList();
 
         foreach (var source in genericSources)
         {
             try
             {
-                logger.LogInformation("Scraping generic source {Source} at {Url}...", source.Name, source.Url);
+                logger.LogInformation("Scraping generic source {Source} at {Url}...", source.Name, source.BaseUrl);
                 var calls = (await ScrapeGenericAsync(source, filter, ct)).ToList();
                 totalFound += calls.Count;
 
@@ -125,15 +125,15 @@ public class ScrapeAllSourcesHandler(
     }
 
     private static async Task<IEnumerable<CastingCall>> ScrapeGenericAsync(
-        Source source, ScraperFilter filter, CancellationToken ct)
+        DataSource source, ScraperFilter filter, CancellationToken ct)
     {
         using var http = new System.Net.Http.HttpClient();
         http.DefaultRequestHeaders.Add("User-Agent",
             "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120 Safari/537.36");
 
-        var html = await http.GetStringAsync(source.Url!, ct);
+        var html = await http.GetStringAsync(source.BaseUrl!, ct);
         var results = new List<CastingCall>();
-        var baseUri = new Uri(source.Url!);
+        var baseUri = new Uri(source.BaseUrl!);
 
         // Extract links + surrounding text via regex (no external dependency in Application layer)
         var linkPattern = System.Text.RegularExpressions.Regex.Matches(html,

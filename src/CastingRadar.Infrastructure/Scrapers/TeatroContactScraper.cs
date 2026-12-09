@@ -40,8 +40,8 @@ public class TeatroContactScraper(IHttpClientFactory httpClientFactory, ILogger<
         "privacy@", "noreply@", "no-reply@", "webmaster@", "postmaster@", "info@example"
     ];
 
-    public Task<TeatroContactScrapeResult> ScrapeAsync(BandoSource source, CancellationToken ct = default) =>
-        ScrapeInternalAsync(source.Name, source.BaseUrl, ct);
+    public Task<TeatroContactScrapeResult> ScrapeAsync(DataSource source, CancellationToken ct = default) =>
+        ScrapeInternalAsync(source.Name, source.BaseUrl!, ct);
 
     public Task<TeatroContactScrapeResult> ScrapeByUrlAsync(string name, string url, CancellationToken ct = default) =>
         ScrapeInternalAsync(name, url, ct);

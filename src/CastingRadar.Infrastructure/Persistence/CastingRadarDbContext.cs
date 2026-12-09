@@ -10,11 +10,13 @@ namespace CastingRadar.Infrastructure.Persistence;
 public class CastingRadarDbContext(DbContextOptions<CastingRadarDbContext> options) : DbContext(options)
 {
     public DbSet<Bando> Bandi => Set<Bando>();
-    public DbSet<BandoSource> BandoSources => Set<BandoSource>();
+    public DbSet<DataSource> DataSources => Set<DataSource>();
+    public DbSet<DataSourceRun> DataSourceRuns => Set<DataSourceRun>();
+    public DbSet<CallRicorrente> CallRicorrenti => Set<CallRicorrente>();
+    public DbSet<PageChangeEvent> PageChangeEvents => Set<PageChangeEvent>();
     public DbSet<BandoKeywordExclusion> BandoKeywordExclusions => Set<BandoKeywordExclusion>();
     public DbSet<TeatroContact> TeatroContacts => Set<TeatroContact>();
     public DbSet<CastingCall> CastingCalls => Set<CastingCall>();
-    public DbSet<Source> Sources => Set<Source>();
     public DbSet<UserProfile> UserProfiles => Set<UserProfile>();
 
     // CRM "Distribuzione" (Fase 1)
@@ -35,13 +37,13 @@ public class CastingRadarDbContext(DbContextOptions<CastingRadarDbContext> optio
             e.HasKey(x => x.Id);
             e.HasIndex(x => x.ContentHash).IsUnique();
             e.Property(x => x.ConfidenceScore).HasPrecision(5, 2);
+            e.Property(x => x.Destinatario).HasConversion<string>();
+            e.Property(x => x.VerificationStatus).HasConversion<string>();
+            e.HasOne<DataSource>().WithMany().HasForeignKey(x => x.DataSourceId).OnDelete(DeleteBehavior.SetNull);
+            e.HasIndex(x => new { x.DataSourceId, x.ExternalId }).IsUnique().HasFilter("\"ExternalId\" IS NOT NULL");
         });
 
-        modelBuilder.Entity<BandoSource>(e =>
-        {
-            e.HasKey(x => x.Id);
-            e.HasIndex(x => x.Name).IsUnique();
-        });
+        ConfigureDataSources(modelBuilder);
 
         modelBuilder.Entity<BandoKeywordExclusion>(e =>
         {
@@ -61,13 +63,6 @@ public class CastingRadarDbContext(DbContextOptions<CastingRadarDbContext> optio
             e.HasKey(x => x.Id);
             e.HasIndex(x => x.ContentHash).IsUnique();
             e.Property(x => x.Type).HasConversion<string>();
-            e.Property(x => x.Region).HasConversion<string>();
-        });
-
-        modelBuilder.Entity<Source>(e =>
-        {
-            e.HasKey(x => x.Id);
-            e.HasIndex(x => x.Name).IsUnique();
             e.Property(x => x.Region).HasConversion<string>();
         });
 
@@ -99,6 +94,58 @@ public class CastingRadarDbContext(DbContextOptions<CastingRadarDbContext> optio
                     v => v.Split(',', StringSplitOptions.RemoveEmptyEntries)
                           .Select(Enum.Parse<SourceRegion>).ToArray(),
                     regionsComparer);
+        });
+    }
+
+    private static void ConfigureDataSources(ModelBuilder mb)
+    {
+        mb.Entity<DataSource>(e =>
+        {
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Name).HasMaxLength(200).IsRequired();
+            e.Property(x => x.ConnectorType).HasMaxLength(100).IsRequired();
+            e.Property(x => x.LastRunError).HasMaxLength(DataSource.MaxErrorLength);
+            e.Property(x => x.Kind).HasConversion<string>();
+            e.Property(x => x.Region).HasConversion<string>();
+            e.Property(x => x.ScheduleMode).HasConversion<string>();
+            e.Property(x => x.RobotsPolicy).HasConversion<string>();
+            e.Property(x => x.UserAgentPolicy).HasConversion<string>();
+            e.Property(x => x.LastRunStatus).HasConversion<string>();
+            e.Property(x => x.LastRunTrigger).HasConversion<string>();
+            e.HasIndex(x => new { x.Kind, x.Name }).IsUnique();
+            e.HasIndex(x => x.NextRunAt);
+#pragma warning disable CS0618
+            e.Ignore(x => x.Url);
+            e.Ignore(x => x.LastScrapedAt);
+            e.Ignore(x => x.ErrorCount);
+#pragma warning restore CS0618
+        });
+
+        mb.Entity<DataSourceRun>(e =>
+        {
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Trigger).HasConversion<string>();
+            e.Property(x => x.Status).HasConversion<string>();
+            e.HasOne<DataSource>().WithMany().HasForeignKey(x => x.DataSourceId).OnDelete(DeleteBehavior.Cascade);
+            e.HasIndex(x => new { x.DataSourceId, x.StartedAt });
+        });
+
+        mb.Entity<PageChangeEvent>(e =>
+        {
+            e.HasKey(x => x.Id);
+            e.HasOne<DataSource>().WithMany().HasForeignKey(x => x.DataSourceId).OnDelete(DeleteBehavior.Cascade);
+            e.HasIndex(x => new { x.DataSourceId, x.ReviewedAt });
+        });
+
+        mb.Entity<CallRicorrente>(e =>
+        {
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Name).IsRequired();
+            e.Property(x => x.Recurrence).HasConversion<string>();
+            e.Property(x => x.TargetProject).HasConversion<string>();
+            e.Property(x => x.Reliability).HasConversion<string>();
+            e.HasIndex(x => x.Name).IsUnique();
+            e.HasOne<DataSource>().WithMany().HasForeignKey(x => x.DataSourceId).OnDelete(DeleteBehavior.SetNull);
         });
     }
 
@@ -219,12 +266,18 @@ public class CastingRadarDbContext(DbContextOptions<CastingRadarDbContext> optio
         var utc = new ValueConverter<DateTime, DateTime>(v => v, v => DateTime.SpecifyKind(v, DateTimeKind.Utc));
         var utcN = new ValueConverter<DateTime?, DateTime?>(v => v, v => v.HasValue ? DateTime.SpecifyKind(v.Value, DateTimeKind.Utc) : v);
         Type[] crm = [typeof(Production), typeof(Campaign), typeof(CrmOrganization), typeof(CrmContact),
-            typeof(Opportunity), typeof(OpportunityActivity), typeof(OpportunityStageChange)];
+            typeof(Opportunity), typeof(OpportunityActivity), typeof(OpportunityStageChange),
+            typeof(DataSource), typeof(DataSourceRun), typeof(PageChangeEvent), typeof(CallRicorrente)];
         foreach (var et in mb.Model.GetEntityTypes().Where(t => crm.Contains(t.ClrType)))
             foreach (var p in et.GetProperties())
             {
                 if (p.ClrType == typeof(DateTime)) p.SetValueConverter(utc);
                 else if (p.ClrType == typeof(DateTime?)) p.SetValueConverter(utcN);
             }
+
+        // Solo le nuove colonne di provenienza di Bando (le date storiche restano invariate).
+        var bando = mb.Model.FindEntityType(typeof(Bando))!;
+        bando.FindProperty(nameof(Bando.FetchedAt))!.SetValueConverter(utcN);
+        bando.FindProperty(nameof(Bando.VerifiedAt))!.SetValueConverter(utcN);
     }
 }

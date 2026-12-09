@@ -11,14 +11,14 @@ public class TeatroMassimoBandoScraper(IHttpClientFactory httpClientFactory, ILo
     private static readonly string[] PositiveKeywords = ["Audizione", "Concorsi", "Selezione", "Tersicorei", "Orchestra", "Coro", "Maestri collaboratori", "formazioni giovanili"];
     public override string SourceName => "Teatro Massimo";
 
-    protected override async Task<IEnumerable<ScrapedBandoItem>> ScrapeInternalAsync(BandoSource source, CancellationToken ct)
+    protected override async Task<IEnumerable<ScrapedBandoItem>> ScrapeInternalAsync(DataSource source, CancellationToken ct)
     {
-        var doc = await LoadDocumentAsync(source.BaseUrl, ct);
+        var doc = await LoadDocumentAsync(source.BaseUrl!, ct);
         var candidateLinks = doc.QuerySelectorAll("a[href]")
             .Select(link => new
             {
                 Title = CleanText(link.TextContent),
-                Url = TryAbsoluteUrl(source.BaseUrl, link.GetAttribute("href"))
+                Url = TryAbsoluteUrl(source.BaseUrl!, link.GetAttribute("href"))
             })
             .Where(item => !string.IsNullOrWhiteSpace(item.Title) && !string.IsNullOrWhiteSpace(item.Url))
             .Where(item => PositiveKeywords.Any(keyword => item.Title.Contains(keyword, StringComparison.OrdinalIgnoreCase)))

@@ -1,5 +1,6 @@
 using System.Security.Cryptography;
 using System.Text;
+using CastingRadar.Domain.Enums;
 
 namespace CastingRadar.Domain.Entities;
 
@@ -26,6 +27,18 @@ public class Bando
     /// <summary>null = non valutato, "Considerato" = interesse, "Escluso" = scartato</summary>
     public string? UserStatus { get; private set; }
 
+    // Provenienza (connettori, design §2.2/§3.6). Tutti null per le righe storiche.
+    public int? DataSourceId { get; private set; }
+    /// <summary>Id stabile nella fonte (id avviso PVL, id SEDIA, ...).</summary>
+    public string? ExternalId { get; private set; }
+    /// <summary>Data del run che ha prodotto la riga.</summary>
+    public DateTime? FetchedAt { get; private set; }
+    public Destinatario? Destinatario { get; private set; }
+    /// <summary>null = n/d (righe storiche); i dati da connettore nascono DaVerificare.</summary>
+    public Reliability? VerificationStatus { get; private set; }
+    /// <summary>Null finche' un umano non verifica.</summary>
+    public DateTime? VerifiedAt { get; private set; }
+
     private Bando() { }
 
     public static Bando Create(
@@ -43,7 +56,13 @@ public class Bando
         DateTime? deadline = null,
         string? location = null,
         string? discipline = null,
-        string? role = null)
+        string? role = null,
+        int? dataSourceId = null,
+        string? externalId = null,
+        DateTime? fetchedAt = null,
+        Destinatario? destinatario = null,
+        Reliability? verificationStatus = null,
+        DateTime? verifiedAt = null)
     {
         var hash = ComputeHash(title, issuerName, sourceUrl);
         return new Bando
@@ -65,11 +84,24 @@ public class Bando
             ConfidenceScore = confidenceScore,
             Status = status,
             CreatedAt = DateTime.UtcNow,
-            ContentHash = hash
+            ContentHash = hash,
+            DataSourceId = dataSourceId,
+            ExternalId = externalId,
+            FetchedAt = NormalizeUtc(fetchedAt),
+            Destinatario = destinatario,
+            VerificationStatus = verificationStatus,
+            VerifiedAt = NormalizeUtc(verifiedAt)
         };
     }
 
     public void SetUserStatus(string? status) => UserStatus = status;
+
+    /// <summary>Verifica umana della provenienza/dati del bando.</summary>
+    public void SetVerification(Reliability status, DateTime? verifiedAt)
+    {
+        VerificationStatus = status;
+        VerifiedAt = NormalizeUtc(verifiedAt);
+    }
 
     private static DateTime? NormalizeUtc(DateTime? value)
     {

@@ -13,7 +13,7 @@ public abstract class BaseBandoScraper(IHttpClientFactory httpClientFactory, ILo
     public abstract string SourceName { get; }
     protected virtual string HttpClientName => "Scraper";
 
-    public async Task<BandoScrapeSourceResult> ScrapeAsync(BandoSource source, CancellationToken ct = default)
+    public async Task<BandoScrapeSourceResult> ScrapeAsync(DataSource source, CancellationToken ct = default)
     {
         try
         {
@@ -176,5 +176,5 @@ public abstract class BaseBandoScraper(IHttpClientFactory httpClientFactory, ILo
         return null;
     }
 
-    protected abstract Task<IEnumerable<ScrapedBandoItem>> ScrapeInternalAsync(BandoSource source, CancellationToken ct);
+    protected abstract Task<IEnumerable<ScrapedBandoItem>> ScrapeInternalAsync(DataSource source, CancellationToken ct);
 }

@@ -56,7 +56,7 @@ public static class SourceEndpoints
             if (!Enum.TryParse<SourceRegion>(req.Region, true, out var region))
                 return Results.BadRequest("Invalid region. Valid values: Italy, Europe, International");
 
-            var source = Source.Create(req.Name, region, req.Url);
+            var source = DataSource.CreateCasting(req.Name, region, req.Url);
             await repo.AddAsync(source, ct);
             return Results.Created($"/api/sources/{Uri.EscapeDataString(req.Name)}", SourceStatusDto.FromEntity(source));
         });
@@ -86,7 +86,7 @@ public static class SourceEndpoints
                 // Built-in scraper with no DB record yet — create it on first toggle
                 var scraper = scrapers.FirstOrDefault(s => s.SourceName.Equals(name, StringComparison.OrdinalIgnoreCase));
                 if (scraper is null) return Results.NotFound($"Source '{name}' not found");
-                source = Source.Create(scraper.SourceName, scraper.Region, isEnabled: enabled);
+                source = DataSource.CreateCasting(scraper.SourceName, scraper.Region, isEnabled: enabled);
                 await repo.AddAsync(source, ct);
             }
             else
@@ -110,7 +110,7 @@ public static class SourceEndpoints
                 // Built-in with no record yet
                 var scraper = scrapers.FirstOrDefault(s => s.SourceName.Equals(name, StringComparison.OrdinalIgnoreCase));
                 if (scraper is null) return Results.NotFound($"Source '{name}' not found");
-                source = Source.Create(scraper.SourceName, scraper.Region);
+                source = DataSource.CreateCasting(scraper.SourceName, scraper.Region);
                 await repo.AddAsync(source, ct);
             }
             if (req.Url is not null)
