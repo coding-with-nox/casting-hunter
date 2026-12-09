@@ -24,6 +24,7 @@
     <ProjectReference Include="..\..\src\CastingRadar.Infrastructure\CastingRadar.Infrastructure.csproj" />
     <ProjectReference Include="..\..\src\CastingRadar.Application\CastingRadar.Application.csproj" />
     <ProjectReference Include="..\..\src\CastingRadar.Domain\CastingRadar.Domain.csproj" />
+    <ProjectReference Include="..\..\src\CastingRadar.Api\CastingRadar.Api.csproj" />
   </ItemGroup>
 
 </Project>

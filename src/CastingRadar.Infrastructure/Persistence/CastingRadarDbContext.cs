@@ -1,5 +1,6 @@
 using CastingRadar.Domain.Entities;
 using CastingRadar.Domain.Enums;
+using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
@@ -15,6 +16,17 @@ public class CastingRadarDbContext(DbContextOptions<CastingRadarDbContext> optio
     public DbSet<CastingCall> CastingCalls => Set<CastingCall>();
     public DbSet<Source> Sources => Set<Source>();
     public DbSet<UserProfile> UserProfiles => Set<UserProfile>();
+
+    // CRM "Distribuzione" (Fase 1)
+    public DbSet<Production> Productions => Set<Production>();
+    public DbSet<Campaign> Campaigns => Set<Campaign>();
+    public DbSet<CrmOrganization> CrmOrganizations => Set<CrmOrganization>();
+    public DbSet<CrmContact> CrmContacts => Set<CrmContact>();
+    public DbSet<OrganizationCampaign> OrganizationCampaigns => Set<OrganizationCampaign>();
+    public DbSet<Opportunity> Opportunities => Set<Opportunity>();
+    public DbSet<OpportunityContact> OpportunityContacts => Set<OpportunityContact>();
+    public DbSet<OpportunityActivity> OpportunityActivities => Set<OpportunityActivity>();
+    public DbSet<OpportunityStageChange> OpportunityStageChanges => Set<OpportunityStageChange>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -59,6 +71,9 @@ public class CastingRadarDbContext(DbContextOptions<CastingRadarDbContext> optio
             e.Property(x => x.Region).HasConversion<string>();
         });
 
+        ConfigureCrm(modelBuilder);
+        UseUtcDates(modelBuilder);
+
         modelBuilder.Entity<UserProfile>(e =>
         {
             e.HasKey(x => x.Id);
@@ -85,5 +100,131 @@ public class CastingRadarDbContext(DbContextOptions<CastingRadarDbContext> optio
                           .Select(Enum.Parse<SourceRegion>).ToArray(),
                     regionsComparer);
         });
+    }
+
+    private static void ConfigureCrm(ModelBuilder mb)
+    {
+        mb.Entity<Production>(e =>
+        {
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Id).ValueGeneratedNever();
+            e.Property(x => x.Title).IsRequired();
+            e.Property(x => x.Status).IsRequired();
+            e.HasIndex(x => x.OwnerId);
+        });
+
+        mb.Entity<Campaign>(e =>
+        {
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Id).ValueGeneratedNever();
+            e.Property(x => x.Name).IsRequired();
+            e.Property(x => x.Status).IsRequired();
+            e.HasOne<Production>().WithMany().HasForeignKey(x => x.ProductionId).OnDelete(DeleteBehavior.Restrict);
+            e.HasIndex(x => x.ProductionId);
+            e.HasIndex(x => x.OwnerId);
+        });
+
+        mb.Entity<CrmOrganization>(e =>
+        {
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Id).ValueGeneratedNever();
+            e.Property(x => x.Name).IsRequired();
+            e.Property(x => x.Reliability).HasConversion<string>();
+            var listComparer = new ValueComparer<List<string>>(
+                (a, b) => a != null && b != null && a.SequenceEqual(b),
+                v => v.Aggregate(0, (h, s) => HashCode.Combine(h, s.GetHashCode())),
+                v => v.ToList());
+            e.Property(x => x.Categories)
+                .HasConversion(
+                    v => JsonSerializer.Serialize(v, (JsonSerializerOptions?)null),
+                    v => JsonSerializer.Deserialize<List<string>>(v, (JsonSerializerOptions?)null) ?? new List<string>(),
+                    listComparer);
+            e.HasIndex(x => x.CodiceFiscale).IsUnique().HasFilter("\"CodiceFiscale\" IS NOT NULL");
+            e.HasIndex(x => x.Name);
+            e.HasIndex(x => x.Region);
+            e.HasIndex(x => x.TeatroContactName);
+            e.HasIndex(x => x.OwnerId);
+            e.HasMany(x => x.CampaignLinks).WithOne().HasForeignKey(l => l.OrganizationId).OnDelete(DeleteBehavior.Cascade);
+            e.Navigation(x => x.CampaignLinks).UsePropertyAccessMode(PropertyAccessMode.Field);
+        });
+
+        mb.Entity<OrganizationCampaign>(e =>
+        {
+            e.HasKey(x => new { x.OrganizationId, x.CampaignId });
+            e.HasOne<Campaign>().WithMany().HasForeignKey(x => x.CampaignId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        mb.Entity<CrmContact>(e =>
+        {
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Id).ValueGeneratedNever();
+            e.HasOne<CrmOrganization>().WithMany().HasForeignKey(x => x.OrganizationId).OnDelete(DeleteBehavior.Cascade);
+            e.HasIndex(x => x.OrganizationId);
+            e.HasIndex(x => x.OwnerId);
+        });
+
+        mb.Entity<Opportunity>(e =>
+        {
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Id).ValueGeneratedNever();
+            e.Property(x => x.Stage).HasConversion<string>();
+            e.Property(x => x.Priority).HasConversion<string>();
+            e.Property(x => x.ExpectedValue).HasPrecision(12, 2);
+            e.Property(x => x.ExpectedCosts).HasPrecision(12, 2);
+            e.Ignore(x => x.ExpectedMargin);
+            e.HasOne<Campaign>().WithMany().HasForeignKey(x => x.CampaignId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne<CrmOrganization>().WithMany().HasForeignKey(x => x.OrganizationId).OnDelete(DeleteBehavior.Restrict);
+            e.HasIndex(x => new { x.CampaignId, x.Stage });
+            e.HasIndex(x => x.OrganizationId);
+            e.HasIndex(x => x.OwnerId);
+            e.HasMany(x => x.StageChanges).WithOne().HasForeignKey(s => s.OpportunityId).OnDelete(DeleteBehavior.Cascade);
+            e.HasMany(x => x.Contacts).WithOne().HasForeignKey(c => c.OpportunityId).OnDelete(DeleteBehavior.Cascade);
+            e.HasMany(x => x.Activities).WithOne().HasForeignKey(a => a.OpportunityId).OnDelete(DeleteBehavior.Cascade);
+            e.Navigation(x => x.StageChanges).UsePropertyAccessMode(PropertyAccessMode.Field);
+            e.Navigation(x => x.Contacts).UsePropertyAccessMode(PropertyAccessMode.Field);
+            e.Navigation(x => x.Activities).UsePropertyAccessMode(PropertyAccessMode.Field);
+        });
+
+        mb.Entity<OpportunityStageChange>(e =>
+        {
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Id).ValueGeneratedNever();
+            e.Property(x => x.FromStage).HasConversion<string>();
+            e.Property(x => x.ToStage).HasConversion<string>();
+            e.HasIndex(x => x.OpportunityId);
+        });
+
+        mb.Entity<OpportunityContact>(e =>
+        {
+            e.HasKey(x => new { x.OpportunityId, x.ContactId });
+            e.HasOne<CrmContact>().WithMany().HasForeignKey(x => x.ContactId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        mb.Entity<OpportunityActivity>(e =>
+        {
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Id).ValueGeneratedNever();
+            e.Property(x => x.Type).HasConversion<string>();
+            e.Property(x => x.Status).HasConversion<string>();
+            e.Property(x => x.Title).IsRequired();
+            e.HasIndex(x => x.OpportunityId);
+            e.HasIndex(x => x.DueAt);
+            e.HasIndex(x => x.OwnerId);
+        });
+    }
+
+    /// <summary>SQLite restituisce DateTime con Kind Unspecified: nelle tabelle CRM le date sono sempre UTC.</summary>
+    private static void UseUtcDates(ModelBuilder mb)
+    {
+        var utc = new ValueConverter<DateTime, DateTime>(v => v, v => DateTime.SpecifyKind(v, DateTimeKind.Utc));
+        var utcN = new ValueConverter<DateTime?, DateTime?>(v => v, v => v.HasValue ? DateTime.SpecifyKind(v.Value, DateTimeKind.Utc) : v);
+        Type[] crm = [typeof(Production), typeof(Campaign), typeof(CrmOrganization), typeof(CrmContact),
+            typeof(Opportunity), typeof(OpportunityActivity), typeof(OpportunityStageChange)];
+        foreach (var et in mb.Model.GetEntityTypes().Where(t => crm.Contains(t.ClrType)))
+            foreach (var p in et.GetProperties())
+            {
+                if (p.ClrType == typeof(DateTime)) p.SetValueConverter(utc);
+                else if (p.ClrType == typeof(DateTime?)) p.SetValueConverter(utcN);
+            }
     }
 }

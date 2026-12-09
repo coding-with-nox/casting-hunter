@@ -1,0 +1,53 @@
+using System.Text.Json.Serialization;
+
+namespace CastingRadar.Domain.Enums;
+
+/// <summary>Le 12 fasi della pipeline commerciale (spec §5.1). Salvate come stringa.</summary>
+[JsonConverter(typeof(JsonStringEnumConverter))]
+public enum OpportunityStage
+{
+    DaQualificare,
+    DaContattare,
+    PrimoContattoEffettuato,
+    InAttesaDiRisposta,
+    RispostaRicevuta,
+    ApprofondimentoRichiesto,
+    Trattativa,
+    PropostaInviata,
+    Confermato,
+    Perso,
+    DaRicontattareInFuturo,
+    Sospeso,
+}
+
+[JsonConverter(typeof(JsonStringEnumConverter))]
+public enum OpportunityPriority { Alta, Media, Bassa }
+
+[JsonConverter(typeof(JsonStringEnumConverter))]
+public enum Reliability { DaVerificare, Verificato, NonAggiornato }
+
+[JsonConverter(typeof(JsonStringEnumConverter))]
+public enum ActivityStatus { DaFare, InCorso, Completata, Annullata }
+
+/// <summary>Tipi di attività (spec §6.1).</summary>
+[JsonConverter(typeof(JsonStringEnumConverter))]
+public enum ActivityType
+{
+    RicercaInterlocutore,
+    VerificaDati,
+    EmailIniziale,
+    Telefonata,
+    MessaggioSocial,
+    FollowUp,
+    InvioDossier,
+    InvioTrailerVideo,
+    Incontro,
+    Sopralluogo,
+    InvioPropostaEconomica,
+    Negoziazione,
+    CandidaturaBando,
+    ConfermaData,
+    PromozioneEvento,
+    ConsuntivoPostEvento,
+    Altro,
+}

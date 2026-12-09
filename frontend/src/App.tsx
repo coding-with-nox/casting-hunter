@@ -6,7 +6,11 @@ import { BandiInternationalPage } from './pages/bandi/BandiInternationalPage';
 import { BandiLayout } from './pages/bandi/BandiLayout';
 import { BandiSettingsPage } from './pages/bandi/BandiSettingsPage';
 import { Dashboard } from './pages/Dashboard';
-import { ActivitiesPage, CalendarPage, OrganizationsPage, PipelinePage } from './pages/distribuzione/DistribuzionePages';
+import { CalendarPage } from './pages/distribuzione/DistribuzionePages';
+import { ActivitiesPage } from './pages/distribuzione/ActivitiesPage';
+import { DistribuzioneLayout } from './pages/distribuzione/DistribuzioneLayout';
+import { OrganizationsPage } from './pages/distribuzione/OrganizationsPage';
+import { PipelinePage } from './pages/distribuzione/PipelinePage';
 import { Favorites } from './pages/Favorites';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { Settings } from './pages/Settings';
@@ -28,9 +32,11 @@ function App() {
         </Route>
         <Route path="distribuzione">
           <Route index element={<Navigate to="pipeline" replace />} />
-          <Route path="pipeline" element={<PipelinePage />} />
-          <Route path="organizzazioni" element={<OrganizationsPage />} />
-          <Route path="attivita" element={<ActivitiesPage />} />
+          <Route element={<DistribuzioneLayout />}>
+            <Route path="pipeline" element={<PipelinePage />} />
+            <Route path="organizzazioni" element={<OrganizationsPage />} />
+            <Route path="attivita" element={<ActivitiesPage />} />
+          </Route>
           <Route path="calendario" element={<CalendarPage />} />
         </Route>
         <Route path="fonti" element={<SourcesPage />} />

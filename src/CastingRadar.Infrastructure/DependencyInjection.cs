@@ -62,6 +62,13 @@ public static class DependencyInjection
         services.AddScoped<ISourceRepository, SourceRepository>();
         services.AddScoped<IUserProfileRepository, UserProfileRepository>();
 
+        // CRM Distribuzione
+        services.AddScoped<IProductionRepository, ProductionRepository>();
+        services.AddScoped<ICampaignRepository, CampaignRepository>();
+        services.AddScoped<ICrmOrganizationRepository, CrmOrganizationRepository>();
+        services.AddScoped<ICrmContactRepository, CrmContactRepository>();
+        services.AddScoped<IOpportunityRepository, OpportunityRepository>();
+
         // Notifications
         services.AddScoped<INotificationService, TelegramNotificationService>();
 

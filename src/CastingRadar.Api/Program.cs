@@ -14,6 +14,7 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Host.UseSerilog();
 
 builder.Services.AddEndpointsApiExplorer();
+builder.Services.Configure<CastingRadar.Application.Crm.CrmOptions>(builder.Configuration.GetSection(CastingRadar.Application.Crm.CrmOptions.SectionName));
 
 var usePostgres = builder.Configuration.GetValue<bool>("UsePostgres");
 builder.Services.AddInfrastructure(builder.Configuration, usePostgres);
@@ -117,6 +118,7 @@ app.MapTeatroEndpoints();
 app.MapSourceEndpoints();
 app.MapProfileEndpoints();
 app.MapStatsEndpoints();
+app.MapCrmEndpoints();
 app.MapHealthChecks("/health");
 
 // SPA fallback
