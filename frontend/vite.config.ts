@@ -5,6 +5,8 @@ import tailwindcss from '@tailwindcss/vite'
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react(), tailwindcss()],
+  // Fallback SPA: qualsiasi path (es. /bandi/contatti) serve index.html (dev e preview)
+  appType: 'spa',
   server: {
     proxy: {
       '/api': {

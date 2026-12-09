@@ -9,17 +9,19 @@ namespace CastingRadar.Infrastructure.Notifications;
 
 public class TelegramNotificationService(
     IConfiguration configuration,
+    IUserProfileRepository profileRepository,
     ILogger<TelegramNotificationService> logger) : INotificationService
 {
     private ITelegramBotClient? _botClient;
     private string? _chatId;
 
-    private bool TryInitialize()
+    private async Task<bool> TryInitializeAsync(CancellationToken ct)
     {
         var token = configuration["CastingRadar:Telegram:BotToken"];
-        _chatId = configuration["CastingRadar:Telegram:ChatId"];
+        var profile = await profileRepository.GetAsync(ct);
+        _chatId = ResolveChatId(profile, configuration);
 
-        if (string.IsNullOrWhiteSpace(token) || string.IsNullOrWhiteSpace(_chatId))
+        if (string.IsNullOrWhiteSpace(token) || _chatId is null)
         {
             logger.LogDebug("Telegram not configured — notifications skipped");
             return false;
@@ -29,9 +31,18 @@ public class TelegramNotificationService(
         return true;
     }
 
+    // Profile value wins; configuration is only a fallback when the profile is empty
+    internal static string? ResolveChatId(UserProfile? profile, IConfiguration cfg)
+    {
+        var fromProfile = profile?.TelegramChatId?.Trim();
+        if (!string.IsNullOrEmpty(fromProfile)) return fromProfile;
+        var fromConfig = cfg["CastingRadar:Telegram:ChatId"]?.Trim();
+        return string.IsNullOrEmpty(fromConfig) ? null : fromConfig;
+    }
+
     public async Task SendAsync(CastingCall castingCall, CancellationToken cancellationToken = default)
     {
-        if (!TryInitialize()) return;
+        if (!await TryInitializeAsync(cancellationToken)) return;
 
         var isPaidEmoji = castingCall.IsPaid ? "✅ Sì" : "❌ No";
         var deadline = castingCall.Deadline.HasValue

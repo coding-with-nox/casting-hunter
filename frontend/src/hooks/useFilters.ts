@@ -5,6 +5,10 @@ export const ACTING_TYPES: CastingType[] = [
   'Film', 'TV', 'Teatro', 'Pubblicità', 'Cortometraggio', 'Internazionale',
 ];
 
+export function isDefaultTypes(types: CastingType[]): boolean {
+  return types.length === ACTING_TYPES.length && ACTING_TYPES.every(t => types.includes(t));
+}
+
 const DEFAULT_FILTER: FilterState = { types: ACTING_TYPES };
 
 export function useFilters(initial?: FilterState) {

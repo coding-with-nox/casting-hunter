@@ -21,6 +21,8 @@ export function useCastingCalls(filter?: FilterState) {
     } finally {
       setLoading(false);
     }
+    // `filter` è rappresentato da `filterKey` (serializzato): evita refetch a ogni render
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [filterKey]);
 
   useEffect(() => { fetchCalls(); }, [fetchCalls]);

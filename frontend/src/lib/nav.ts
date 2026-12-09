@@ -1,0 +1,64 @@
+import {
+  CalendarDays, Columns3, Database, FileText, Globe, Landmark, ListChecks, Radar, Settings, SlidersHorizontal, Star, Users,
+  type LucideIcon,
+} from 'lucide-react';
+
+export interface NavItemDef {
+  to: string;
+  label: string;
+  icon: LucideIcon;
+  end?: boolean;
+  /** Chiave del contatore mostrato come badge. */
+  countKey?: 'castingNew' | 'favorites';
+  countLabel?: string;
+}
+
+export interface NavGroupDef { id: string; label: string; items: NavItemDef[] }
+
+export const NAV_GROUPS: NavGroupDef[] = [
+  {
+    id: 'radar',
+    label: 'Radar',
+    items: [
+      { to: '/casting', label: 'Casting', icon: Radar, end: true, countKey: 'castingNew', countLabel: 'nuovi' },
+      { to: '/casting/preferiti', label: 'Preferiti', icon: Star, end: true, countKey: 'favorites', countLabel: 'preferiti' },
+      { to: '/bandi', label: 'Bandi', icon: FileText },
+    ],
+  },
+  {
+    id: 'distribuzione',
+    label: 'Distribuzione',
+    items: [
+      { to: '/distribuzione/pipeline', label: 'Pipeline', icon: Columns3 },
+      { to: '/distribuzione/organizzazioni', label: 'Organizzazioni', icon: Landmark },
+      { to: '/distribuzione/attivita', label: 'Attività', icon: ListChecks },
+      { to: '/distribuzione/calendario', label: 'Calendario', icon: CalendarDays },
+    ],
+  },
+  {
+    id: 'sistema',
+    label: 'Sistema',
+    items: [
+      { to: '/fonti', label: 'Fonti dati', icon: Database },
+      { to: '/impostazioni', label: 'Impostazioni', icon: Settings },
+    ],
+  },
+];
+
+export const BANDI_TABS = [
+  { to: '/bandi', label: 'Archivio', icon: FileText, end: true },
+  { to: '/bandi/internazionali', label: 'Internazionali', icon: Globe },
+  { to: '/bandi/contatti', label: 'Contatti', icon: Users },
+  { to: '/bandi/impostazioni', label: 'Impostazioni', icon: SlidersHorizontal },
+];
+
+/** Voci extra per la palette comandi (sotto-sezioni Bandi). */
+export const EXTRA_NAV: { to: string; label: string; icon: LucideIcon; keywords?: string[] }[] = [
+  { to: '/bandi/internazionali', label: 'Bandi internazionali', icon: Globe, keywords: ['bandi', 'estero'] },
+  { to: '/bandi/contatti', label: 'Contatti teatri', icon: Users, keywords: ['bandi', 'email', 'telefono'] },
+  { to: '/bandi/impostazioni', label: 'Impostazioni bandi', icon: SlidersHorizontal, keywords: ['bandi', 'scrape', 'fonti'] },
+];
+
+export function isDistribuzione(pathname: string): boolean {
+  return pathname === '/distribuzione' || pathname.startsWith('/distribuzione/');
+}

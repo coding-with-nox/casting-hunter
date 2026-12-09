@@ -17,33 +17,10 @@ namespace CastingRadar.Infrastructure.Persistence.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "9.0.14")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
-
-            modelBuilder.Entity("CastingRadar.Domain.Entities.BandoKeywordExclusion", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("integer");
-
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
-
-                    b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<string>("Word")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("Word")
-                        .IsUnique();
-
-                    b.ToTable("BandoKeywordExclusions");
-                });
 
             modelBuilder.Entity("CastingRadar.Domain.Entities.Bando", b =>
                 {
@@ -122,6 +99,29 @@ namespace CastingRadar.Infrastructure.Persistence.Migrations
                     b.ToTable("Bandi");
                 });
 
+            modelBuilder.Entity("CastingRadar.Domain.Entities.BandoKeywordExclusion", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Word")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Word")
+                        .IsUnique();
+
+                    b.ToTable("BandoKeywordExclusions");
+                });
+
             modelBuilder.Entity("CastingRadar.Domain.Entities.BandoSource", b =>
                 {
                     b.Property<int>("Id")
@@ -144,9 +144,6 @@ namespace CastingRadar.Infrastructure.Persistence.Migrations
                     b.Property<bool>("IsOfficial")
                         .HasColumnType("boolean");
 
-                    b.Property<string>("Regione")
-                        .HasColumnType("text");
-
                     b.Property<DateTime?>("LastRunAt")
                         .HasColumnType("timestamp with time zone");
 
@@ -168,6 +165,9 @@ namespace CastingRadar.Infrastructure.Persistence.Migrations
 
                     b.Property<int>("Priority")
                         .HasColumnType("integer");
+
+                    b.Property<string>("Regione")
+                        .HasColumnType("text");
 
                     b.HasKey("Id");
 
@@ -328,6 +328,8 @@ namespace CastingRadar.Infrastructure.Persistence.Migrations
                         .HasColumnType("text");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("Regione");
 
                     b.HasIndex("TeatroName")
                         .IsUnique();

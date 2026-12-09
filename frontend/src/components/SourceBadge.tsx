@@ -1,9 +1,12 @@
+import { Globe, Globe2, MapPin, type LucideIcon } from 'lucide-react';
 import type { SourceRegion } from '../api/types';
+import { Badge } from './ui/Badge';
+import type { Tone } from './ui/badge-styles';
 
-const regionColors: Record<SourceRegion, string> = {
-  Italy: 'bg-green-900 text-green-300',
-  Europe: 'bg-blue-900 text-blue-300',
-  International: 'bg-purple-900 text-purple-300',
+const regionStyle: Record<SourceRegion, { tone: Tone; icon: LucideIcon }> = {
+  Italy: { tone: 'neutral', icon: MapPin },
+  Europe: { tone: 'info', icon: Globe },
+  International: { tone: 'gold', icon: Globe2 },
 };
 
 interface Props {
@@ -12,9 +15,6 @@ interface Props {
 }
 
 export function SourceBadge({ name, region }: Props) {
-  return (
-    <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${regionColors[region]}`}>
-      {name}
-    </span>
-  );
+  const { tone, icon } = regionStyle[region];
+  return <Badge tone={tone} icon={icon}>{name}</Badge>;
 }

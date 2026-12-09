@@ -21,6 +21,9 @@ public class ScrapeAllSourcesHandler(
 
         foreach (var scraper in scrapers)
         {
+            // Skip scrapers disabled at strategy level
+            if (!scraper.IsEnabled) continue;
+
             var source = await sourceRepository.GetByNameAsync(scraper.SourceName, ct)
                 ?? Source.Create(scraper.SourceName, scraper.Region);
 
