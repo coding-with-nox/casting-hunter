@@ -138,8 +138,8 @@ app.MapDataSourceEndpoints();
 app.MapProfileEndpoints();
 app.MapStatsEndpoints();
 app.MapCrmEndpoints();
-// --- connector endpoints (blocco riservato: i WP dei connettori aggiungono qui la propria riga) ---
-// app.MapCallRicorrentiEndpoints();   // WP10
+// --- connector endpoints ---
+app.MapCallRicorrentiEndpoints();   // WP10
 // --- fine connector endpoints ---
 app.MapHealthChecks("/health");
 
