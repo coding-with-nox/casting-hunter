@@ -76,7 +76,8 @@ public sealed class BandoIngestor(
             dataSourceId: _source.Id,
             externalId: externalId,
             fetchedAt: _fetchedAt,
-            destinatario: c.Destinatario ?? _defaultDestinatario,
+            destinatario: c.Destinatario ?? _defaultDestinatario
+                ?? (Enum.TryParse<Destinatario>(ev.DefaultDestinatario, true, out var profileDest) ? profileDest : null),
             verificationStatus: Reliability.DaVerificare,
             verifiedAt: null);
 
