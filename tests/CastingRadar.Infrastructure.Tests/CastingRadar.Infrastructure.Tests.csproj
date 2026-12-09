@@ -21,6 +21,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <None Update="TestData\**\*" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\..\src\CastingRadar.Infrastructure\CastingRadar.Infrastructure.csproj" />
     <ProjectReference Include="..\..\src\CastingRadar.Application\CastingRadar.Application.csproj" />
     <ProjectReference Include="..\..\src\CastingRadar.Domain\CastingRadar.Domain.csproj" />

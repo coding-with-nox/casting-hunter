@@ -30,7 +30,7 @@ public class ScrapeAllSourcesHandlerTests
 
         var sourceRepo = new Mock<ISourceRepository>();
         sourceRepo.Setup(r => r.GetByNameAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()))
-                  .ReturnsAsync((Source?)null);
+                  .ReturnsAsync((DataSource?)null);
 
         var notifications = new Mock<INotificationService>();
 
@@ -63,7 +63,7 @@ public class ScrapeAllSourcesHandlerTests
 
         var sourceRepo = new Mock<ISourceRepository>();
         sourceRepo.Setup(r => r.GetByNameAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()))
-                  .ReturnsAsync((Source?)null);
+                  .ReturnsAsync((DataSource?)null);
 
         var notifications = new Mock<INotificationService>();
 
@@ -119,7 +119,7 @@ public class ScrapeAllSourcesHandlerTests
 
         var sourceRepo = new Mock<ISourceRepository>();
         sourceRepo.Setup(r => r.GetByNameAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()))
-                  .ReturnsAsync((Source?)null);
+                  .ReturnsAsync((DataSource?)null);
 
         var notifications = new Mock<INotificationService>();
 
