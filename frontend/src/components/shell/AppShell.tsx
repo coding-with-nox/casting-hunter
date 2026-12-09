@@ -102,7 +102,7 @@ export function AppShell() {
   const paletteItems = useMemo<CommandItemDef[]>(() => {
     const nav: CommandItemDef[] = [
       ...NAV_GROUPS.flatMap(g => g.items.map(i => ({
-        id: `nav-${i.to}`, label: i.label, icon: i.icon, group: 'Navigazione' as const, keywords: [g.label], perform: () => go(i.to),
+        id: `nav-${i.to}`, label: i.label, icon: i.icon, group: 'Navigazione' as const, keywords: [g.label, ...(i.keywords ?? [])], perform: () => go(i.to),
       }))),
       ...EXTRA_NAV.map(i => ({
         id: `nav-${i.to}`, label: i.label, icon: i.icon, group: 'Navigazione' as const, keywords: i.keywords, perform: () => go(i.to),

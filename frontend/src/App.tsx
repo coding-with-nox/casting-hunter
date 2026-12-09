@@ -3,6 +3,7 @@ import { Navigate, Route, Routes } from 'react-router';
 import { AppShell } from './components/shell/AppShell';
 
 const BandiArchivePage = lazy(() => import('./pages/bandi/BandiArchivePage').then((m) => ({ default: m.BandiArchivePage })));
+const BandiRecurringCallsPage = lazy(() => import('./pages/bandi/BandiRecurringCallsPage').then((m) => ({ default: m.BandiRecurringCallsPage })));
 const BandiContactsPage = lazy(() => import('./pages/bandi/BandiContactsPage').then((m) => ({ default: m.BandiContactsPage })));
 const BandiInternationalPage = lazy(() => import('./pages/bandi/BandiInternationalPage').then((m) => ({ default: m.BandiInternationalPage })));
 const BandiLayout = lazy(() => import('./pages/bandi/BandiLayout').then((m) => ({ default: m.BandiLayout })));
@@ -30,6 +31,7 @@ function App() {
           <Route index element={<BandiArchivePage />} />
           <Route path="internazionali" element={<BandiInternationalPage />} />
           <Route path="contatti" element={<BandiContactsPage />} />
+          <Route path="call-ricorrenti" element={<BandiRecurringCallsPage />} />
           <Route path="impostazioni" element={<BandiSettingsPage />} />
         </Route>
         <Route path="distribuzione">
