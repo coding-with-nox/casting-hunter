@@ -1,3 +1,4 @@
+using CastingRadar.Api.Auth;
 using CastingRadar.Application.DTOs;
 using CastingRadar.Application.Interfaces;
 using CastingRadar.Application.UseCases.UpdateUserProfile;
@@ -8,7 +9,7 @@ public static class ProfileEndpoints
 {
     public static IEndpointRouteBuilder MapProfileEndpoints(this IEndpointRouteBuilder app)
     {
-        var group = app.MapGroup("/api/profile");
+        var group = app.MapGroup("/api/profile").RequireWriterOnWrites();
 
         group.MapGet("/", async (IUserProfileRepository repo, CancellationToken ct) =>
         {

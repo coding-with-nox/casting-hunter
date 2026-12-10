@@ -8,6 +8,8 @@ import { IconButton } from './IconButton';
 
 export const overlayClass =
   'fixed inset-0 z-(--z-overlay) bg-scrim data-[state=open]:animate-fade-in data-[state=closed]:animate-fade-out';
+export const nestedOverlayClass =
+  'fixed inset-0 z-(--z-overlay-nested) bg-scrim data-[state=open]:animate-fade-in data-[state=closed]:animate-fade-out';
 
 interface DialogProps {
   open: boolean;
@@ -20,28 +22,33 @@ interface DialogProps {
   dismissible?: boolean;
   role?: 'dialog' | 'alertdialog';
   onOpenAutoFocus?: (e: Event) => void;
+  onCloseAutoFocus?: (e: Event) => void;
+  /** Dialog aperto sopra un Drawer: usa gli z-index annidati. */
+  nested?: boolean;
 }
 
 const sizes = { sm: 'max-w-sm', md: 'max-w-lg', lg: 'max-w-3xl' };
 
 export function Dialog({
-  open, onOpenChange, title, description, size = 'md', children, footer, dismissible = true, role, onOpenAutoFocus,
+  open, onOpenChange, title, description, size = 'md', children, footer, dismissible = true, role, onOpenAutoFocus, onCloseAutoFocus, nested,
 }: DialogProps) {
   const guard = dismissible ? undefined : (e: Event) => e.preventDefault();
   return (
     <RadixDialog.Root open={open} onOpenChange={o => { if (dismissible || o) onOpenChange(o); }}>
       <RadixDialog.Portal>
-        <RadixDialog.Overlay className={overlayClass} />
+        <RadixDialog.Overlay className={nested ? nestedOverlayClass : overlayClass} />
         <RadixDialog.Content
-          role={role}
+          {...(role ? { role } : {})}
           {...(description ? {} : { 'aria-describedby': undefined })}
           onEscapeKeyDown={guard}
           onPointerDownOutside={guard}
           onInteractOutside={guard}
           onOpenAutoFocus={onOpenAutoFocus}
+          onCloseAutoFocus={onCloseAutoFocus}
           className={cn(
-            'fixed inset-0 z-(--z-modal) m-auto flex h-fit max-h-[85dvh] w-[calc(100%-2rem)] flex-col rounded-lg border border-line bg-surface shadow-overlay',
+            'fixed inset-0 m-auto flex h-fit max-h-[85dvh] w-[calc(100%-2rem)] flex-col rounded-lg border border-line bg-surface shadow-overlay',
             'data-[state=open]:animate-pop-in data-[state=closed]:animate-fade-out',
+            nested ? 'z-(--z-modal-nested)' : 'z-(--z-modal)',
             sizes[size],
           )}
         >
@@ -76,12 +83,13 @@ interface ConfirmDialogProps {
   confirmLabel: string;
   cancelLabel?: string;
   tone?: 'danger' | 'default';
+  nested?: boolean;
   onConfirm: () => void | Promise<void>;
 }
 
 /** Conferma distruttiva: focus iniziale su "Annulla", chiusura inibita durante l'operazione. */
 export function ConfirmDialog({
-  open, onOpenChange, title, description, confirmLabel, cancelLabel = 'Annulla', tone = 'default', onConfirm,
+  open, onOpenChange, title, description, confirmLabel, cancelLabel = 'Annulla', tone = 'default', nested, onConfirm,
 }: ConfirmDialogProps) {
   const cancelRef = useRef<HTMLButtonElement>(null);
   const [loading, setLoading] = useState(false);
@@ -107,6 +115,7 @@ export function ConfirmDialog({
       title={title}
       description={description}
       size="sm"
+      nested={nested}
       role="alertdialog"
       dismissible={!loading}
       onOpenAutoFocus={e => { e.preventDefault(); cancelRef.current?.focus(); }}

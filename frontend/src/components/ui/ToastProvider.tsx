@@ -4,6 +4,7 @@ import { cn } from '../../lib/cn';
 import { Button } from './Button';
 import { IconButton } from './IconButton';
 import { ToastContext, type ToastOptions } from './toast-context';
+import { TooltipProvider } from './Tooltip';
 
 interface ToastEntry extends ToastOptions { id: string }
 
@@ -79,6 +80,8 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   return (
     <ToastContext.Provider value={value}>
       {children}
+      {/* Il viewport sta fuori dall'AppShell: serve un TooltipProvider proprio per gli IconButton delle notifiche. */}
+      <TooltipProvider>
       <ol
         ref={viewportRef}
         tabIndex={-1}
@@ -89,6 +92,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
           <li key={entry.id}><ToastItem entry={entry} onDismiss={dismiss} /></li>
         ))}
       </ol>
+      </TooltipProvider>
     </ToastContext.Provider>
   );
 }

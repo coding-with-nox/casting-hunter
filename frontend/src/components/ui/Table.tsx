@@ -11,7 +11,7 @@ export interface Column<T> {
   sortable?: boolean;
   align?: 'start' | 'end' | 'center';
   width?: string;
-  hideBelow?: 'sm' | 'md' | 'lg';
+  hideBelow?: 'sm' | 'md' | 'lg' | 'xl';
   isRowHeader?: boolean;
 }
 
@@ -31,7 +31,7 @@ interface TableProps<T> {
   stickyHeader?: boolean;
 }
 
-const hide = { sm: 'max-sm:hidden', md: 'max-md:hidden', lg: 'max-lg:hidden' };
+const hide = { sm: 'max-sm:hidden', md: 'max-md:hidden', lg: 'max-lg:hidden', xl: 'max-xl:hidden' };
 const align = { start: 'text-left', end: 'text-right', center: 'text-center' };
 
 export function Table<T>({

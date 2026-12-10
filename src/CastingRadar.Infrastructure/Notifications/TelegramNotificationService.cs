@@ -76,6 +76,28 @@ public class TelegramNotificationService(
         }
     }
 
+    public async Task SendPageChangeAsync(string callName, string url, CancellationToken cancellationToken = default)
+    {
+        if (!await TryInitializeAsync(cancellationToken)) return;
+
+        var safeUrl = IsValidHttpUrl(url) ? url : "#";
+        var text = $"""
+            🔔 *Cambio pagina: {EscapeMarkdown(callName)}*
+            Da rivedere nel registro call ricorrenti.
+            🔗 [Apri la pagina]({safeUrl})
+            """;
+        try
+        {
+            await _botClient!.SendMessage(
+                chatId: _chatId!, text: text, parseMode: ParseMode.Markdown, cancellationToken: cancellationToken);
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Failed to send Telegram page-change message for {Call}", callName);
+            throw;
+        }
+    }
+
     private static string EscapeMarkdown(string text) =>
         text.Replace("*", "\\*").Replace("_", "\\_").Replace("[", "\\[").Replace("`", "\\`");
 

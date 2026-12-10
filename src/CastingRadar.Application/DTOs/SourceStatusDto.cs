@@ -12,8 +12,8 @@ public record SourceStatusDto(
     int ErrorCount,
     bool HasCustomScraper)
 {
-    public static SourceStatusDto FromEntity(Source s, bool hasCustomScraper = false) =>
-        new(s.Name, s.Region, s.Url, s.IsEnabled, s.LastScrapedAt, s.ErrorCount, hasCustomScraper);
+    public static SourceStatusDto FromEntity(DataSource s, bool hasCustomScraper = false) =>
+        new(s.Name, s.Region, s.BaseUrl, s.IsEnabled, s.LastSuccessAt, s.ConsecutiveFailures, hasCustomScraper);
 
     public static SourceStatusDto FromScraper(string name, SourceRegion region) =>
         new(name, region, null, true, null, 0, true);

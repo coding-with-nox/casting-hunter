@@ -1,4 +1,5 @@
 using CastingRadar.Domain.Entities;
+using CastingRadar.Domain.Enums;
 
 namespace CastingRadar.Application.DTOs;
 
@@ -21,7 +22,13 @@ public record BandoDto(
     string Status,
     DateTime CreatedAt,
     string? UserStatus,
-    IReadOnlyList<string> ReviewSignals)
+    IReadOnlyList<string> ReviewSignals,
+    // Provenienza (additivo, connettori)
+    Destinatario? Destinatario = null,
+    int? DataSourceId = null,
+    Reliability? VerificationStatus = null,
+    DateTime? VerifiedAt = null,
+    DateTime? FetchedAt = null)
 {
     public static BandoDto FromEntity(Bando b) => new(
         b.Id,
@@ -42,7 +49,12 @@ public record BandoDto(
         b.Status,
         b.CreatedAt,
         b.UserStatus,
-        BuildReviewSignals(b));
+        BuildReviewSignals(b),
+        b.Destinatario,
+        b.DataSourceId,
+        b.VerificationStatus,
+        b.VerifiedAt,
+        b.FetchedAt);
 
     private static IReadOnlyList<string> BuildReviewSignals(Bando b)
     {

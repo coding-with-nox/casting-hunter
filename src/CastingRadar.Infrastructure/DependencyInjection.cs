@@ -1,3 +1,8 @@
+using CastingRadar.Application.Connectors;
+using CastingRadar.Application.Connectors.Runtime;
+using CastingRadar.Application.Scheduling;
+using CastingRadar.Application.Scoring;
+using CastingRadar.Infrastructure.Http;
 using CastingRadar.Application.Interfaces;
 using CastingRadar.Application.UseCases.GetCastingCalls;
 using CastingRadar.Application.UseCases.MarkAsApplied;
@@ -14,10 +19,12 @@ using CastingRadar.Infrastructure.Scrapers;
 using CastingRadar.Infrastructure.Scrapers.Bandi;
 using CastingRadar.Infrastructure.Scrapers.InternationalSources;
 using CastingRadar.Infrastructure.Scrapers.ItalianSources;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Logging;
 
 namespace CastingRadar.Infrastructure;
@@ -61,12 +68,73 @@ public static class DependencyInjection
         services.AddScoped<ICastingRepository, CastingRepository>();
         services.AddScoped<ISourceRepository, SourceRepository>();
         services.AddScoped<IUserProfileRepository, UserProfileRepository>();
+        services.AddScoped<IDataSourceRepository, DataSourceRepository>();
+        services.AddScoped<IDataSourceRunRepository, DataSourceRunRepository>();
+        services.AddScoped<IPageChangeEventRepository, PageChangeEventRepository>();
+        services.AddScoped<ICallRicorrenteRepository, CallRicorrenteRepository>();
+
+        // CRM Distribuzione
+        services.AddScoped<IProductionRepository, ProductionRepository>();
+        services.AddScoped<ICampaignRepository, CampaignRepository>();
+        services.AddScoped<ICrmOrganizationRepository, CrmOrganizationRepository>();
+        services.AddScoped<ICrmContactRepository, CrmContactRepository>();
+        services.AddScoped<IOpportunityRepository, OpportunityRepository>();
+        services.AddScoped<IProposalRepository, ProposalRepository>();
+        services.AddScoped<IEngagementRepository, EngagementRepository>();
+        services.AddScoped<IMaterialRepository, MaterialRepository>();
+        services.AddScoped<IEmailRepository, EmailRepository>();
+        services.AddScoped<ICalendarFeedRepository, CalendarFeedRepository>();
+
+        // CRM Fase 2: configurazione, follow-up, email (IMAP in sola lettura), report
+        services.Configure<CastingRadar.Application.Crm.CrmOptions>(
+            configuration.GetSection(CastingRadar.Application.Crm.CrmOptions.SectionName));
+        var keysPath = configuration["DataProtection:KeysPath"]
+            ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "CastingRadar", "keys");
+        Directory.CreateDirectory(keysPath);
+        services.AddDataProtection()
+            .SetApplicationName("CastingRadar") // stesso nome in Api e Worker: le chiavi sono condivise
+            .PersistKeysToFileSystem(new DirectoryInfo(keysPath));
+        services.AddScoped<CastingRadar.Application.Crm.IPasswordProtector, Email.DataProtectionPasswordProtector>();
+        services.AddSingleton<CastingRadar.Application.Crm.IImapHostGuard, Email.ImapHostGuard>();
+        services.AddSingleton<CastingRadar.Application.Crm.IMailboxReader, Email.MailKitMailboxReader>();
+        services.AddScoped<CastingRadar.Application.Crm.EmailLinker>();
+        services.AddScoped<CastingRadar.Application.Crm.EmailSyncService>();
+        services.AddScoped<CastingRadar.Application.Crm.FollowUpEngine>();
+        services.AddScoped<IDistributionSettingsRepository, DistributionSettingsRepository>();
+        services.AddScoped<CastingRadar.Application.Crm.DistributionSettingsService>();
+        services.AddScoped<CastingRadar.Application.Crm.CrmReportService>();
 
         // Notifications
         services.AddScoped<INotificationService, TelegramNotificationService>();
 
-        // HTTP clients
+        // Configurazione runtime connettori
+        var scraping = configuration.GetSection(ScrapingOptions.SectionName).Get<ScrapingOptions>() ?? new ScrapingOptions();
+        services.AddSingleton(scraping);
+        services.AddSingleton(configuration.GetSection(SchedulerOptions.SectionName).Get<SchedulerOptions>() ?? new SchedulerOptions());
+        services.TryAddSingleton(TimeProvider.System);
+
+        // HTTP clients: "Scraper" (legacy, con PoliteHttpHandler) e "Polite" (PoliteFetcher: redirect manuali)
+        services.AddSingleton<HostThrottle>();
+        services.AddSingleton<RobotsService>();
+        services.AddTransient<PoliteHttpHandler>();
         services.AddScraperHttpClient("Scraper");
+        services.AddHttpClient(RobotsService.ClientName, c => c.Timeout = Timeout.InfiniteTimeSpan)
+            .ConfigurePrimaryHttpMessageHandler(sp => new SocketsHttpHandler
+            {
+                AllowAutoRedirect = false,
+                AutomaticDecompression = System.Net.DecompressionMethods.All,
+                PooledConnectionLifetime = TimeSpan.FromMinutes(5),
+                ConnectCallback = PrivateAddressGuard.CreateConnectCallback(sp.GetRequiredService<ScrapingOptions>()),
+            });
+        services.AddSingleton<IPoliteFetcherFactory, PoliteFetcherFactory>();
+
+        // Runtime connettori
+        services.AddScoped<BandoIngestor>();
+        services.AddScoped<LeadBatcher>();
+        services.AddScoped<PageChangeStore>();
+        services.AddScoped<CastingIngestor>();
+        services.AddScoped<DataSourceRunner>();
+        services.AddScoped<DataSourceSeeder>();
 
         // Generic teatro scraper (used by handler for sources without a dedicated scraper)
         services.AddScoped<IGenericTeatroBandoScraper, GenericTeatroBandoScraper>();
@@ -93,15 +161,11 @@ public static class DependencyInjection
         services.AddScoped<ICastingScraperStrategy, MandyScraper>();
         services.AddScoped<ICastingScraperStrategy, BackstageScraper>();
 
+        // Connettori (scoperti per scansione) e sink lead di default
+        services.AddConnectors();
+        services.TryAddScoped<ILeadSink, Persistence.Repositories.CrmLeadSink>();
+
         // Use cases
-        services.AddScoped<ScrapeBandiPhaseOneHandler>(sp =>
-            new ScrapeBandiPhaseOneHandler(
-                sp.GetRequiredService<IEnumerable<IBandoScraperStrategy>>(),
-                sp.GetRequiredService<IBandoRepository>(),
-                sp.GetRequiredService<IBandoSourceRepository>(),
-                sp.GetRequiredService<ILogger<ScrapeBandiPhaseOneHandler>>(),
-                sp.GetRequiredService<IGenericTeatroBandoScraper>(),
-                sp.GetRequiredService<IBandoKeywordExclusionRepository>()));
         services.AddScoped<ScrapeAllSourcesHandler>();
         services.AddScoped<GetCastingCallsHandler>();
         services.AddScoped<MarkAsFavoriteHandler>();
@@ -111,6 +175,32 @@ public static class DependencyInjection
         services.AddScoped<UpdateUserProfileHandler>();
 
         return services;
+    }
+
+    /// <summary>
+    /// Registra per scansione dell'assembly Infrastructure ogni classe concreta IDataSourceConnector (scoped)
+    /// e applica ogni IConnectorModule (costruttore senza parametri). Un nuovo connettore non richiede
+    /// modifiche a file condivisi.
+    /// </summary>
+    public static IServiceCollection AddConnectors(this IServiceCollection services)
+    {
+        var asm = typeof(DependencyInjection).Assembly;
+        foreach (var type in asm.GetTypes().Where(t => t is { IsClass: true, IsAbstract: false }))
+        {
+            if (typeof(IDataSourceConnector).IsAssignableFrom(type))
+                services.AddScoped(typeof(IDataSourceConnector), type);
+            if (typeof(IConnectorModule).IsAssignableFrom(type) && type.GetConstructor(Type.EmptyTypes) is not null)
+                ((IConnectorModule)Activator.CreateInstance(type)!).Register(services);
+        }
+        services.AddScoped<ConnectorRegistry>();
+        return services;
+    }
+
+    /// <summary>Crea le righe DataSource mancanti (connettori e scraper casting legacy). Dopo MigrateAsync.</summary>
+    public static async Task SeedDataSourcesAsync(this IServiceProvider services, CancellationToken ct = default)
+    {
+        using var scope = services.CreateScope();
+        await scope.ServiceProvider.GetRequiredService<DataSourceSeeder>().SeedAsync(ct);
     }
 
     public static async Task MigrateAsync(this IServiceProvider services)

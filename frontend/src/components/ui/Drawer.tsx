@@ -11,7 +11,7 @@ interface DrawerProps {
   title: string;
   description?: string;
   side?: 'right' | 'left' | 'bottom';
-  size?: 'sm' | 'md' | 'lg';
+  size?: 'sm' | 'md' | 'lg' | 'xl';
   headerExtra?: ReactNode;
   children?: ReactNode;
   footer?: ReactNode;
@@ -25,7 +25,7 @@ interface DrawerProps {
   onCloseAutoFocus?: (e: Event) => void;
 }
 
-const widths = { sm: 'sm:max-w-drawer-sm', md: 'sm:max-w-drawer-md', lg: 'sm:max-w-drawer-lg' };
+const widths = { sm: 'sm:max-w-drawer-sm', md: 'sm:max-w-drawer-md', lg: 'sm:max-w-drawer-lg', xl: 'sm:max-w-drawer-xl' };
 
 const sideClass = {
   right: 'inset-y-0 right-0 h-dvh w-full data-[state=open]:animate-slide-in-right data-[state=closed]:animate-slide-out-right sm:rounded-l-xl',

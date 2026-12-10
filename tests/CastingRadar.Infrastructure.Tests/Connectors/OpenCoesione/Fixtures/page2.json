@@ -1,0 +1,71 @@
+{
+ "count": 7,
+ "next": null,
+ "previous": "https://opencoesione.gov.it/it/api/progetti/?format=json&page=2&tema=cultura-e-turismo&territorio=toscana-regione",
+ "page_size": 25,
+ "current_page": 2,
+ "last_page": 2,
+ "facet_counts": {},
+ "results": [
+  {
+   "url": "https://opencoesione.gov.it/it/api/progetti/6to383318/?format=json",
+   "cod_locale_progetto": "6TO383318",
+   "cup": "F89E10008540002",
+   "cup_descr_natura": "ACQUISTO O REALIZZAZIONE DI SERVIZI",
+   "oc_descr_ciclo": "Ciclo di programmazione 2007-2013",
+   "oc_finanz_tot_pub_netto": "21079,79",
+   "oc_stato_progetto": "Concluso",
+   "oc_tema_sintetico": "Cultura e turismo",
+   "oc_titolo_progetto": "11 / Sperimentazione del metodo territoriale di turismo sostenibile e competitivo della rete di regioni europee NECSTour",
+   "tot_pagamenti": "21079,79",
+   "percentuale_avanzamento": "100%",
+   "soggetti": [
+    {
+     "denominazione": "COMUNE DI CARRARA",
+     "ruoli": [
+      "Attuatore"
+     ]
+    },
+    {
+     "denominazione": "REGIONE TOSCANA",
+     "ruoli": [
+      "Programmatore"
+     ]
+    }
+   ],
+   "territori": [
+    "carrara-comune"
+   ]
+  },
+  {
+   "url": "https://opencoesione.gov.it/it/api/progetti/6to383325/?format=json",
+   "cod_locale_progetto": "6TO383325",
+   "cup": "C87J10000180002",
+   "cup_descr_natura": "ACQUISTO O REALIZZAZIONE DI SERVIZI",
+   "oc_descr_ciclo": "Ciclo di programmazione 2007-2013",
+   "oc_finanz_tot_pub_netto": "20735,64",
+   "oc_stato_progetto": "Concluso",
+   "oc_tema_sintetico": "Cultura e turismo",
+   "oc_titolo_progetto": "18 / Sperimentazione del metodo territoriale di turismo sostenibile e competitivo della rete di regioni europee NECSTour",
+   "tot_pagamenti": "20735,64",
+   "percentuale_avanzamento": "100%",
+   "soggetti": [
+    {
+     "denominazione": "COMUNE DI QUARRATA",
+     "ruoli": [
+      "Attuatore"
+     ]
+    },
+    {
+     "denominazione": "REGIONE TOSCANA",
+     "ruoli": [
+      "Programmatore"
+     ]
+    }
+   ],
+   "territori": [
+    "quarrata-comune"
+   ]
+  }
+ ]
+}

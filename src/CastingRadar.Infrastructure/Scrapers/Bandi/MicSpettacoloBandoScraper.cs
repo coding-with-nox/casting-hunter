@@ -10,14 +10,14 @@ public class MicSpettacoloBandoScraper(IHttpClientFactory httpClientFactory, ILo
 {
     public override string SourceName => "MiC Spettacolo";
 
-    protected override async Task<IEnumerable<ScrapedBandoItem>> ScrapeInternalAsync(BandoSource source, CancellationToken ct)
+    protected override async Task<IEnumerable<ScrapedBandoItem>> ScrapeInternalAsync(DataSource source, CancellationToken ct)
     {
-        var doc = await LoadDocumentAsync(source.BaseUrl, ct);
+        var doc = await LoadDocumentAsync(source.BaseUrl!, ct);
         var links = doc.QuerySelectorAll("a[href]")
             .Select(link => new
             {
                 Title = CleanText(link.TextContent),
-                Url = TryAbsoluteUrl(source.BaseUrl, link.GetAttribute("href"))
+                Url = TryAbsoluteUrl(source.BaseUrl!, link.GetAttribute("href"))
             })
             .Where(item => !string.IsNullOrWhiteSpace(item.Title) && !string.IsNullOrWhiteSpace(item.Url))
             .Where(item => item.Title.Contains("bando", StringComparison.OrdinalIgnoreCase)

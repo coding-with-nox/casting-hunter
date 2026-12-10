@@ -1,0 +1,565 @@
+{
+ "notices": [
+  {
+   "deadline-receipt-tender-date-lot": [
+    "2026-07-15+02:00",
+    "2026-07-15+02:00",
+    "2026-07-15+02:00",
+    "2026-07-15+02:00",
+    "2026-07-15+02:00",
+    "2026-07-15+02:00",
+    "2026-07-15+02:00",
+    "2026-07-15+02:00",
+    "2026-07-15+02:00",
+    "2026-07-15+02:00",
+    "2026-07-15+02:00",
+    "2026-07-15+02:00",
+    "2026-07-15+02:00",
+    "2026-07-15+02:00",
+    "2026-07-15+02:00",
+    "2026-07-15+02:00",
+    "2026-07-15+02:00",
+    "2026-07-15+02:00",
+    "2026-07-15+02:00",
+    "2026-07-15+02:00",
+    "2026-07-15+02:00",
+    "2026-07-15+02:00",
+    "2026-07-15+02:00",
+    "2026-07-15+02:00",
+    "2026-07-15+02:00",
+    "2026-07-15+02:00",
+    "2026-07-15+02:00",
+    "2026-07-15+02:00",
+    "2026-07-15+02:00",
+    "2026-07-15+02:00",
+    "2026-07-15+02:00",
+    "2026-07-15+02:00",
+    "2026-07-15+02:00",
+    "2026-07-15+02:00",
+    "2026-07-15+02:00",
+    "2026-07-15+02:00",
+    "2026-07-15+02:00",
+    "2026-07-15+02:00",
+    "2026-07-15+02:00"
+   ],
+   "notice-type": "cn-standard",
+   "publication-number": "391316-2026",
+   "procedure-identifier": "b22884f0-d9ef-4964-af64-df63e179ee58",
+   "organisation-internet-address-buyer": [
+    "https://finaleligure.traspare.com/"
+   ],
+   "publication-date": "2026-06-08+02:00",
+   "links": {
+    "html": {
+     "ENG": "https://ted.europa.eu/en/notice/-/detail/391316-2026",
+     "ITA": "https://ted.europa.eu/it/notice/-/detail/391316-2026"
+    },
+    "htmlDirect": {
+     "ITA": "https://ted.europa.eu/it/notice/391316-2026/html"
+    },
+    "pdf": {
+     "ITA": "https://ted.europa.eu/it/notice/391316-2026/pdf"
+    }
+   },
+   "organisation-name-buyer": {
+    "ita": [
+     "COMUNE DI FINALE LIGURE"
+    ]
+   },
+   "organisation-city-buyer": [
+    "FINALE LIGURE"
+   ],
+   "buyer-city": {
+    "mul": [
+     "FINALE LIGURE"
+    ]
+   },
+   "notice-identifier": "04da9337-49fa-4386-9590-b175baf30f8e",
+   "place-of-performance": [
+    "ITC32",
+    "ITA",
+    "ITC32",
+    "ITC32",
+    "ITC32",
+    "ITC32",
+    "ITC32",
+    "ITC32",
+    "ITC32",
+    "ITC32",
+    "ITC32",
+    "ITC32",
+    "ITC32",
+    "ITC32",
+    "ITC32",
+    "ITC32",
+    "ITC32",
+    "ITC32",
+    "ITC32",
+    "ITC32",
+    "ITC32",
+    "ITC32",
+    "ITC32",
+    "ITC32",
+    "ITC32",
+    "ITC32",
+    "ITC32",
+    "ITC32",
+    "ITC32",
+    "ITC32",
+    "ITC32",
+    "ITC32",
+    "ITC32",
+    "ITC32",
+    "ITC32",
+    "ITC32",
+    "ITC32",
+    "ITC32",
+    "ITC32",
+    "ITC32",
+    "ITC32",
+    "ITA",
+    "ITA",
+    "ITA",
+    "ITA",
+    "ITA",
+    "ITA",
+    "ITA",
+    "ITA",
+    "ITA",
+    "ITA",
+    "ITA",
+    "ITA",
+    "ITA",
+    "ITA",
+    "ITA",
+    "ITA",
+    "ITA",
+    "ITA",
+    "ITA",
+    "ITA",
+    "ITA",
+    "ITA",
+    "ITA",
+    "ITA",
+    "ITA",
+    "ITA",
+    "ITA",
+    "ITA",
+    "ITA",
+    "ITA",
+    "ITA",
+    "ITA",
+    "ITA",
+    "ITA",
+    "ITA",
+    "ITA",
+    "ITA",
+    "ITA",
+    "ITA"
+   ],
+   "title-proc": {
+    "ita": "BANDO DI GARA DELLA PROCEDURA AD EVIDENZA PUBBLICA PER L'ASSEGNAZIONE DI 39 CONCESSIONI DEMANIALI CON FINALITA' TURISTICO RICREATIVA RIENTRANTI NELLA TIPOLOGIA DEGLI “STABILIMENTI BALNEARI E STRUTTURE AL SERVIZIO DELLA BALNEAZIONE” DEL COMUNE DI FINALE LIGURE"
+   },
+   "estimated-value-lot": [
+    "3444.87",
+    "3444.87",
+    "3719.33",
+    "5066.41",
+    "11682.63",
+    "3444.87",
+    "4886.86",
+    "3444.87",
+    "7160.73",
+    "5296.65",
+    "3444.87",
+    "6260.45",
+    "3455.74",
+    "3444.87",
+    "3444.87",
+    "4526.26",
+    "5665.83",
+    "4276.64",
+    "5469.37",
+    "8731.63",
+    "22924.84",
+    "3444.87",
+    "3444.87",
+    "10733.54",
+    "4274.97",
+    "3444.87",
+    "3444.87",
+    "3444.87",
+    "3444.87",
+    "3444.87",
+    "24820.28",
+    "3444.87",
+    "3444.87",
+    "13573.06",
+    "3444.87",
+    "4431.2",
+    "3444.87",
+    "5104.32",
+    "3444.87"
+   ],
+   "deadline-date-lot": [
+    "2026-07-10+02:00",
+    "2026-07-10+02:00",
+    "2026-07-10+02:00",
+    "2026-07-10+02:00",
+    "2026-07-10+02:00",
+    "2026-07-10+02:00",
+    "2026-07-10+02:00",
+    "2026-07-10+02:00",
+    "2026-07-10+02:00",
+    "2026-07-10+02:00",
+    "2026-07-10+02:00",
+    "2026-07-10+02:00",
+    "2026-07-10+02:00",
+    "2026-07-10+02:00",
+    "2026-07-10+02:00",
+    "2026-07-10+02:00",
+    "2026-07-10+02:00",
+    "2026-07-10+02:00",
+    "2026-07-10+02:00",
+    "2026-07-10+02:00",
+    "2026-07-10+02:00",
+    "2026-07-10+02:00",
+    "2026-07-10+02:00",
+    "2026-07-10+02:00",
+    "2026-07-10+02:00",
+    "2026-07-10+02:00",
+    "2026-07-10+02:00",
+    "2026-07-10+02:00",
+    "2026-07-10+02:00",
+    "2026-07-10+02:00",
+    "2026-07-10+02:00",
+    "2026-07-10+02:00",
+    "2026-07-10+02:00",
+    "2026-07-10+02:00",
+    "2026-07-10+02:00",
+    "2026-07-10+02:00",
+    "2026-07-10+02:00",
+    "2026-07-10+02:00",
+    "2026-07-10+02:00"
+   ],
+   "dispatch-date": "2026-06-05+02:00",
+   "estimated-value-cur-lot": [
+    "EUR"
+   ],
+   "buyer-country": [
+    "ITA"
+   ],
+   "description-lot": {
+    "ita": [
+     "Rilascio della concessione demaniale marittima n. 35 ad uso turistico-ricreativo",
+     "Rilascio della concessione demaniale marittima n. 13 ad uso turistico-ricreativo",
+     "Rilascio della concessione demaniale marittima n. 5 ad uso turistico-ricreativo",
+     "Rilascio della concessione demaniale marittima n. 16 ad uso turistico-ricreativo",
+     "Rilascio della concessione demaniale marittima n. 29 ad uso turistico-ricreativo",
+     "Rilascio della concessione demaniale marittima n. 23 ad uso turistico-ricreativo",
+     "Rilascio della concessione demaniale marittima n. 10 ad uso turistico-ricreativo",
+     "Rilascio della concessione demaniale marittima n. 78 ad uso turistico-ricreativo",
+     "Rilascio della concessione demaniale marittima n. 4 ad uso turistico-ricreativo",
+     "Rilascio della concessione demaniale marittima n. 27 ad uso turistico-ricreativo",
+     "Rilascio della concessione demaniale marittima n. 20 ad uso turistico-ricreativo",
+     "Rilascio della concessione demaniale marittima n. 28 ad uso turistico-ricreativo",
+     "Rilascio della concessione demaniale marittima n. 18 ad uso turistico-ricreativo",
+     "Rilascio della concessione demaniale marittima n. 34 ad uso turistico-ricreativo",
+     "Rilascio della concessione demaniale marittima n. 42 ad uso turistico-ricreativo",
+     "Rilascio della concessione demaniale marittima n. 47 ad uso turistico-ricreativo",
+     "Rilascio della concessione demaniale marittima n. 21 ad uso turistico-ricreativo",
+     "Rilascio della concessione demaniale marittima n. 26 ad uso turistico-ricreativo",
+     "Rilascio della concessione demaniale marittima n. 15 ad uso turistico-ricreativo",
+     "Rilascio della concessione demaniale marittima n. 30 ad uso turistico-ricreativo",
+     "Rilascio della concessione demaniale marittima n. 56 ad uso turistico-ricreativo",
+     "Rilascio della concessione demaniale marittima n. 2 ad uso turistico-ricreativo",
+     "Rilascio della concessione demaniale marittima n. 81 ad uso turistico-ricreativo",
+     "Rilascio della concessione demaniale marittima n. 14 ad uso turistico-ricreativo",
+     "Rilascio della concessione demaniale marittima n. 48 ad uso turistico-ricreativo",
+     "Rilascio della concessione demaniale marittima n. 37 ad uso turistico-ricreativo",
+     "Rilascio della concessione demaniale marittima n. 33 ad uso turistico-ricreativo",
+     "Rilascio della concessione demaniale marittima n.22 ad uso turistico-ricreativo",
+     "Rilascio della concessione demaniale marittima n. 6 ad uso turistico-ricreativo",
+     "Rilascio della concessione demaniale marittima n. 52 ad uso turistico-ricreativo",
+     "Rilascio della concessione demaniale marittima n. 66 ad uso turistico-ricreativo",
+     "Rilascio della concessione demaniale marittima n. 3 ad uso turistico-ricreativo",
+     "Rilascio della concessione demaniale marittima n. 12 ad uso turistico-ricreativo",
+     "Rilascio della concessione demaniale marittima n. 65 ad uso turistico-ricreativo",
+     "Rilascio della concessione demaniale marittima n. 32 ad uso turistico-ricreativo",
+     "Rilascio della concessione demaniale marittima n. 17 ad uso turistico-ricreativo",
+     "Rilascio della concessione demaniale marittima n. 36 ad uso turistico-ricreativo",
+     "Rilascio della concessione demaniale marittima n. 19 ad uso turistico-ricreativo",
+     "Rilascio della concessione demaniale marittima n. 24 ad uso turistico-ricreativo"
+    ]
+   },
+   "classification-cpv": [
+    "92332000",
+    "92332000",
+    "92332000",
+    "92332000",
+    "92332000",
+    "92332000",
+    "92332000",
+    "92332000",
+    "92332000",
+    "92332000",
+    "92332000",
+    "92332000",
+    "92332000",
+    "92332000",
+    "92332000",
+    "92332000",
+    "92332000",
+    "92332000",
+    "92332000",
+    "92332000",
+    "92332000",
+    "92332000",
+    "92332000",
+    "92332000",
+    "92332000",
+    "92332000",
+    "92332000",
+    "92332000",
+    "92332000",
+    "92332000",
+    "92332000",
+    "92332000",
+    "92332000",
+    "92332000",
+    "92332000",
+    "92332000",
+    "92332000",
+    "92332000",
+    "92332000",
+    "92332000"
+   ],
+   "buyer-name": {
+    "ita": [
+     "COMUNE DI FINALE LIGURE"
+    ]
+   },
+   "organisation-identifier-buyer": [
+    "00318330099"
+   ],
+   "title-lot": {
+    "ita": [
+     "Rilascio della concessione demaniale marittima n. 35 ad uso turistico-ricreativo",
+     "Rilascio della concessione demaniale marittima n. 13 ad uso turistico-ricreativo",
+     "Rilascio della concessione demaniale marittima n. 5 ad uso turistico-ricreativo",
+     "Rilascio della concessione demaniale marittima n. 16 ad uso turistico-ricreativo",
+     "Rilascio della concessione demaniale marittima n. 29 ad uso turistico-ricreativo",
+     "Rilascio della concessione demaniale marittima n. 23 ad uso turistico-ricreativo",
+     "Rilascio della concessione demaniale marittima n. 10 ad uso turistico-ricreativo",
+     "Rilascio della concessione demaniale marittima n. 78 ad uso turistico-ricreativo",
+     "Rilascio della concessione demaniale marittima n. 4 ad uso turistico-ricreativo",
+     "Rilascio della concessione demaniale marittima n. 27 ad uso turistico-ricreativo",
+     "Rilascio della concessione demaniale marittima n. 20 ad uso turistico-ricreativo",
+     "Rilascio della concessione demaniale marittima n. 28 ad uso turistico-ricreativo",
+     "Rilascio della concessione demaniale marittima n. 18 ad uso turistico-ricreativo",
+     "Rilascio della concessione demaniale marittima n. 34 ad uso turistico-ricreativo",
+     "Rilascio della concessione demaniale marittima n. 42 ad uso turistico-ricreativo",
+     "Rilascio della concessione demaniale marittima n. 47 ad uso turistico-ricreativo",
+     "Rilascio della concessione demaniale marittima n. 21 ad uso turistico-ricreativo",
+     "Rilascio della concessione demaniale marittima n. 26 ad uso turistico-ricreativo",
+     "Rilascio della concessione demaniale marittima n. 15 ad uso turistico-ricreativo",
+     "Rilascio della concessione demaniale marittima n. 30 ad uso turistico-ricreativo",
+     "Rilascio della concessione demaniale marittima n. 56 ad uso turistico-ricreativo",
+     "Rilascio della concessione demaniale marittima n. 2 ad uso turistico-ricreativo",
+     "Rilascio della concessione demaniale marittima n. 81 ad uso turistico-ricreativo",
+     "Rilascio della concessione demaniale marittima n. 14 ad uso turistico-ricreativo",
+     "Rilascio della concessione demaniale marittima n. 48 ad uso turistico-ricreativo",
+     "Rilascio della concessione demaniale marittima n. 37 ad uso turistico-ricreativo",
+     "Rilascio della concessione demaniale marittima n. 33 ad uso turistico-ricreativo",
+     "Rilascio della concessione demaniale marittima n.22 ad uso turistico-ricreativo",
+     "Rilascio della concessione demaniale marittima n. 6 ad uso turistico-ricreativo",
+     "Rilascio della concessione demaniale marittima n. 52 ad uso turistico-ricreativo",
+     "Rilascio della concessione demaniale marittima n. 66 ad uso turistico-ricreativo",
+     "Rilascio della concessione demaniale marittima n. 3 ad uso turistico-ricreativo",
+     "Rilascio della concessione demaniale marittima n. 12 ad uso turistico-ricreativo",
+     "Rilascio della concessione demaniale marittima n. 65 ad uso turistico-ricreativo",
+     "Rilascio della concessione demaniale marittima n. 32 ad uso turistico-ricreativo",
+     "Rilascio della concessione demaniale marittima n. 17 ad uso turistico-ricreativo",
+     "Rilascio della concessione demaniale marittima n. 36 ad uso turistico-ricreativo",
+     "Rilascio della concessione demaniale marittima n. 19 ad uso turistico-ricreativo",
+     "Rilascio della concessione demaniale marittima n. 24 ad uso turistico-ricreativo"
+    ]
+   },
+   "description-proc": {
+    "ita": "BANDO DI GARA DELLA PROCEDURA AD EVIDENZA PUBBLICA PER L'ASSEGNAZIONE DI 39 CONCESSIONI DEMANIALI CON FINALITA' TURISTICO RICREATIVA RIENTRANTI NELLA TIPOLOGIA DEGLI “STABILIMENTI BALNEARI E STRUTTURE AL SERVIZIO DELLA BALNEAZIONE” DEL COMUNE DI FINALE LIGURE"
+   },
+   "buyer-identifier": [
+    "00318330099"
+   ]
+  },
+  {
+   "notice-identifier": "f5e11b0c-13f1-4e35-b96f-66a5c0dd5b8f",
+   "place-of-performance": [
+    "ITG12",
+    "ITA",
+    "ITG12",
+    "ITA"
+   ],
+   "title-proc": {
+    "ita": "servizi per la realizzazione di attività sociali, ludiche ed educative per linfanzia allinterno della CITTA DEI RAGAZZI del Comune di Palermo"
+   },
+   "notice-type": "can-standard",
+   "publication-number": "414644-2026",
+   "estimated-value-lot": [
+    "1288560"
+   ],
+   "dispatch-date": "2026-06-16+02:00",
+   "estimated-value-cur-lot": [
+    "EUR"
+   ],
+   "procedure-identifier": "addf2226-463c-4074-8654-76d948630d7d",
+   "buyer-country": [
+    "ITA"
+   ],
+   "description-lot": {
+    "ita": [
+     "servizi per la realizzazione di attività sociali, ludiche ed educative per linfanzia allinterno della CITTA DEI RAGAZZI del Comune di Palermo"
+    ]
+   },
+   "classification-cpv": [
+    "92331000",
+    "92331000"
+   ],
+   "publication-date": "2026-06-17+02:00",
+   "buyer-name": {
+    "ita": [
+     "Comune di Palermo"
+    ]
+   },
+   "links": {
+    "html": {
+     "ENG": "https://ted.europa.eu/en/notice/-/detail/414644-2026",
+     "ITA": "https://ted.europa.eu/it/notice/-/detail/414644-2026"
+    },
+    "htmlDirect": {
+     "ITA": "https://ted.europa.eu/it/notice/414644-2026/html"
+    },
+    "pdf": {
+     "ITA": "https://ted.europa.eu/it/notice/414644-2026/pdf"
+    }
+   },
+   "organisation-name-buyer": {
+    "ita": [
+     "Comune di Palermo"
+    ]
+   },
+   "organisation-city-buyer": [
+    "PALERMO (PA)"
+   ],
+   "organisation-identifier-buyer": [
+    "80016350821"
+   ],
+   "buyer-city": {
+    "mul": [
+     "PALERMO (PA)"
+    ]
+   },
+   "title-lot": {
+    "ita": [
+     "servizi per la realizzazione di attività sociali, ludiche ed educative per linfanzia allinterno della CITTA DEI RAGAZZI del Comune di Palermo"
+    ]
+   },
+   "description-proc": {
+    "ita": "servizi per la realizzazione di attività sociali, ludiche ed educative per linfanzia allinterno della CITTA DEI RAGAZZI del Comune di Palermo"
+   },
+   "buyer-identifier": [
+    "80016350821"
+   ]
+  },
+  {
+   "notice-identifier": "51bee351-9978-45d0-8718-9dedd6cb2ca0",
+   "place-of-performance": [
+    "ITI43",
+    "ITA",
+    "ITI43",
+    "ITA"
+   ],
+   "deadline-receipt-tender-date-lot": [
+    "2026-07-19+02:00"
+   ],
+   "title-proc": {
+    "ita": "Procedura di gara aperta ai sensi degli artt. 59 e 71 del D.Lgs. n. 36/2023 e s.m.i. per il servizio di organizzazione e produzione di eventi nazionali e internazionali, nonch&#233; di progettazione esecutiva, allestimento e funzionamento dello stand ENIT S.p.A. per la partecipazione alle fiere in Europa ed extra Europa"
+   },
+   "notice-type": "cn-standard",
+   "publication-number": "417477-2026",
+   "estimated-value-lot": [
+    "30000000.00"
+   ],
+   "dispatch-date": "2026-06-17+02:00",
+   "estimated-value-cur-lot": [
+    "EUR"
+   ],
+   "procedure-identifier": "51bee351-9978-45d0-8718-9dedd6cb2ca0",
+   "buyer-country": [
+    "ITA"
+   ],
+   "organisation-internet-address-buyer": [
+    "http://www.enit.it"
+   ],
+   "description-lot": {
+    "ita": [
+     "ENIT intende stipulare un Accordo Quadro con un unico fornitore per l&#8217;affidamento del Servizio di organizzazione e produzione di eventi nazionali ed internazionali, nonch&#233; di progettazione esecutiva, l&#8217;allestimento e il funzionamento dello stand ENIT, per la partecipazione alle fiere Europa ed Extra Europa, cos&#236; come descritto in dettaglio nel Capitolato Tecnico e negli allegati della presente procedura di gara."
+    ]
+   },
+   "classification-cpv": [
+    "79956000",
+    "79952000",
+    "79956000",
+    "79952000"
+   ],
+   "publication-date": "2026-06-18+02:00",
+   "buyer-name": {
+    "ita": [
+     "ENIT SpA"
+    ]
+   },
+   "links": {
+    "html": {
+     "ENG": "https://ted.europa.eu/en/notice/-/detail/417477-2026",
+     "ITA": "https://ted.europa.eu/it/notice/-/detail/417477-2026"
+    },
+    "htmlDirect": {
+     "ITA": "https://ted.europa.eu/it/notice/417477-2026/html"
+    },
+    "pdf": {
+     "ITA": "https://ted.europa.eu/it/notice/417477-2026/pdf"
+    }
+   },
+   "organisation-name-buyer": {
+    "ita": [
+     "ENIT SpA"
+    ]
+   },
+   "organisation-city-buyer": [
+    "Roma"
+   ],
+   "organisation-identifier-buyer": [
+    "17409361007"
+   ],
+   "buyer-city": {
+    "mul": [
+     "Roma"
+    ]
+   },
+   "title-lot": {
+    "ita": [
+     "Procedura di gara aperta ai sensi degli artt. 59 e 71 del D.Lgs. n. 36/2023 e s.m.i. per l&#8217;affidamento del servizio di organizzazione e produzione di eventi nazionali e internazionali, nonch&#233; di progettazione esecutiva, allestimento e funzionamento dello stand ENIT S.p.A. per la partecipazione alle fiere in Europa ed extra Europa"
+    ]
+   },
+   "description-proc": {
+    "ita": "Procedura di gara aperta ai sensi degli artt. 59 e 71 del D.Lgs. n. 36/2023 e s.m.i. per il servizio di organizzazione e produzione di eventi nazionali e internazionali, nonch&#233; di progettazione esecutiva, allestimento e funzionamento dello stand ENIT S.p.A. per la partecipazione alle fiere in Europa ed extra Europa"
+   },
+   "buyer-identifier": [
+    "17409361007"
+   ]
+  }
+ ],
+ "totalNoticeCount": 121,
+ "iterationNextToken": null,
+ "timedOut": false
+}

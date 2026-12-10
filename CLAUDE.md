@@ -113,6 +113,33 @@ rifiutate, rimandate, come annullarle).
 9. Telegram ChatId: dal profilo (Impostazioni), configurazione solo come valore di riserva.
 - Vulnerabilità dipendenze (frontend high + AngleSharp): da sistemare nel primo giro.
 
+### Decisioni connettori (2026-12-09, domande di docs/analysis/connectors-design.md)
+- Q1: gare ANAC/TED sia in Bandi (profilo di scoring `opportunity` dedicato, destinatario Compagnia) sia come lead CRM. Destinatario: definizione come da design §7; backfill dei bandi esistenti a null.
+- Q2: destinatario predefinito bandi UE = Compagnia.
+- Q3: transizione per fonte: fonti legacy con robots in sola segnalazione e UA browser fisso, passaggio per fonte dopo verifica; fonti nuove regola completa. UA onesto = `CastingRadar/<versione> (+https://github.com/coding-with-nox/casting-hunter)`, nessun dato personale.
+- Q4: legacy P1 giornaliera, P2/P3 settimanale.
+- Q5: NuGet approvati: Cronos, un parser robots.txt, CsvHelper.
+- Q6: se robots.txt vieta un'API open data ufficiale: fonte `Blocked` e segnalata, nessun bypass automatico.
+- Q7: perimetro tutta Italia (Le mani è nazionale), filtro regione lato UI; CPV dalla ricerca (92312000, 923*, 79952000), stessa lista per TED.
+- Q8: incentivi.gov.it limitato a seed + gestione errore TLS finché il certificato non è valido.
+- Q9: lead con CF di persona fisica (16 caratteri) scartati.
+- Q10: import CKAN = esecuzione su richiesta dalla pagina /fonti.
+- Q11: registro CallRicorrente mostrato in Bandi (sotto-pagina "Call ricorrenti"); cambio pagina → badge in /fonti + notifica Telegram se configurata; per portali senza URL specifico monitorare la pagina elenco bandi.
+- Q12: v1 senza dedup cross-fonte oltre ContentHash; si mantengono sia la fonte curata Creative Europe sia SEDIA.
+- Q13: i worker verificano i payload reali in sviluppo e salvano fixture anonime; i test non usano la rete.
+- Q14: attribuzione licenza mostrata in /fonti.
+- Q15: validare migrazioni su SQLite (smoke) e generarle con UsePostgres=true.
+- Q16: sì, paginazione/filtri lato server per GET /api/bandi.
+- Q17: v1 niente Importo/CPV strutturati né provenienza su CastingCall.
+- Q18: run manuale asincrono eseguito dal Worker.
+
+### Decisioni 2026-12-10
+- Auth provvisoria con chiave API (`X-Api-Key`, `CASTINGRADAR_API_KEY`); **Keycloak da attivare** (ruolo `castingradar-admin`, policy `Writer`).
+- Feed `.ics` via link segreto (token hash SHA-256, rigenerabile).
+- Frequenze legacy bandi confermate: P1 giornaliera, P2/P3 settimanale.
+- Follow-up CRM: job settimanale lunedì 08:00 Europe/Rome; promemoria a 7 e 14 giorni senza risposta; configurabile da Impostazioni › Distribuzione.
+- Backup: non previsti per ora.
+
 ### Convenzioni
 [TODO]
 ### Comandi specifici del progetto

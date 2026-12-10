@@ -1,0 +1,429 @@
+{
+ "content": [
+  {
+   "codiceScheda": "P1_16",
+   "tipologia": "BANDI",
+   "dataPubblicazione": "2026-08-10T06:00:00.236+00:00",
+   "dataScadenza": "2026-09-22T10:00:00.000+00:00",
+   "templates": [
+    {
+     "template": {
+      "metadata": {
+       "link_eform_ted": "https://ted.europa.eu/udl?uri=TED:NOTICE:549339-2026:TEXT:IT:HTML",
+       "titolo": "PROCEDURA APERTA, SUDDIVISA IN QUATTRO LOTTI, PER L'AFFIDAMENTO DEL SERVIZIO DI PROGRAMMAZIONE ARTISTICA E CULTURALE E DEI SERVIZI DI GESTIONE CONNESSI DEI TEATRI APPARTENENTI AL SISTEMA TEATRALE CAPITOLINO TEATRI IN COMUNE",
+       "descrizione": "PROCEDURA APERTA, SUDDIVISA IN QUATTRO LOTTI, PER L'AFFIDAMENTO DEL SERVIZIO DI PROGRAMMAZIONE ARTISTICA E CULTURALE E DEI SERVIZI DI GESTIONE CONNESSI DEI TEATRI APPARTENENTI AL SISTEMA TEATRALE CAPITOLINO TEATRI IN COMUNE"
+      },
+      "sections": [
+       {
+        "name": "SEZ. A - Committente",
+        "fields": {
+         "soggetti_sa": [
+          {
+           "codice_fiscale": "05625051007",
+           "denominazione_amministrazione": "ZETEMA PROGETTO CULTURA SRL"
+          }
+         ]
+        }
+       },
+       {
+        "name": "SEZ. B - Dati Generali",
+        "fields": {
+         "documenti_di_gara_link": "https://gareappalti.zetema.it/PortaleAppalti/it/procedure/codice/G04325",
+         "accordo_quadro": "Nulla",
+         "sistema_dinamico_acquisizione": "Nessun sistema dinamico di acquisizione",
+         "tipo_procedura_aggiudicazione": "Aperta",
+         "asta_elettronica": "false"
+        }
+       },
+       {
+        "name": "SEZ. C - Oggetto",
+        "items": [
+         {
+          "tipo_oggetto": "lotto",
+          "cig": "BCA571AA2F",
+          "natura_principale": "Servizi",
+          "descrizione": "Teatro Tor Bella Monaca",
+          "cpv": "Servizi artistici di produttori teatrali",
+          "valore_complessivo_stimato": 772200.0,
+          "documenti_di_gara_link": "https://gareappalti.zetema.it/PortaleAppalti/it/procedure/codice/G04325",
+          "luogo_nuts": "Roma",
+          "luogo_istat": "ROMA",
+          "asta_elettronica": "false",
+          "criteri_aggiudicazione": "Qualità",
+          "termine_ricezione": "2026-09-22+02:00",
+          "accordo_quadro": "Nulla",
+          "sistema_dinamico_acquisizione": "Nessun sistema dinamico di acquisizione",
+          "categorie": [
+           {
+            "codice": "FS",
+            "descrizione": "FORNITURA DI SERVIZI"
+           }
+          ]
+         },
+         {
+          "tipo_oggetto": "lotto",
+          "cig": "BCA571BB02",
+          "natura_principale": "Servizi",
+          "descrizione": "Teatro Biblioteca Quarticciolo",
+          "cpv": "Servizi artistici di produttori teatrali",
+          "valore_complessivo_stimato": 575484.0,
+          "documenti_di_gara_link": "https://gareappalti.zetema.it/PortaleAppalti/it/procedure/codice/G04325",
+          "luogo_nuts": "Roma",
+          "luogo_istat": "ROMA",
+          "asta_elettronica": "false",
+          "criteri_aggiudicazione": "Qualità",
+          "termine_ricezione": "2026-09-22+02:00",
+          "accordo_quadro": "Nulla",
+          "sistema_dinamico_acquisizione": "Nessun sistema dinamico di acquisizione",
+          "categorie": [
+           {
+            "codice": "FS",
+            "descrizione": "FORNITURA DI SERVIZI"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     "lingua": "it"
+    }
+   ],
+   "idAvviso": "0ba52e45-d4e4-480a-acf2-ce4651f45bf6",
+   "count": 907.0,
+   "paginationToken": "CK3fLRoCYAEaBhDAmu2eCCIOWgxqdT+xTqZA2c4V4qE=",
+   "oscurato": false,
+   "noteOscuramento": null,
+   "idAppalto": "de08b73a-8b0c-4059-bc77-34c3bd8ee431",
+   "dataPubblicazioneNuovoAvviso": "2026-09-21T06:00:00.958+00:00",
+   "tipoNuovoAvviso": "rettifica",
+   "dataPCP": "2026-08-06T22:00:00.000+00:00",
+   "dataCreazione": "2026-08-07T02:15:13.237+00:00",
+   "tipo": "avviso",
+   "attivo": false,
+   "nuovoAvviso": "4236706c-229a-4f53-9a40-717941de4096",
+   "codiceEform": "16",
+   "stato": "NON_VERIFICATO",
+   "ambiente": null,
+   "categorie": null
+  },
+  {
+   "codiceScheda": "P1_16",
+   "tipologia": "BANDI",
+   "dataPubblicazione": "2026-07-13T06:00:00.876+00:00",
+   "dataScadenza": "2026-08-25T07:00:00.000+00:00",
+   "templates": [
+    {
+     "template": {
+      "metadata": {
+       "link_eform_ted": "https://ted.europa.eu/udl?uri=TED:NOTICE:478059-2026:TEXT:IT:HTML",
+       "titolo": "PROCEDURA APERTA PER L&#8217;AFFIDAMENTO DI UN ACCORDO QUADRO EX ART. 59 COMMA 3 D. LGS. N. 36/2023 AVENTE AD OGGETTO IL SERVIZIO DI SARTORIA PROFESSIONALE E SERVIZI ACCESSORI PER GLI SPETTACOLI MESSI IN SCENA DALLA FONDAZIONE NELLE STAGIONI 2026-2027",
+       "descrizione": "servizio di sartoria professionale e servizi accessori per gli spettacoli messi in scena dalla Fondazione"
+      },
+      "sections": [
+       {
+        "name": "SEZ. A - Committente",
+        "fields": {
+         "soggetti_sa": [
+          {
+           "codice_fiscale": "93293640723",
+           "denominazione_amministrazione": "FONDAZIONE LIRICO-SINFONICA PETRUZZELLI E TEATRI DI BARI"
+          }
+         ]
+        }
+       },
+       {
+        "name": "SEZ. B - Dati Generali",
+        "fields": {
+         "documenti_di_gara_link": "https://fondazionepetruzzelli.tuttogare.it/gare/dettaglio.php?codice=2160",
+         "accordo_quadro": "Accordo quadro, senza riapertura della gara",
+         "sistema_dinamico_acquisizione": "Nessun sistema dinamico di acquisizione",
+         "tipo_procedura_aggiudicazione": "Aperta",
+         "asta_elettronica": "false"
+        }
+       },
+       {
+        "name": "SEZ. C - Oggetto",
+        "items": [
+         {
+          "tipo_oggetto": "lotto",
+          "cig": "BC5948926F",
+          "natura_principale": "Servizi",
+          "descrizione": "Con Determina del Sovrintendente del 9 luglio 2026, la Fondazione Lirico-Sinfonica Petruzzelli e Teatri di Bari ha deciso di affidare un accordo quadro ex art. 59 comma 3 D. lgs. n. 36/2023 avente ad oggetto il servizio di sartoria professionale e servizi accessori per gli spettacoli messi in scena dalla Fondazione nelle stagioni 2026 e 2027.L&#8217;affidamento avverr&#224; mediante procedura aperta telematica e con applicazione del criterio dell&#8217;offerta economicamente pi&#249; vantaggiosa",
+          "cpv": "Servizi artistici",
+          "valore_complessivo_stimato": 116865.24,
+          "documenti_di_gara_link": "https://fondazionepetruzzelli.tuttogare.it/gare/dettaglio.php?codice=2160",
+          "luogo_nuts": "Bari",
+          "luogo_istat": "BARI",
+          "asta_elettronica": "false",
+          "termine_ricezione": "2026-08-25+02:00",
+          "accordo_quadro": "Accordo quadro, senza riapertura della gara",
+          "sistema_dinamico_acquisizione": "Nessun sistema dinamico di acquisizione",
+          "categorie": [
+           {
+            "codice": "FS",
+            "descrizione": "FORNITURA DI SERVIZI"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     "lingua": "it"
+    }
+   ],
+   "idAvviso": "b16e3be2-bfad-4d39-afc0-757d319106df",
+   "count": 54.0,
+   "paginationToken": "CK/GJBoCYAEaBhDgt8eLCCIOWgxqUFlWQFrByMm9EiQ=",
+   "oscurato": false,
+   "noteOscuramento": null,
+   "idAppalto": "3e664182-9dcb-4d78-be4c-9184ee9aaa2b",
+   "dataPubblicazioneNuovoAvviso": null,
+   "tipoNuovoAvviso": null,
+   "dataPCP": "2026-07-09T22:00:00.000+00:00",
+   "dataCreazione": "2026-07-10T02:30:46.877+00:00",
+   "tipo": "avviso",
+   "attivo": true,
+   "nuovoAvviso": null,
+   "codiceEform": "16",
+   "stato": "NON_VERIFICATO",
+   "ambiente": null,
+   "categorie": null
+  },
+  {
+   "codiceScheda": "P7_1_3",
+   "tipologia": "INDAGINI_DI_MERCATO_SOTTO_SOGLIA",
+   "dataPubblicazione": "2026-02-18T07:00:00.884+00:00",
+   "dataScadenza": "2026-03-04T09:00:00.000+00:00",
+   "templates": [
+    {
+     "lingua": "it",
+     "template": {
+      "metadata": {
+       "link_eform_ted": null,
+       "titolo": null,
+       "descrizione": "(26-9919) C.U.C. DELLA CARNIA – COMUNE DI TOLMEZZO – SERVIZIO DI IDEAZIONE E ORGANIZZAZIONE RASSEGNA LETTERARIA TRANSFRONTALIERA DENOMINATA “TOLMEZZO VIE DEI LIBRI”."
+      },
+      "sections": [
+       {
+        "name": "SEZ. A - Committente",
+        "fields": {
+         "soggetti_sa": [
+          {
+           "codice_fiscale": "93021640300",
+           "denominazione_amministrazione": "COMUNITA' DI MONTAGNA DELLA CARNIA"
+          },
+          {
+           "codice_fiscale": "84000450308",
+           "denominazione_amministrazione": "COMUNE DI TOLMEZZO"
+          }
+         ]
+        }
+       },
+       {
+        "name": "SEZ. B - Dati Generali",
+        "fields": {
+         "documenti_di_gara_link": "https://comunitamontagnacarnia.traspare.com/announcements/433"
+        }
+       },
+       {
+        "name": "SEZ. C - Oggetto",
+        "items": [
+         {
+          "tipo_oggetto": "lotto",
+          "cig": "BA71950621",
+          "natura_principale": "Servizi",
+          "descrizione": "(26-9919) COMUNE DI TOLMEZZO – SERVIZIO DI IDEAZIONE E ORGANIZZAZIONE RASSEGNA LETTERARIA “TOLMEZZO VIE DEI LIBRI”.",
+          "cpv": "Servizi di creazione e interpretazione artistica e letteraria",
+          "valore_complessivo_stimato": 80000,
+          "documenti_di_gara_link": "https://comunitamontagnacarnia.traspare.com/announcements/433",
+          "luogo_nuts": "Udine",
+          "luogo_istat": "TOLMEZZO",
+          "termine_invito": "2026-03-04T10:00:00+01:00"
+         }
+        ]
+       }
+      ]
+     }
+    }
+   ],
+   "idAvviso": "ac2ac5c4-0fba-4ff5-9c96-e79611a8e73b",
+   "count": 642.0,
+   "paginationToken": "CPu3GxoCYAEaBhC+mr2aCCIOWgxplBiGKW9PNBThNj4=",
+   "oscurato": false,
+   "noteOscuramento": null,
+   "idAppalto": "164fadfc-a550-4ee2-aadf-e76ef2bcf7ed",
+   "dataPubblicazioneNuovoAvviso": null,
+   "tipoNuovoAvviso": null,
+   "dataPCP": "2026-02-17T08:28:06.000+00:00",
+   "dataCreazione": "2026-02-17T07:28:06.884+00:00",
+   "tipo": "avviso",
+   "attivo": true,
+   "nuovoAvviso": null,
+   "codiceEform": null,
+   "stato": null,
+   "ambiente": null,
+   "categorie": null
+  },
+  {
+   "codiceScheda": "P2_19",
+   "tipologia": "BANDI",
+   "dataPubblicazione": "2026-06-17T06:00:00.652+00:00",
+   "dataScadenza": "2026-07-18T12:00:00.000+00:00",
+   "templates": [
+    {
+     "lingua": "it",
+     "template": {
+      "metadata": {
+       "link_eform_ted": null,
+       "titolo": null,
+       "descrizione": "AFFIDAMENTO IN CONCESSIONE DEL SERVIZIO DI GESTIONE ATTIVITA' TEATRALI PRESSO IL TEATRO COMUNALE PER LA DURATA DI TRE ANNI"
+      },
+      "sections": [
+       {
+        "name": "SEZ. A - Committente",
+        "fields": {
+         "soggetti_sa": [
+          {
+           "codice_fiscale": "80000450512",
+           "denominazione_amministrazione": "COMUNE DI FOIANO DELLA CHIANA"
+          }
+         ]
+        }
+       },
+       {
+        "name": "SEZ. B - Dati Generali",
+        "fields": {
+         "documenti_di_gara_link": "https://www.comune.foiano.ar.it",
+         "tipo_procedura_aggiudicazione": "Aperta",
+         "asta_elettronica": "false"
+        }
+       },
+       {
+        "name": "SEZ. C - Oggetto",
+        "items": [
+         {
+          "tipo_oggetto": "lotto",
+          "cig": "BC0F939F5B",
+          "natura_principale": "Servizi",
+          "descrizione": "affidamento in concessione del servizio di gestione delle  attività teatrali e degli spettacoli da svolgersi presso il Teatro Comunale per  la durata di anni tre (3",
+          "cpv": "Servizi artistici di produttori teatrali",
+          "valore_complessivo_stimato": 106557.38,
+          "documenti_di_gara_link": "https://www.comune.foiano.ar.it",
+          "luogo_nuts": "Arezzo",
+          "luogo_istat": "FOIANO DELLA CHIANA",
+          "asta_elettronica": "false",
+          "criteri_aggiudicazione": "Qualità",
+          "termine_ricezione": "2026-07-18T12:00:00Z"
+         }
+        ]
+       }
+      ]
+     }
+    }
+   ],
+   "idAvviso": "b40c766c-925b-433c-9200-f4221271d369",
+   "count": 907.0,
+   "paginationToken": "CL/rFhoCYAEaBhDk6OicCCIOWgxqMWO+3wfCQBz7gWo=",
+   "oscurato": false,
+   "noteOscuramento": null,
+   "idAppalto": "bd58cd64-e185-4950-9bfc-3e340620b27a",
+   "dataPubblicazioneNuovoAvviso": "2026-06-18T06:00:00.961+00:00",
+   "tipoNuovoAvviso": "rettifica",
+   "dataPCP": "2026-06-16T16:54:54.000+00:00",
+   "dataCreazione": "2026-06-16T14:54:54.652+00:00",
+   "tipo": "avviso",
+   "attivo": false,
+   "nuovoAvviso": "ad25513e-0d46-467f-bece-0aec86b15c36",
+   "codiceEform": null,
+   "stato": null,
+   "ambiente": null,
+   "categorie": null
+  },
+  {
+   "codiceScheda": "A2_29",
+   "tipologia": "RISULTATI",
+   "dataPubblicazione": "2026-10-08T06:00:00.220+00:00",
+   "dataScadenza": null,
+   "templates": [
+    {
+     "template": {
+      "metadata": {
+       "link_eform_ted": null,
+       "titolo": null,
+       "descrizione": " Affidamento del servizio di prestazione artistica e produzione tecnica per lo spettacolo di Uto Ughi."
+      },
+      "sections": [
+       {
+        "name": "SEZ. A - Committente",
+        "fields": {
+         "soggetti_sa": [
+          {
+           "codice_fiscale": "00184530640",
+           "denominazione_amministrazione": "COMUNE DI AVELLINO"
+          }
+         ]
+        }
+       },
+       {
+        "name": "SEZ. B - Dati Generali",
+        "fields": {
+         "documenti_di_gara_link": "https://comuneavellino.traspare.com/announcements/720",
+         "accordo_quadro": "Nulla",
+         "sistema_dinamico_acquisizione": "Nessun sistema dinamico di acquisizione",
+         "tipo_procedura_aggiudicazione": "Negoziata senza previa indizione di gara"
+        }
+       },
+       {
+        "name": "SEZ. C - Oggetto",
+        "items": [
+         {
+          "tipo_oggetto": "aggiudicazione",
+          "cig": "BC7219380F",
+          "natura_principale": "Servizi",
+          "descrizione": "Affidamento del servizio di prestazione artistica e produzione tecnica per lo spettacolo di Uto Ughi.",
+          "cpv": "Servizi artistici di produttori teatrali, cori, bande musicali e orchestre",
+          "valore_complessivo_stimato": 30000.0,
+          "luogo_nuts": "Avellino",
+          "luogo_istat": "AVELLINO",
+          "valore_offerta_vincente": 30000.0,
+          "accordo_quadro": "Nulla",
+          "sistema_dinamico_acquisizione": "Nessun sistema dinamico di acquisizione",
+          "categorie": [
+           {
+            "codice": "FS",
+            "descrizione": "FORNITURA DI SERVIZI"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     "lingua": "it"
+    }
+   ],
+   "idAvviso": "ba77b205-a066-4250-b41e-aa53c33d1dd3",
+   "count": 907.0,
+   "paginationToken": "CK+KPRoCYAEaBhDw46OiCCIOWgxqxhwj9LI0U3DzyVY=",
+   "oscurato": false,
+   "noteOscuramento": null,
+   "idAppalto": "38510d7b-64f8-4dfa-8bbc-1b146256863a",
+   "dataPubblicazioneNuovoAvviso": null,
+   "tipoNuovoAvviso": null,
+   "dataPCP": "2026-10-07T12:17:07.000+00:00",
+   "dataCreazione": "2026-10-07T10:17:07.221+00:00",
+   "tipo": "avviso",
+   "attivo": true,
+   "nuovoAvviso": null,
+   "codiceEform": null,
+   "stato": "NON_VERIFICATO",
+   "ambiente": null,
+   "categorie": null
+  }
+ ],
+ "count": 7.0,
+ "firstPaginationToken": "TOKEN-INIZIO-1",
+ "lastPaginationToken": "TOKEN-PAGINA-1-OPACO"
+}

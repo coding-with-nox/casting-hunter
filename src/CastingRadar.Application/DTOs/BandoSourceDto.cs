@@ -17,11 +17,11 @@ public record BandoSourceDto(
     int LastRunNew,
     string? LastRunError)
 {
-    public static BandoSourceDto FromEntity(BandoSource s) => new(
+    public static BandoSourceDto FromEntity(DataSource s) => new(
         s.Id,
         s.Name,
-        s.Category,
-        s.BaseUrl,
+        s.Category ?? string.Empty,
+        s.BaseUrl ?? string.Empty,
         s.Priority,
         s.IsOfficial,
         s.IsEnabled,

@@ -32,7 +32,7 @@ come utility (`bg-canvas`, `text-ink`, `border-line`...).
 | `line` | `--line` | `#e3d5c1` | `#3a2a2d` | Bordi DECORATIVI (card, divisori). Non per confini di controlli |
 | `line-strong` | `--line-strong` | `#8c7a6b` (nuovo) | `#85726e` (nuovo) | Bordo di input, select, checkbox, switch off (>= 3:1) |
 | `ink` | `--ink` | `#2b1d1a` | `#f3e9dc` | Testo primario |
-| `ink-muted` | `--ink-muted` | `#7a6558` | `#b29d90` | Testo secondario SOLO su `canvas` e `surface` |
+| `ink-muted` | `--ink-muted` | `#745f52` | `#b29d90` | Testo secondario (AA anche su `sunken`: 4.90:1) |
 | `ink-muted-strong` | `--ink-muted-strong` | `#6b5649` (nuovo) | `#b29d90` | Testo secondario su `sunken` e su fondi `*-soft` |
 | `accent` | `--accent` | `#8c1c2c` | `#d4566a` | Bordeaux: fill primario, focus ring, bordo selezione |
 | `accent-hover` | `--accent-hover` | `#7a1625` (nuovo) | `#e06a7d` (nuovo) | Hover/pressed del fill primario |
@@ -165,7 +165,7 @@ Specifica per frontend-dev (struttura, non codice finale):
 :root, :root[data-theme="light"] {
   color-scheme: light;
   --canvas:#f7f1e8; --surface:#fffaf3; --sunken:#f1e7d8; --line:#e3d5c1; --line-strong:#8c7a6b;
-  --ink:#2b1d1a; --ink-muted:#7a6558; --ink-muted-strong:#6b5649;
+  --ink:#2b1d1a; --ink-muted:#745f52; --ink-muted-strong:#6b5649;
   --accent:#8c1c2c; --accent-hover:#7a1625; --accent-ink:#fff7ee; --accent-soft:#f3dcdc; --accent-text:#8c1c2c;
   --gold:#b0813a; --gold-soft:#f4e6cc; --gold-text:#7a5518;
   --ok:#3f6b46; --ok-soft:#dfeadb;
@@ -232,7 +232,7 @@ strumento automatico (axe/Lighthouse/Colour Contrast Analyser) al primo build**;
 | `ink` su canvas / surface / sunken | 14.5 / 15.6 / 13.3 | 15.8 / 14.9 / 13.5 | OK |
 | `ink-muted` su canvas | 4.88 | 7.32 | OK |
 | `ink-muted` su surface | 5.28 | 6.89 | OK |
-| `ink-muted` su **sunken** | **4.48** | 6.27 | **FAIL chiaro (borderline)**: segmented non selezionato, tag neutro |
+| `ink-muted` su **sunken** | 4.90 (era 4.48, corretto 2026-12-10) | 6.27 | OK |
 | `ink-muted` su **accent-soft** | **4.20** | 5.77 | **FAIL chiaro** |
 | `ink-muted` su **gold-soft** / ok-soft / warn-soft | **4.45 / 4.42 / 4.34** | 5.2-6 | **FAIL chiaro** |
 | `accent` su canvas / surface / sunken | 8.07 / 8.72 / 7.41 | 4.81 / 4.53 / **4.12** | OK chiaro; scuro FAIL su sunken |

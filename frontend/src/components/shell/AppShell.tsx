@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Outlet, useLocation, useNavigate } from 'react-router';
 import { Folder, Moon, Monitor, RefreshCw, Sun } from 'lucide-react';
 import { castingApi } from '../../api/castingApi';
@@ -10,6 +10,8 @@ import { cn } from '../../lib/cn';
 import { EXTRA_NAV, NAV_GROUPS, isDistribuzione } from '../../lib/nav';
 import { useMediaQuery } from '../../lib/useMediaQuery';
 import { Drawer } from '../ui/Drawer';
+import { LoadingRegion, Skeleton } from '../ui/Skeleton';
+import { PageContainer } from './PageContainer';
 import { TooltipProvider } from '../ui/Tooltip';
 import { CommandPalette, type CommandItemDef } from './CommandPalette';
 import { Sidebar } from './Sidebar';
@@ -100,7 +102,7 @@ export function AppShell() {
   const paletteItems = useMemo<CommandItemDef[]>(() => {
     const nav: CommandItemDef[] = [
       ...NAV_GROUPS.flatMap(g => g.items.map(i => ({
-        id: `nav-${i.to}`, label: i.label, icon: i.icon, group: 'Navigazione' as const, keywords: [g.label], perform: () => go(i.to),
+        id: `nav-${i.to}`, label: i.label, icon: i.icon, group: 'Navigazione' as const, keywords: [g.label, ...(i.keywords ?? [])], perform: () => go(i.to),
       }))),
       ...EXTRA_NAV.map(i => ({
         id: `nav-${i.to}`, label: i.label, icon: i.icon, group: 'Navigazione' as const, keywords: i.keywords, perform: () => go(i.to),
@@ -153,7 +155,9 @@ export function AppShell() {
               theme={{ preference: theme.preference, resolved: theme.resolved, onChange: theme.setPreference }}
             />
             <main id="contenuto" ref={mainRef} tabIndex={-1} className="min-h-0 flex-1 overflow-y-auto outline-none">
-              <Outlet />
+              <Suspense fallback={<RouteFallback />}>
+                <Outlet />
+              </Suspense>
             </main>
           </div>
         </div>
@@ -176,5 +180,17 @@ export function AppShell() {
         <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} items={paletteItems} />
       </div>
     </TooltipProvider>
+  );
+}
+
+function RouteFallback() {
+  return (
+    <PageContainer>
+      <LoadingRegion label="Caricamento pagina…" className="flex flex-col gap-4">
+        <Skeleton width="40%" height="2rem" />
+        <Skeleton height="6rem" />
+        <Skeleton height="16rem" />
+      </LoadingRegion>
+    </PageContainer>
   );
 }

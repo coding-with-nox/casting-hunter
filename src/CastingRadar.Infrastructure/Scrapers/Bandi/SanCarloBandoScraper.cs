@@ -23,7 +23,7 @@ public class SanCarloBandoScraper(IHttpClientFactory httpClientFactory, ILogger<
 
     public override string SourceName => "Teatro di San Carlo";
 
-    protected override async Task<IEnumerable<ScrapedBandoItem>> ScrapeInternalAsync(BandoSource source, CancellationToken ct)
+    protected override async Task<IEnumerable<ScrapedBandoItem>> ScrapeInternalAsync(DataSource source, CancellationToken ct)
     {
         foreach (var pageUrl in PageUrls)
         {

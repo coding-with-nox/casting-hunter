@@ -1,0 +1,47 @@
+{
+ "help": "x",
+ "success": true,
+ "result": {
+  "id": "4eeb9e7e-d470-49bb-83ca-d9339eb2cebd",
+  "name": "associazioni-di-spettacolo-dal-vivo-2023-l-r-17-04",
+  "title": "Associazioni di Spettacolo dal vivo L.R. 17/04",
+  "resources": [
+   {
+    "id": "aaa88fc9-f970-42dc-9f05-cdd803b13d6b",
+    "name": "associazioni-di-spettacolo-dal-vivo-lr-17 2025.CSV",
+    "format": "CSV",
+    "url": "https://dati.regione.umbria.it/dataset/17e93686-067b-48d6-a887-7a1cf18b74f4/resource/d8a061d4-2e95-453f-bb27-ffd7ea4d0c1e/download/opendataassociazionidispettacolo2025_opendataassociazionidispettacol.csv"
+   },
+   {
+    "id": "af8a6e36-820f-4c66-b1b2-b01e6351ace5",
+    "name": "OLD Associazioni di Spettacolo dal vivo  L.R. 17.csv",
+    "format": "CSV",
+    "url": "https://dati.regione.umbria.it/dataset/17e93686-067b-48d6-a887-7a1cf18b74f4/resource/57b089dd-a21b-40ba-af40-614d90fff3c6/download/associazioni-di-spettacolo-dal-vivo-l.r.-17.csv"
+   },
+   {
+    "id": "8b6e8b90-5bb4-4d9b-82eb-bb480110d2b3",
+    "name": "OLD associazioni-di-spettacolo-dal-vivo-lr-17 2024.csv",
+    "format": "CSV",
+    "url": "https://dati.regione.umbria.it/dataset/17e93686-067b-48d6-a887-7a1cf18b74f4/resource/0e9a7b46-ec81-42c5-ad3b-17ecdf7e1bda/download/associazioni-di-spettacolo-dal-vivo-l.r.-17-2024-nuovo_cleaned.csv"
+   },
+   {
+    "id": "b60b6bb4-0106-4975-b6f1-75d74fa77904",
+    "name": "OLD Associazioni di Spettacolo dal vivo  L.R. 17.json",
+    "format": "JSON",
+    "url": "https://dati.regione.umbria.it/dataset/17e93686-067b-48d6-a887-7a1cf18b74f4/resource/e1ed53e2-bfb4-4e44-aa58-9b3ea259e23b/download/associazioni-di-spettacolo-dal-vivo-l.r.-17.json"
+   },
+   {
+    "id": "3839144f-af4a-4428-bc8b-ba4fdff4be96",
+    "name": "associazioni-di-spettacolo-dal-vivo-lr-17 2025.json",
+    "format": "JSON",
+    "url": "https://dati.regione.umbria.it/dataset/17e93686-067b-48d6-a887-7a1cf18b74f4/resource/da7cf40d-e680-43d8-8dbd-3274566587e8/download/opendataassociazionidispettacolo2025_opendataassociazionidispettacol.json"
+   },
+   {
+    "id": "b2156395-e3a8-43a8-ae34-45475b20acfc",
+    "name": "OLD associazioni-di-spettacolo-dal-vivo-lr-17 2024 .json",
+    "format": "JSON",
+    "url": "https://dati.regione.umbria.it/dataset/17e93686-067b-48d6-a887-7a1cf18b74f4/resource/542b5e45-44b3-484a-b3e9-8948cf3a00ba/download/associazioni-di-spettacolo-dal-vivo-l.r.-17-2024-nuovo_cleaned.json"
+   }
+  ]
+ }
+}

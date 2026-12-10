@@ -1,0 +1,158 @@
+{
+ "count": 7,
+ "next": "https://opencoesione.gov.it/it/api/progetti/?format=json&page=2&tema=cultura-e-turismo&territorio=toscana-regione",
+ "previous": null,
+ "page_size": 25,
+ "current_page": 1,
+ "last_page": 27,
+ "facet_counts": {},
+ "results": [
+  {
+   "url": "https://opencoesione.gov.it/it/api/progetti/6to395827/?format=json",
+   "cod_locale_progetto": "6TO395827",
+   "cup": "J19B07000110005",
+   "cup_descr_natura": "REALIZZAZIONE DI LAVORI PUBBLICI (OPERE ED IMPIANTISTICA)",
+   "oc_descr_ciclo": "Ciclo di programmazione 2007-2013",
+   "oc_finanz_tot_pub_netto": "156362795,71",
+   "oc_stato_progetto": "Concluso",
+   "oc_tema_sintetico": "Cultura e turismo",
+   "oc_titolo_progetto": "Parco della musica - Realizzazione I lotto: Sala grande / teatro lirico",
+   "tot_pagamenti": "156362795,71",
+   "percentuale_avanzamento": "100%",
+   "soggetti": [
+    {
+     "denominazione": "COMUNE DI FIRENZE",
+     "ruoli": [
+      "Beneficiario"
+     ]
+    },
+    {
+     "denominazione": "REGIONE TOSCANA",
+     "ruoli": [
+      "Programmatore"
+     ]
+    }
+   ],
+   "territori": [
+    "firenze-comune"
+   ]
+  },
+  {
+   "url": "https://opencoesione.gov.it/it/api/progetti/1misefsc-auditoriumfi24/?format=json",
+   "cod_locale_progetto": "1MISEFSC-AUDITORIUMFI24",
+   "cup": "H11E16001140001",
+   "cup_descr_natura": "REALIZZAZIONE DI LAVORI PUBBLICI (OPERE ED IMPIANTISTICA)",
+   "oc_descr_ciclo": "Ciclo di programmazione 2014-2020",
+   "oc_finanz_tot_pub_netto": "63300000,00",
+   "oc_stato_progetto": "Concluso",
+   "oc_tema_sintetico": "Cultura e turismo",
+   "oc_titolo_progetto": "NUOVO TEATRO DELL'OPERA DI FIRENZE REALIZZAZIONE II STRALCIO FUNZIONALE",
+   "tot_pagamenti": "62350148,21",
+   "percentuale_avanzamento": "98%",
+   "soggetti": [
+    {
+     "denominazione": "COMUNE DI FIRENZE",
+     "ruoli": [
+      "Attuatore",
+      "Beneficiario"
+     ]
+    },
+    {
+     "denominazione": "MINISTERO DEI BENI E DELLE ATTIVITA' CULTURALI E DEL TURISMO",
+     "ruoli": [
+      "Programmatore"
+     ]
+    }
+   ],
+   "territori": [
+    "firenze-comune"
+   ]
+  },
+  {
+   "url": "https://opencoesione.gov.it/it/api/progetti/6to574929/?format=json",
+   "cod_locale_progetto": "6TO574929",
+   "cup": "H15G12000320007",
+   "cup_descr_natura": "REALIZZAZIONE DI LAVORI PUBBLICI (OPERE ED IMPIANTISTICA)",
+   "oc_descr_ciclo": "Ciclo di programmazione 2007-2013",
+   "oc_finanz_tot_pub_netto": "45323476,48",
+   "oc_stato_progetto": "Concluso",
+   "oc_tema_sintetico": "Cultura e turismo",
+   "oc_titolo_progetto": "Nuovo teatro dell'opera di Firenze II stralcio 1?lotto",
+   "tot_pagamenti": "45323476,48",
+   "percentuale_avanzamento": "100%",
+   "soggetti": [
+    {
+     "denominazione": "COMUNE DI FIRENZE",
+     "ruoli": [
+      "Beneficiario"
+     ]
+    },
+    {
+     "denominazione": "REGIONE TOSCANA",
+     "ruoli": [
+      "Programmatore"
+     ]
+    }
+   ],
+   "territori": [
+    "firenze-comune"
+   ]
+  },
+  {
+   "url": "https://opencoesione.gov.it/it/api/progetti/1misefsc-uffizi23/?format=json",
+   "cod_locale_progetto": "1MISEFSC-UFFIZI23",
+   "cup": "F12C16000950001",
+   "cup_descr_natura": "REALIZZAZIONE DI LAVORI PUBBLICI (OPERE ED IMPIANTISTICA)",
+   "oc_descr_ciclo": "Ciclo di programmazione 2014-2020",
+   "oc_finanz_tot_pub_netto": "39500000,00",
+   "oc_stato_progetto": "In corso",
+   "oc_tema_sintetico": "Cultura e turismo",
+   "oc_titolo_progetto": "GALLERIE DEGLI UFFIZI COMPLETAMENTO DEL PROGETTO DEI NUOVI UFFIZI E VALORIZZAZIONE DEL PERCORSO CULTURALE PALAZZO VECCHIO UFFIZI CORRIDIOI VASARIANO",
+   "tot_pagamenti": "28566127,24",
+   "percentuale_avanzamento": "72%",
+   "soggetti": [
+    {
+     "denominazione": "Gallerie degli Uffizi",
+     "ruoli": [
+      "Attuatore",
+      "Beneficiario"
+     ]
+    },
+    {
+     "denominazione": "MINISTERO DEI BENI E DELLE ATTIVITA' CULTURALI E DEL TURISMO",
+     "ruoli": [
+      "Programmatore"
+     ]
+    }
+   ],
+   "territori": [
+    "firenze-comune"
+   ]
+  },
+  {
+   "url": "https://opencoesione.gov.it/it/api/progetti/1misefi-421-b/?format=json",
+   "cod_locale_progetto": "1MISEFI 4.2.1 B",
+   "cup": "H13G19000040007",
+   "cup_descr_natura": "REALIZZAZIONE DI LAVORI PUBBLICI (OPERE ED IMPIANTISTICA)",
+   "oc_descr_ciclo": "Ciclo di programmazione 2014-2020",
+   "oc_finanz_tot_pub_netto": "26000000,00",
+   "oc_stato_progetto": "In corso",
+   "oc_tema_sintetico": "Cultura e turismo",
+   "oc_titolo_progetto": "FORTEZZA DA BASSO - NUOVO PADIGLIONE BELLAVISTA*VIALE FILIPPO STROZZI*INTERVENTO DI RESTAURO",
+   "tot_pagamenti": "13741139,51",
+   "percentuale_avanzamento": "52%",
+   "soggetti": [
+    {
+     "denominazione": "COMUNE DI FIRENZE",
+     "ruoli": [
+      "Programmatore",
+      "Beneficiario"
+     ]
+    }
+   ],
+   "territori": [
+    "firenze-comune"
+   ]
+  }
+ ]
+}

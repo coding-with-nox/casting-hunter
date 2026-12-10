@@ -12,7 +12,7 @@ public class OperaRomaBandoScraper(IHttpClientFactory httpClientFactory, ILogger
 
     public override string SourceName => "Teatro dell Opera di Roma";
 
-    protected override async Task<IEnumerable<ScrapedBandoItem>> ScrapeInternalAsync(BandoSource source, CancellationToken ct)
+    protected override async Task<IEnumerable<ScrapedBandoItem>> ScrapeInternalAsync(DataSource source, CancellationToken ct)
     {
         var doc = await LoadDocumentAsync(ListUrl, ct);
         var openHeading = doc.QuerySelectorAll("h1")
