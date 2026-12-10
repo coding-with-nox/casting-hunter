@@ -25,20 +25,8 @@ public class DataSourceSchedulerTests
         await IdleAsync(scheduler);
     }
 
-    private static readonly System.Reflection.FieldInfo RunningField =
-        typeof(DataSourceScheduler).GetField("_running", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!;
-
-    /// <summary>
-    /// WaitIdleAsync attende i task, ma la rimozione da _running avviene in una continuation separata: senza
-    /// attendere anche quella, il ciclo successivo puo' trovare la fonte ancora "in esecuzione" e saltarla.
-    /// </summary>
-    private static async Task IdleAsync(DataSourceScheduler scheduler)
-    {
-        await scheduler.WaitIdleAsync();
-        var running = (System.Collections.IDictionary)RunningField.GetValue(scheduler)!;
-        var spin = new SpinWait();
-        while (running.Count > 0) spin.SpinOnce(sleep1Threshold: -1);
-    }
+    /// <summary>La rimozione da _running avviene nel task stesso (finally): basta WaitIdleAsync.</summary>
+    private static Task IdleAsync(DataSourceScheduler scheduler) => scheduler.WaitIdleAsync();
 
     private static DateTime Utc(RuntimeTestHost host) => host.Clock.GetUtcNow().UtcDateTime;
 
