@@ -141,7 +141,11 @@ export type EngagementStatusKey = 'Ipotesi' | 'Opzionata' | 'Confermata' | 'Svol
 export interface Replica {
   id: string; engagementId: string; startsAt: string; endsAt: string | null; location: string | null; notes: string | null;
   status: EngagementStatusKey; icsUid: string | null;
+  /** Consuntivo: null finche' non compilato. */
+  attendance: number | null; revenue: number | null; actualsNotes: string | null; actualsRecordedAt: string | null;
 }
+export interface ReplicaActualsRequest { attendance?: number | null; revenue?: number | null; notes?: string | null }
+export interface ReplicaCompleteResult { replica: Replica; engagement: Engagement }
 export interface Engagement {
   id: string; opportunityId: string; title: string; venue: string | null; status: EngagementStatusKey; notes: string | null;
   replicas: Replica[]; createdAt: string; updatedAt: string;
@@ -163,8 +167,21 @@ export type MaterialKindKey = 'Video' | 'Audio' | 'Documento' | 'Immagine' | 'Al
 export interface Material {
   id: string; productionId: string | null; opportunityId: string | null; title: string; url: string; kind: MaterialKindKey;
   notes: string | null; createdAt: string; updatedAt: string;
+  visibility: MaterialVisibility; approvedVersionId: string | null; approvedVersion: number | null; approvedAt: string | null;
+  versions: MaterialVersion[];
 }
-export interface MaterialRequest { title: string; url: string; kind?: MaterialKindKey; notes?: string | null }
+export type MaterialVisibility = 'Interno' | 'Condivisibile';
+export interface MaterialVersion { id: string; number: number; url: string; notes: string | null; isApproved: boolean; createdAt: string }
+export interface MaterialVersionRequest { url: string; notes?: string | null }
+export interface MaterialQuery { visibility?: MaterialVisibility; approved?: boolean }
+export interface MaterialRequest { title: string; url: string; kind?: MaterialKindKey; notes?: string | null; visibility?: MaterialVisibility }
+
+export interface FollowUpSettings { enabled: boolean; cron: string; timeZone: string; firstReminderDays: number; secondReminderDays: number }
+export interface DistributionSettings { followUp: FollowUpSettings; lossReasons: string[] }
+export type NextStepKey = 'FollowUp1' | 'FollowUp2';
+export interface NextStepSuggestion {
+  step: NextStepKey; from: string; suggestedDate: string; windowStart: string; windowEnd: string; minBusinessDays: number; maxBusinessDays: number;
+}
 
 export type ImapSecurity = 'SslOnConnect' | 'StartTls';
 export interface ImapSettings {

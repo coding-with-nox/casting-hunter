@@ -13,6 +13,7 @@ import { Input } from '../ui/Input';
 import { RadioGroup } from '../ui/RadioGroup';
 import { Select } from '../ui/Select';
 import { Textarea } from '../ui/Textarea';
+import { NextStepSuggestion } from './NextStepSuggestion';
 import { FormErrorSummary, RequiredLegend } from './form-utils';
 
 interface Props {
@@ -133,6 +134,7 @@ export function ActivityFormDialog({ opportunityId, opportunities, activity, def
           >
             <Input name="date" type="date" value={date} onChange={e => setDate(e.target.value)} disabled={loading} />
           </Field>
+          {!editing && status === 'DaFare' && <NextStepSuggestion selected={date} disabled={loading} onPick={setDate} />}
           {isDone && (
             <Field label="Esito">
               <Textarea value={outcome} onChange={e => setOutcome(e.target.value)} maxLength={1000} disabled={loading} />

@@ -6,7 +6,7 @@ import type {
   EngagementRequest, IcsImportResult, ImapSettings, ImapSettingsRequest, ImapTestResult, Material, MaterialRequest,
   OpportunityDetail, OpportunityRequest, OpportunitySummary, Organization, OrganizationDetail, OrganizationQuery,
   OrganizationRequest, OrganizationSummary, Paged, PipelineReport, PriorityKey, Proposal, ProposalRequest, Replica,
-  ReliabilityKey, ReplicaRequest, ReportQuery, StageKey, TimesReport, Todo,
+  DistributionSettings, MaterialQuery, MaterialVersionRequest, NextStepKey, NextStepSuggestion, ReliabilityKey, ReplicaActualsRequest, ReplicaCompleteResult, ReplicaRequest, ReportQuery, StageKey, TimesReport, Todo,
 } from './crmTypes';
 import type { TeatroContact } from './types';
 
@@ -146,7 +146,20 @@ export const crmApi = {
   importIcs: (file: File, q: { opportunityId: string; engagementId?: string; title?: string }) =>
     uploadFile<IcsImportResult>(`/calendar/import${qs({ ...q })}`, file),
 
-  getMaterials: (scope: 'productions' | 'opportunities', id: string) => request<Material[]>(`/${scope}/${id}/materials`),
+  getMaterials: (scope: 'productions' | 'opportunities', id: string, f: MaterialQuery = {}) =>
+    request<Material[]>(`/${scope}/${id}/materials${qs({ visibility: f.visibility, approved: f.approved ? 'true' : undefined })}`),
+  createMaterialVersion: (id: string, r: MaterialVersionRequest) => request<Material>(`/materials/${id}/versions`, json('POST', r)),
+  approveMaterialVersion: (id: string, versionId: string) => request<Material>(`/materials/${id}/versions/${versionId}/approve`, { method: 'POST' }),
+  removeMaterialApproval: (id: string) => request<Material>(`/materials/${id}/approval`, { method: 'DELETE' }),
+  deleteMaterialVersion: (id: string, versionId: string) => request<Material>(`/materials/${id}/versions/${versionId}`, { method: 'DELETE' }),
+
+  getDistributionSettings: () => request<DistributionSettings>('/settings/distribuzione'),
+  saveDistributionSettings: (r: DistributionSettings) => request<DistributionSettings>('/settings/distribuzione', json('PUT', r)),
+  getNextStep: (step: NextStepKey, from?: string) => request<NextStepSuggestion>(`/next-step${qs({ step, from })}`),
+  completeReplica: (engId: string, id: string, r: ReplicaActualsRequest) =>
+    request<ReplicaCompleteResult>(`/engagements/${engId}/replicas/${id}/complete`, json('POST', r)),
+  saveReplicaActuals: (engId: string, id: string, r: ReplicaActualsRequest) =>
+    request<Replica>(`/engagements/${engId}/replicas/${id}/actuals`, json('PUT', r)),
   createMaterial: (scope: 'productions' | 'opportunities', id: string, r: MaterialRequest) =>
     request<Material>(`/${scope}/${id}/materials`, json('POST', r)),
   updateMaterial: (id: string, r: MaterialRequest) => request<Material>(`/materials/${id}`, json('PUT', r)),

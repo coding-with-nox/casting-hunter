@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useCrmQuery } from '../../hooks/useCrmQuery';
 import { crmApi } from '../../api/crmApi';
 import type { OpportunityDetail, StageKey } from '../../api/crmTypes';
 import { useCrm } from '../../context/crm-context';
@@ -11,6 +12,29 @@ import { Input } from '../ui/Input';
 import { Select } from '../ui/Select';
 import { Textarea } from '../ui/Textarea';
 import { errorMessage } from '../../lib/crm-errors';
+
+/** Motivi dalla lista configurata in Impostazioni; se non e' disponibile si scrive a mano. */
+function LossReasonField({ value, error, disabled, onChange }: { value: string; error: string; disabled: boolean; onChange: (v: string) => void }) {
+  const q = useCrmQuery(() => crmApi.getDistributionSettings(), 'distribution-settings');
+  const reasons = q.data?.lossReasons ?? [];
+  if (q.loading && !q.data) return <p role="status" className="text-caption text-ink-muted">Caricamento dei motivi…</p>;
+  if (reasons.length === 0) {
+    return (
+      <Field label="Motivo di perdita" required error={error}>
+        <Input name="lossReason" value={value} autoFocus maxLength={200} disabled={disabled} onChange={e => onChange(e.target.value)}
+          placeholder="Es. nessuna risposta dopo i follow-up" />
+      </Field>
+    );
+  }
+  return (
+    <Field label="Motivo di perdita" required error={error}>
+      <Select name="lossReason" value={value} autoFocus disabled={disabled} onChange={e => onChange(e.target.value)}>
+        <option value="">Scegli il motivo…</option>
+        {reasons.map(r => <option key={r} value={r}>{r}</option>)}
+      </Select>
+    </Field>
+  );
+}
 
 interface Props {
   opportunityId: string;
@@ -79,13 +103,7 @@ export function StageChangeDialog({ opportunityId, organizationName, currentStag
           </Field>
         )}
         {isLost && (
-          <Field label="Motivo di perdita" required error={reasonError}>
-            <Input
-              name="lossReason" value={lossReason} autoFocus maxLength={200} disabled={loading}
-              onChange={e => { setLossReason(e.target.value); setReasonError(''); }}
-              placeholder="Es. nessuna risposta dopo i follow-up"
-            />
-          </Field>
+          <LossReasonField value={lossReason} error={reasonError} disabled={loading} onChange={v => { setLossReason(v); setReasonError(''); }} />
         )}
         <Field label="Nota" hint="Resterà nello storico delle fasi.">
           <Textarea
