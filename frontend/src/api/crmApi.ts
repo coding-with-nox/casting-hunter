@@ -6,7 +6,7 @@ import type {
   EngagementRequest, IcsImportResult, ImapSettings, ImapSettingsRequest, ImapTestResult, Material, MaterialRequest,
   OpportunityDetail, OpportunityRequest, OpportunitySummary, Organization, OrganizationDetail, OrganizationQuery,
   OrganizationRequest, OrganizationSummary, Paged, PipelineReport, PriorityKey, Proposal, ProposalRequest, Replica,
-  ReplicaRequest, ReportQuery, StageKey, TimesReport, Todo,
+  ReliabilityKey, ReplicaRequest, ReportQuery, StageKey, TimesReport, Todo,
 } from './crmTypes';
 import type { TeatroContact } from './types';
 
@@ -112,7 +112,7 @@ export const crmApi = {
   updateContact: (id: string, r: ContactRequest) => request<Contact>(`/contacts/${id}`, json('PUT', r)),
   deleteContact: (id: string) => request<void>(`/contacts/${id}`, { method: 'DELETE' }),
 
-  getOpportunities: (f: { campaignId?: string; stage?: StageKey; priority?: PriorityKey; organizationId?: string } = {}) =>
+  getOpportunities: (f: { campaignId?: string; stage?: StageKey; priority?: PriorityKey; organizationId?: string; reliability?: ReliabilityKey } = {}) =>
     request<OpportunitySummary[]>(`/opportunities${qs({ ...f })}`),
   getOpportunity: (id: string) => request<OpportunityDetail>(`/opportunities/${id}`),
   createOpportunity: (r: OpportunityRequest) => request<OpportunityDetail>('/opportunities', json('POST', r)),

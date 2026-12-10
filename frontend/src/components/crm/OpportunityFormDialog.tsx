@@ -192,9 +192,11 @@ export function OpportunityFormDialog({ opportunity: opp, linkedContactIds, lock
                       : <span className="tabular-nums text-ink">{formatCurrency(margin)}</span>}
                 </p>
               </div>
-              <Field label="Prossima azione">
-                <Input name="nextAction" value={nextAction} onChange={e => touch(setNextAction)(e.target.value)} maxLength={200} disabled={loading} />
-              </Field>
+              {!editing && (
+                <Field label="Prossima azione">
+                  <Input name="nextAction" value={nextAction} onChange={e => touch(setNextAction)(e.target.value)} maxLength={200} disabled={loading} />
+                </Field>
+              )}
               <Field label="Data prossima azione" error={errors.nextDate}>
                 <Input name="nextDate" type="date" value={nextDate} onChange={e => touch(setNextDate)(e.target.value)} disabled={loading} />
               </Field>

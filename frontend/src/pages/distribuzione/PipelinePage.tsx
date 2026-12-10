@@ -23,7 +23,7 @@ import { useCrm } from '../../context/crm-context';
 import { useProject } from '../../context/project-context';
 import { useCrmQuery } from '../../hooks/useCrmQuery';
 import { dayDiff, formatCurrency } from '../../lib/crm-format';
-import { hasActiveFilters, type PipelineFilters } from '../../lib/crm-pipeline';
+import { EMPTY_FILTERS, hasActiveFilters, RELIABILITY_KEYS, type PipelineFilters } from '../../lib/crm-pipeline';
 import { isOpenStage, splitStages, stageKind } from '../../lib/crm-stages';
 import { useMediaQuery } from '../../lib/useMediaQuery';
 
@@ -52,7 +52,6 @@ export function PipelinePage() {
   const { toast } = useToast();
   const [params, setParams] = useSearchParams();
   const isMd = useMediaQuery('(min-width: 768px)');
-  const q = useCrmQuery(() => crmApi.getOpportunities(), `opps:${version}`);
 
   const [collapsed, setCollapsedState] = useState<string[]>(() => readLs<string[]>(LS_COLLAPSED, []));
   const [compactEmpty, setCompactEmpty] = useState(() => readLs(LS_COMPACT, false));
@@ -65,16 +64,21 @@ export function PipelinePage() {
   const [activityFor, setActivityFor] = useState<OpportunitySummary | null>(null);
   const pendingFocus = useRef<string | null>(null);
 
+  const relParam = params.get('reliability');
+  const reliability = RELIABILITY_KEYS.find(k => k === relParam) ?? '';
+  const q = useCrmQuery(() => crmApi.getOpportunities(reliability ? { reliability } : {}), `opps:${version}:${reliability}`);
+
   const filters: PipelineFilters = useMemo(() => ({
     q: params.get('q') ?? '',
     priorities: (params.get('prio')?.split(',').filter(Boolean) ?? []) as PriorityKey[],
     overdueOnly: params.get('scadute') === '1',
-  }), [params]);
+    reliability,
+  }), [params, reliability]);
 
   const setFilters = (f: PipelineFilters) => setParams(prev => {
     const n = new URLSearchParams(prev);
     const set = (k: string, v: string) => { if (v) n.set(k, v); else n.delete(k); };
-    set('q', f.q); set('prio', f.priorities.join(',')); set('scadute', f.overdueOnly ? '1' : '');
+    set('q', f.q); set('prio', f.priorities.join(',')); set('scadute', f.overdueOnly ? '1' : ''); set('reliability', f.reliability);
     return n;
   }, { replace: true });
 
@@ -258,7 +262,7 @@ export function PipelinePage() {
           {active && filtered.length === 0 && (
             <div className="mb-3">
               <EmptyState variant="compact" live icon={Columns3} title="Nessuna trattativa con questi filtri"
-                primaryAction={{ label: 'Reimposta filtri', onClick: () => setFilters({ q: '', priorities: [], overdueOnly: false }) }} />
+                primaryAction={{ label: 'Reimposta filtri', onClick: () => setFilters(EMPTY_FILTERS) }} />
             </div>
           )}
           {loadingInitial ? (
