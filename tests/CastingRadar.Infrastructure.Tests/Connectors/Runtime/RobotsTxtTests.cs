@@ -1,4 +1,4 @@
-using CastingRadar.Infrastructure.Connectors.Runtime;
+using CastingRadar.Infrastructure.Http;
 
 namespace CastingRadar.Infrastructure.Tests.Connectors.Runtime;
 

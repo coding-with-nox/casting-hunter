@@ -3,7 +3,7 @@ using System.Net.Http.Headers;
 using System.Text;
 using CastingRadar.Application.Connectors;
 using CastingRadar.Domain.Enums;
-using CastingRadar.Infrastructure.Connectors.Runtime;
+using CastingRadar.Infrastructure.Http;
 using Microsoft.Extensions.Logging.Abstractions;
 
 namespace CastingRadar.Infrastructure.Tests.Connectors.Runtime;

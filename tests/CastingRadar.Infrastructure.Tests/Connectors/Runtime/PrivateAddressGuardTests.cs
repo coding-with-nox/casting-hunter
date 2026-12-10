@@ -1,7 +1,7 @@
 using System.Net;
 using System.Net.Sockets;
 using CastingRadar.Application.Connectors;
-using CastingRadar.Infrastructure.Connectors.Runtime;
+using CastingRadar.Infrastructure.Http;
 
 namespace CastingRadar.Infrastructure.Tests.Connectors.Runtime;
 
