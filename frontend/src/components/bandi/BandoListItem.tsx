@@ -1,5 +1,5 @@
 import { useId } from 'react';
-import { Download, ExternalLink, Globe } from 'lucide-react';
+import { Download, ExternalLink, EyeOff, Globe, Undo2 } from 'lucide-react';
 import type { Bando } from '../../api/types';
 import { getPreview } from '../../lib/bandi-format';
 import { cn } from '../../lib/cn';
@@ -14,12 +14,13 @@ interface BandoListItemProps {
   onOpen: (id: string) => void;
   showInternationalBadge?: boolean;
   showConfidence?: boolean;
+  onToggleExcluded?: (bando: Bando) => void;
 }
 
 const linkClass =
   'relative z-10 inline-flex min-h-8 items-center gap-1 rounded-md border border-line-strong bg-surface px-2 text-caption font-medium text-ink-muted-strong hover:bg-sunken hover:text-ink';
 
-export function BandoListItem({ bando, selected, onOpen, showInternationalBadge, showConfidence = true }: BandoListItemProps) {
+export function BandoListItem({ bando, selected, onOpen, showInternationalBadge, showConfidence = true, onToggleExcluded }: BandoListItemProps) {
   const excluded = bando.userStatus === 'Escluso';
   const tagExcluded = !!bando.excludedReason;
   const reasonId = useId();
@@ -76,6 +77,17 @@ export function BandoListItem({ bando, selected, onOpen, showInternationalBadge,
                   <Download aria-hidden="true" className="size-3.5" />
                   PDF
                 </a>
+              )}
+              {onToggleExcluded && (
+                <button
+                  type="button"
+                  onClick={() => onToggleExcluded(bando)}
+                  aria-label={`${excluded ? 'Ripristina' : 'Escludi'} il bando ${bando.title}`}
+                  className={linkClass}
+                >
+                  {excluded ? <Undo2 aria-hidden="true" className="size-3.5" /> : <EyeOff aria-hidden="true" className="size-3.5" />}
+                  {excluded ? 'Ripristina' : 'Escludi'}
+                </button>
               )}
             </div>
             <p className="mt-0.5 text-caption text-ink-muted-strong">{bando.issuerName} — {bando.sourceName}</p>

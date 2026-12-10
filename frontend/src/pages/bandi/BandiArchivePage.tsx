@@ -32,6 +32,7 @@ export function BandiArchivePage() {
           loading={initialLoading}
           selectedId={detail.selectedId}
           onOpen={detail.openDetail}
+          onSetUserStatus={detail.handleSetUserStatus}
           empty={
             data.excludedCount > 0 && !showExcluded ? (
               <EmptyState

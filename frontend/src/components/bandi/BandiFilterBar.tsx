@@ -1,5 +1,5 @@
 import { SlidersHorizontal } from 'lucide-react';
-import { SORT_OPTIONS, type BandiFilters, type SortMode } from '../../hooks/useBandiFilters';
+import { DEFAULT_USER_STATUS_FILTER, SORT_OPTIONS, USER_STATUS_OPTIONS, type BandiFilters, type SortMode } from '../../hooks/useBandiFilters';
 import { Button } from '../ui/Button';
 import { SearchField } from '../ui/SearchField';
 import { Select } from '../ui/Select';
@@ -16,7 +16,10 @@ export function BandiFilterBar({ filters: f, onOpenFilters }: Props) {
   if (f.issuerTypeFilter !== 'all') activeTags.push({ key: 'iss', label: `Tipo ente: ${f.issuerTypeFilter}`, clear: () => f.setIssuerTypeFilter('all') });
   if (f.disciplineFilter !== 'all') activeTags.push({ key: 'dis', label: `Disciplina: ${f.disciplineFilter}`, clear: () => f.setDisciplineFilter('all') });
   if (f.statusFilter !== 'all') activeTags.push({ key: 'sta', label: `Stato: ${f.statusFilter}`, clear: () => f.setStatusFilter('all') });
-  if (f.userStatusFilter !== 'all') activeTags.push({ key: 'usr', label: `Considerazione: ${f.userStatusFilter}`, clear: () => f.setUserStatusFilter('all') });
+  if (f.userStatusFilter !== DEFAULT_USER_STATUS_FILTER) {
+    const label = USER_STATUS_OPTIONS.find(o => o.value === f.userStatusFilter)?.label ?? f.userStatusFilter;
+    activeTags.push({ key: 'usr', label: `Considerazione: ${label}`, clear: () => f.setUserStatusFilter(DEFAULT_USER_STATUS_FILTER) });
+  }
 
   return (
     <div className="flex flex-col gap-3 rounded-lg border border-line bg-surface p-3 shadow-card">
