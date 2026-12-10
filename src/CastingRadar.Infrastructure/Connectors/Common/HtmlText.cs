@@ -1,6 +1,8 @@
 using System.Net;
 using System.Text.RegularExpressions;
+using AngleSharp.Dom;
 using AngleSharp.Html.Parser;
+using CastingRadar.Domain.Text;
 
 namespace CastingRadar.Infrastructure.Connectors.Common;
 
@@ -30,6 +32,19 @@ public static partial class HtmlText
     /// <summary>Decodifica entita' HTML (es. "&amp;#8217;" , "&amp;amp;") e collassa gli spazi.</summary>
     public static string Decode(string? text) =>
         string.IsNullOrEmpty(text) ? string.Empty : Collapse(WebUtility.HtmlDecode(text));
+
+    /// <summary>Selettore dei nodi non testuali rimossi dal DOM prima della lettura di TextContent (i link <c>a</c> restano).</summary>
+    public const string NonContentSelector =
+        "script,style,noscript,template,svg,img,picture,video,audio,iframe,object,embed,canvas,link,meta";
+
+    /// <summary>Rimuove dal documento i nodi non testuali (script, style, immagini, media...).</summary>
+    public static void StripNonContent(IDocument doc)
+    {
+        foreach (var el in doc.QuerySelectorAll(NonContentSelector).ToList()) el.Remove();
+    }
+
+    /// <summary>Sanifica testo gia' estratto: toglie markup, template, CSS/JS residui e collassa gli spazi.</summary>
+    public static string Clean(string? text) => TextSanitizer.Clean(text);
 
     public static string Collapse(string? text) =>
         string.IsNullOrEmpty(text) ? string.Empty : Whitespace().Replace(text, " ").Trim();

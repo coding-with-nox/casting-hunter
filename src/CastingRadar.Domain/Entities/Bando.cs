@@ -1,6 +1,7 @@
 using System.Security.Cryptography;
 using System.Text;
 using CastingRadar.Domain.Enums;
+using CastingRadar.Domain.Text;
 
 namespace CastingRadar.Domain.Entities;
 
@@ -79,7 +80,7 @@ public class Bando
             Location = location,
             Discipline = discipline,
             Role = role,
-            BodyText = bodyText,
+            BodyText = TextSanitizer.Clean(bodyText),
             IsPublic = isPublic,
             ConfidenceScore = confidenceScore,
             Status = status,
@@ -92,6 +93,15 @@ public class Bando
             VerificationStatus = verificationStatus,
             VerifiedAt = NormalizeUtc(verifiedAt)
         };
+    }
+
+    /// <summary>Backfill: ripulisce BodyText da markup/template residui. Non tocca ContentHash. True se modificato.</summary>
+    public bool SanitizeText()
+    {
+        var cleaned = TextSanitizer.Clean(BodyText);
+        if (cleaned == BodyText) return false;
+        BodyText = cleaned;
+        return true;
     }
 
     public void SetUserStatus(string? status) => UserStatus = status;

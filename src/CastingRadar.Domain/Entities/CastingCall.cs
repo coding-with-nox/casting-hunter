@@ -1,6 +1,7 @@
 using System.Security.Cryptography;
 using System.Text;
 using CastingRadar.Domain.Enums;
+using CastingRadar.Domain.Text;
 
 namespace CastingRadar.Domain.Entities;
 
@@ -46,7 +47,7 @@ public class CastingCall
         {
             Id = Guid.NewGuid(),
             Title = title,
-            Description = description,
+            Description = TextSanitizer.Clean(description),
             SourceUrl = sourceUrl,
             SourceName = sourceName,
             Type = type,
@@ -62,6 +63,15 @@ public class CastingCall
             ScrapedAt = DateTime.UtcNow,
             ContentHash = hash
         };
+    }
+
+    /// <summary>Backfill: ripulisce Description da markup/template residui. Non tocca ContentHash. True se modificato.</summary>
+    public bool SanitizeText()
+    {
+        var cleaned = TextSanitizer.Clean(Description);
+        if (cleaned == Description) return false;
+        Description = cleaned;
+        return true;
     }
 
     public void ToggleFavorite() => IsFavorite = !IsFavorite;

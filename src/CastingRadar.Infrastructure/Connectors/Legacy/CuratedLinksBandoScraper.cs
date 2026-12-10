@@ -107,6 +107,20 @@ public sealed class CuratedLinksBandoScraper(IBandoScorer scorer)
         var response = await http.GetAsync(url, ct: ct);
         if (!response.IsSuccess)
             throw new ConnectorException(ConnectorFailureKind.Http, $"HTTP {response.StatusCode}");
+        // Un PDF/binario non e' HTML: niente testo (il link al PDF viene gia' preso dalla pagina di dettaglio).
+        var contentType = response.GetHeader("Content-Type");
+        if (contentType is not null
+            && (contentType.Contains("pdf", StringComparison.OrdinalIgnoreCase)
+                || contentType.Contains("octet-stream", StringComparison.OrdinalIgnoreCase)
+                || contentType.Contains("zip", StringComparison.OrdinalIgnoreCase)
+                || contentType.Contains("officedocument", StringComparison.OrdinalIgnoreCase)
+                || contentType.Contains("msword", StringComparison.OrdinalIgnoreCase)
+                || contentType.StartsWith("image/", StringComparison.OrdinalIgnoreCase)
+                || contentType.StartsWith("audio/", StringComparison.OrdinalIgnoreCase)
+                || contentType.StartsWith("video/", StringComparison.OrdinalIgnoreCase)))
+            throw new ConnectorException(ConnectorFailureKind.Parse, $"Contenuto non testuale ({contentType})");
+        if (response.Body is { } b && b.StartsWith("%PDF-", StringComparison.Ordinal))
+            throw new ConnectorException(ConnectorFailureKind.Parse, "Contenuto PDF");
         return response.Body ?? string.Empty;
     }
 
