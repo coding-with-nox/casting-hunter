@@ -31,7 +31,9 @@ public abstract class BaseScraper(IHttpClientFactory httpClientFactory, ILogger 
         var html = await client.GetStringAsync(url, ct);
         var config = Configuration.Default;
         var context = BrowsingContext.New(config);
-        return await context.OpenAsync(req => req.Content(html), ct);
+        var doc = await context.OpenAsync(req => req.Content(html), ct);
+        Connectors.Common.HtmlText.StripNonContent(doc);
+        return doc;
     }
 
     public async Task<IEnumerable<CastingCall>> ScrapeAsync(ScraperFilter filter, CancellationToken cancellationToken = default)

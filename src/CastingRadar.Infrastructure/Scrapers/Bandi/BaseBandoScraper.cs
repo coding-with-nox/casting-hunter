@@ -55,7 +55,9 @@ public abstract class BaseBandoScraper(IHttpClientFactory httpClientFactory, ILo
         using var client = CreateClient();
         var html = await client.GetStringAsync(url, ct);
         var context = BrowsingContext.New(Configuration.Default);
-        return await context.OpenAsync(req => req.Content(html), ct);
+        var doc = await context.OpenAsync(req => req.Content(html), ct);
+        Connectors.Common.HtmlText.StripNonContent(doc);
+        return doc;
     }
 
     protected static string CleanText(string? value) =>

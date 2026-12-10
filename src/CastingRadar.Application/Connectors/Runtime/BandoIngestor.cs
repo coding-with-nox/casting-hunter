@@ -7,7 +7,7 @@ using CastingRadar.Domain.Enums;
 namespace CastingRadar.Application.Connectors.Runtime;
 
 /// <summary>
-/// Pipeline comune dei bandi (design §3.3): normalizzazione, esclusioni utente, scoring, dedup (ContentHash e
+/// Pipeline comune dei bandi (design §3.3): normalizzazione, scoring (le esclusioni utente sono tag applicati in lettura: nessuno scarto), dedup (ContentHash e
 /// (DataSourceId, ExternalId)), persistenza con provenienza. Scoped: una sessione per run (<see cref="BeginAsync"/>).
 /// </summary>
 public sealed class BandoIngestor(
@@ -18,7 +18,6 @@ public sealed class BandoIngestor(
     private DataSource _source = null!;
     private DateTime _fetchedAt;
     private Destinatario? _defaultDestinatario;
-    private string[] _exclusionWords = [];
     private readonly HashSet<string> _seenHashes = [];
     private readonly HashSet<string> _seenExternal = [];
 
@@ -31,7 +30,6 @@ public sealed class BandoIngestor(
         _source = source;
         _fetchedAt = fetchedAt;
         _defaultDestinatario = ReadDefaultDestinatario(source.OptionsJson);
-        _exclusionWords = (await exclusions.GetAllAsync(ct)).Select(e => e.Word.ToLowerInvariant()).ToArray();
         _seenHashes.Clear();
         _seenExternal.Clear();
         Eligible = New = Skipped = 0;
@@ -46,13 +44,6 @@ public sealed class BandoIngestor(
         }
 
         var ev = evaluator.Evaluate(_source, c);
-
-        var searchable = $"{ev.Title} {ev.BodyText}".ToLowerInvariant();
-        if (_exclusionWords.Any(w => searchable.Contains(w)))
-        {
-            Skipped++;
-            return;
-        }
 
         if (ev.IsArtistic) Eligible++;
 

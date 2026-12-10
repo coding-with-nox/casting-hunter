@@ -39,6 +39,7 @@ export function BandiInternationalPage() {
           loading={initialLoading}
           selectedId={detail.selectedId}
           onOpen={detail.openDetail}
+          onSetUserStatus={detail.handleSetUserStatus}
           showInternationalBadge
           showConfidence={false}
           empty={

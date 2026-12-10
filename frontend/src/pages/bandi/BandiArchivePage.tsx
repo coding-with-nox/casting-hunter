@@ -1,15 +1,16 @@
 import { useState } from 'react';
-import { SearchX } from 'lucide-react';
+import { EyeOff, SearchX } from 'lucide-react';
 import { BandiFilterBar } from '../../components/bandi/BandiFilterBar';
 import { BandiFilterDrawer } from '../../components/bandi/BandiFilterDrawer';
 import { BandiKpis } from '../../components/bandi/BandiKpis';
 import { BandiList } from '../../components/bandi/BandiList';
 import { ScrapeResultSummary } from '../../components/bandi/ScrapeResultSummary';
+import { ExcludedToggle } from '../../components/tags/ExcludedToggle';
 import { EmptyState } from '../../components/ui/EmptyState';
 import { useBandi } from './bandi-context';
 
 export function BandiArchivePage() {
-  const { data, filters, detail, scrape } = useBandi();
+  const { data, showExcluded, setShowExcluded, filters, detail, scrape } = useBandi();
   const [filtersOpen, setFiltersOpen] = useState(false);
   const initialLoading = !data.loaded;
 
@@ -18,6 +19,7 @@ export function BandiArchivePage() {
       <BandiKpis bandi={data.bandi} visible={filters.filteredBandi.length} loading={initialLoading} />
       {scrape.scrapeResult && <ScrapeResultSummary result={scrape.scrapeResult} scope={scrape.scrapeScope} />}
       <BandiFilterBar filters={filters} onOpenFilters={() => setFiltersOpen(true)} />
+      <ExcludedToggle checked={showExcluded} onCheckedChange={setShowExcluded} excludedCount={data.excludedCount} scope="bandi" />
       <BandiFilterDrawer open={filtersOpen} onOpenChange={setFiltersOpen} filters={filters} resultCount={filters.filteredBandi.length} />
 
       <section aria-labelledby="archivio-bandi">
@@ -30,8 +32,17 @@ export function BandiArchivePage() {
           loading={initialLoading}
           selectedId={detail.selectedId}
           onOpen={detail.openDetail}
+          onSetUserStatus={detail.handleSetUserStatus}
           empty={
-            <EmptyState
+            data.excludedCount > 0 && !showExcluded ? (
+              <EmptyState
+                icon={EyeOff}
+                title="Nessun annuncio"
+                description={`${data.excludedCount} sono nascosti dai tag.`}
+                primaryAction={{ label: 'Mostra esclusi', onClick: () => setShowExcluded(true) }}
+                secondaryAction={{ label: 'Gestisci tag', to: '/tag?scheda=bandi' }}
+              />
+            ) : <EmptyState
               icon={SearchX}
               title="Nessun risultato"
               description="Cambia filtri o esegui uno scrape."

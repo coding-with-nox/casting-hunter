@@ -62,14 +62,16 @@ export function useBandoDetail({ bandi, setBandi, setWarnings, visibleList, load
 
   const detailLoading = selectedId !== null && settledId !== selectedId;
 
-  const handleSetUserStatus = useCallback(async (id: string, status: 'Considerato' | 'Escluso' | null) => {
+  const handleSetUserStatus = useCallback(async (id: string, status: 'Considerato' | 'Escluso' | null): Promise<boolean> => {
     try {
       const updated = await castingApi.setBandoUserStatus(id, status);
       setBandi(prev => prev.map(b => (b.id === id ? { ...b, userStatus: updated.userStatus } : b)));
+      return true;
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Errore aggiornamento stato';
       setWarnings([message]);
       onError?.(message);
+      return false;
     }
   }, [setBandi, setWarnings, onError]);
 

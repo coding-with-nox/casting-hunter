@@ -29,7 +29,8 @@ builder.Services.AddCors(opt =>
     opt.AddDefaultPolicy(policy =>
         policy.WithOrigins(allowedOrigins)
               .AllowAnyHeader()
-              .WithMethods("GET", "POST", "PUT", "DELETE")));
+              .WithMethods("GET", "POST", "PUT", "DELETE")
+              .WithExposedHeaders("X-Excluded-Count")));
 
 // Rate limiting: protect heavy endpoints from abuse
 builder.Services.AddRateLimiter(options =>
@@ -188,6 +189,7 @@ app.UseAuthorization();
 // API endpoints (general rate limit)
 app.MapCastingEndpoints();
 app.MapBandiEndpoints();
+app.MapTagsEndpoints();
 app.MapTeatroEndpoints();
 app.MapSourceEndpoints();
 app.MapDataSourceEndpoints();

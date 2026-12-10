@@ -19,6 +19,9 @@ export interface CastingCall {
   isApplied: boolean;
   isHidden: boolean;
   scrapedAt: string;
+  /** Motivo dell'esclusione dai tag (solo con showExcluded). */
+  excludedReason?: string | null;
+  matchedTags?: string[];
 }
 
 export interface SourceStatus {
@@ -75,6 +78,8 @@ export interface Bando {
   createdAt: string;
   userStatus: 'Considerato' | 'Escluso' | null;
   reviewSignals: string[];
+  excludedReason?: string | null;
+  matchedTags?: string[];
 }
 
 export interface BandoSource {
@@ -146,4 +151,5 @@ export interface FilterState {
   onlyPaid?: boolean;
   gender?: string;
   showHidden?: boolean;
+  showExcluded?: boolean;
 }
