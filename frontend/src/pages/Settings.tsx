@@ -2,7 +2,9 @@ import { useCallback, useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { Tabs, TabsContent } from '../components/ui/Tabs';
 import { EmailTemplatesCard, ImapSettingsCard } from '../components/crm/EmailSettings';
-import { Check, Pencil, Plus, Trash2, TriangleAlert, Globe } from 'lucide-react';
+import { Check, LogOut, Pencil, Plus, ShieldAlert, Trash2, TriangleAlert, Globe } from 'lucide-react';
+import { getAuthMode, signOutApiKey } from '../auth/apiKey';
+import { CalendarFeedCard } from '../components/crm/CalendarFeedCard';
 import { castingApi } from '../api/castingApi';
 import type { SourceStatus, UserProfile } from '../api/types';
 import { PageContainer } from '../components/shell/PageContainer';
@@ -351,16 +353,41 @@ function GeneralSettings() {
   );
 }
 
+function AccessCard() {
+  const mode = getAuthMode();
+  if (mode === 'keycloak') return null;
+  return (
+    <Card as="section" padding="lg" aria-labelledby="set-access" className="mb-5">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <CardTitle as="h2" id="set-access" className="mb-1">Accesso</CardTitle>
+          <p className="text-body text-ink-muted">
+            {mode === 'apikey' ? 'Questa sessione usa la chiave di accesso salvata nel browser.' : 'L\'accesso all\'app non richiede una chiave.'}
+          </p>
+        </div>
+        {mode === 'apikey'
+          ? <Button variant="secondary" leadingIcon={LogOut} onClick={signOutApiKey}>Esci</Button>
+          : <Badge tone="warn" icon={ShieldAlert}>Accesso non protetto</Badge>}
+      </div>
+    </Card>
+  );
+}
+
+type Sezione = 'generale' | 'email' | 'calendario';
+
 export function Settings() {
   const [params, setParams] = useSearchParams();
-  const sezione = params.get('sezione') === 'email' ? 'email' : 'generale';
+  const raw = params.get('sezione');
+  const sezione: Sezione = raw === 'email' || raw === 'calendario' ? raw : 'generale';
   return (
     <PageContainer>
       <PageHeader title="Impostazioni" />
-      <Tabs value={sezione} onValueChange={v => setParams(v === 'email' ? { sezione: 'email' } : {}, { replace: true })} aria-label="Sezioni delle impostazioni"
-        items={[{ value: 'generale', label: 'Generale' }, { value: 'email', label: 'Email' }]}>
+      <AccessCard />
+      <Tabs value={sezione} onValueChange={v => setParams(v === 'generale' ? {} : { sezione: v }, { replace: true })} aria-label="Sezioni delle impostazioni"
+        items={[{ value: 'generale', label: 'Generale' }, { value: 'email', label: 'Email' }, { value: 'calendario', label: 'Calendario' }]}>
         <TabsContent value="generale"><GeneralSettings /></TabsContent>
         <TabsContent value="email"><div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-2"><ImapSettingsCard /><EmailTemplatesCard /></div></TabsContent>
+        <TabsContent value="calendario"><div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-2"><CalendarFeedCard /></div></TabsContent>
       </Tabs>
     </PageContainer>
   );

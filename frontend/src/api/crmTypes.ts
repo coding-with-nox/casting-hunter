@@ -201,3 +201,9 @@ export interface PipelineReport {
   openTotal: number; openWeighted: number; wonTotal: number; openWithoutValue: number; openWithoutProbability: number;
 }
 export interface ReportQuery { campaignId?: string; from?: string; to?: string }
+
+/** Feed calendario .ics: l'URL segreto compare solo subito dopo la generazione. */
+export interface CalendarFeed {
+  enabled: boolean;
+  url: string | null;
+}

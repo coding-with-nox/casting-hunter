@@ -1,7 +1,8 @@
-import { lazy } from 'react';
+import { lazy, Suspense } from 'react';
 import { Navigate, Route, Routes } from 'react-router';
 import { AppShell } from './components/shell/AppShell';
 
+const AccessPage = lazy(() => import('./pages/AccessPage').then((m) => ({ default: m.AccessPage })));
 const BandiArchivePage = lazy(() => import('./pages/bandi/BandiArchivePage').then((m) => ({ default: m.BandiArchivePage })));
 const BandiRecurringCallsPage = lazy(() => import('./pages/bandi/BandiRecurringCallsPage').then((m) => ({ default: m.BandiRecurringCallsPage })));
 const BandiContactsPage = lazy(() => import('./pages/bandi/BandiContactsPage').then((m) => ({ default: m.BandiContactsPage })));
@@ -24,6 +25,7 @@ const SourcesPage = lazy(() => import('./pages/SourcesPage').then((m) => ({ defa
 function App() {
   return (
     <Routes>
+      <Route path="accesso" element={<Suspense fallback={null}><AccessPage /></Suspense>} />
       <Route element={<AppShell />}>
         <Route index element={<Navigate to="/casting" replace />} />
         <Route path="dashboard" element={<Navigate to="/casting" replace />} />

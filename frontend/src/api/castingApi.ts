@@ -1,5 +1,6 @@
 import type { BandiPlan, Bando, BandoKeywordExclusion, BandoScrapeResult, BandoSource, CastingCall, FilterState, SourceStatus, Stats, TeatroContact, TeatroScrapeResult, UserProfile } from './types';
 import { getAuthToken, refreshAuthToken } from '../auth/keycloak';
+import { apiKeyHeaders, handleUnauthorized } from '../auth/apiKey';
 
 const BASE = '/api';
 
@@ -10,9 +11,11 @@ async function request<T>(path: string, options?: RequestInit): Promise<T> {
     headers: {
       'Content-Type': 'application/json',
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      ...apiKeyHeaders(),
     },
     ...options,
   });
+  if (res.status === 401) handleUnauthorized();
   if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);
 
   const contentType = res.headers.get('content-type') ?? '';
