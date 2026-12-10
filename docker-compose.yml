@@ -25,6 +25,11 @@ services:
       CastingRadar__Telegram__ChatId: "${TELEGRAM_CHAT_ID:-}"
       Auth__ApiKey: "${CASTINGRADAR_API_KEY:?CASTINGRADAR_API_KEY obbligatoria (es. in .env)}"
       DataProtection__KeysPath: /keys
+      App__PublicBaseUrl: "${APP_PUBLIC_BASE_URL:-}"
+      # TODO: attivare Keycloak (ruolo castingradar-admin)
+      Keycloak__Enabled: "${KEYCLOAK_ENABLED:-false}"
+      Keycloak__Authority: "${KEYCLOAK_AUTHORITY:-}"
+      Keycloak__Audience: "${KEYCLOAK_AUDIENCE:-actoring-app}"
       # Dietro reverse proxy: IP del proxy (o CIDR) da cui fidarsi per X-Forwarded-For/Proto.
       # Senza, il rate limit vede solo l'IP del proxy.
       # Network__KnownProxies__0: "172.18.0.10"
