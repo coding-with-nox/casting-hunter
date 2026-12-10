@@ -34,6 +34,9 @@ public sealed class CrmFase2Factory : Microsoft.AspNetCore.Mvc.Testing.WebApplic
         {
             s.RemoveAll<IMailboxReader>();
             s.AddSingleton<IMailboxReader>(Mailbox);
+            // Niente DNS nei test: *.example.org e' trattato come pubblico, il resto passa dalla guardia reale.
+            s.RemoveAll<IImapHostGuard>();
+            s.AddSingleton<IImapHostGuard, TestHostGuard>();
         });
     }
 
@@ -46,10 +49,19 @@ public sealed class CrmFase2Factory : Microsoft.AspNetCore.Mvc.Testing.WebApplic
     }
 }
 
+public sealed class TestHostGuard : IImapHostGuard
+{
+    public Task<bool> IsAllowedAsync(string host, int port, CancellationToken ct) =>
+        host.EndsWith(".example.org", StringComparison.OrdinalIgnoreCase)
+            ? Task.FromResult(port is 143 or 993)
+            : new CastingRadar.Infrastructure.Email.ImapHostGuard().IsAllowedAsync(host, port, ct);
+}
+
 public sealed class FakeMailbox : IMailboxReader
 {
     public List<RawEmail> Inbox { get; } = [];
     public string? LastPasswordSeen { get; private set; }
+    public string? LastHostSeen { get; private set; }
 
     public Task<IReadOnlyList<RawEmail>> FetchAsync(ImapConnectionInfo info, string folder, DateTime sinceUtc, int max,
         ISet<string> known, CancellationToken ct)
@@ -60,6 +72,7 @@ public sealed class FakeMailbox : IMailboxReader
 
     public Task TestAsync(ImapConnectionInfo info, string folder, CancellationToken ct)
     {
+        LastHostSeen = info.Host;
         LastPasswordSeen = info.Password;
         return Task.CompletedTask;
     }
@@ -306,6 +319,79 @@ public class CrmFase2ApiTests : IClassFixture<CrmFase2Factory>
         Assert.Equal(HttpStatusCode.OK, tc);
         Assert.True(test.GetProperty("ok").GetBoolean());
         Assert.Equal(secret, _f.Mailbox.LastPasswordSeen); // password salvata decifrata solo per la connessione
+    }
+
+    [Fact]
+    public async Task ImapTest_WithoutPassword_UsesSavedHost_IgnoresBodyHost()
+    {
+        await Send(HttpMethod.Put, "/api/crm/settings/imap", new
+        {
+            host = "imap.example.org", port = 993, security = "SslOnConnect", username = "me@example.org", password = "pw-salvata",
+        });
+        var (_, test) = await Send(HttpMethod.Post, "/api/crm/settings/imap/test",
+            new { host = "attacker.example.org", port = 143, username = "x", security = "StartTls" });
+        Assert.True(test.GetProperty("ok").GetBoolean());
+        Assert.Equal("imap.example.org", _f.Mailbox.LastHostSeen);
+        Assert.Equal("pw-salvata", _f.Mailbox.LastPasswordSeen);
+    }
+
+    [Theory]
+    [InlineData("127.0.0.1", 993)]
+    [InlineData("169.254.169.254", 143)]
+    [InlineData("10.0.0.5", 993)]
+    [InlineData("localhost", 993)]
+    [InlineData("imap.example.org", 25)]
+    public async Task ImapSettings_And_Test_RejectPrivateHostsAndBadPorts(string host, int port)
+    {
+        var (code, _) = await Send(HttpMethod.Put, "/api/crm/settings/imap",
+            new { host, port, security = "SslOnConnect", username = "u" });
+        Assert.Equal(HttpStatusCode.BadRequest, code);
+        var (tc, test) = await Send(HttpMethod.Post, "/api/crm/settings/imap/test",
+            new { host, port, username = "u", password = "pw" });
+        Assert.Equal(HttpStatusCode.OK, tc);
+        Assert.False(test.GetProperty("ok").GetBoolean());
+    }
+
+    [Fact]
+    public async Task ImapHostGuard_Real_RejectsLoopbackPrivateAndOddPorts()
+    {
+        var g = new CastingRadar.Infrastructure.Email.ImapHostGuard();
+        Assert.False(await g.IsAllowedAsync("127.0.0.1", 993, default));
+        Assert.False(await g.IsAllowedAsync("192.168.1.10", 143, default));
+        Assert.False(await g.IsAllowedAsync("169.254.169.254", 993, default));
+        Assert.False(await g.IsAllowedAsync("::1", 993, default));
+        Assert.False(await g.IsAllowedAsync("8.8.8.8", 25, default));
+        Assert.True(await g.IsAllowedAsync("8.8.8.8", 993, default));
+    }
+
+    [Fact]
+    public async Task MailKitReader_RefusesPrivateHost_BeforeConnecting()
+    {
+        var reader = new CastingRadar.Infrastructure.Email.MailKitMailboxReader();
+        await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            reader.TestAsync(new ImapConnectionInfo("127.0.0.1", 993, "SslOnConnect", "u", "p"), "INBOX", default));
+    }
+
+    [Fact]
+    public void Csv_NeutralizesFormulasButKeepsNumbers()
+    {
+        Assert.Equal("'=1+1", Csv.Cell("=1+1"));
+        Assert.Equal("'-$1+cmd", Csv.Cell("-$1+cmd"));
+        Assert.Equal("'+(1)", Csv.Cell("+(1)"));
+        Assert.Equal("'@SUM(1)", Csv.Cell("@SUM(1)"));
+        Assert.Equal("-5.5", Csv.Cell("-5.5"));
+    }
+
+    [Fact]
+    public void DataSource_OptionsJson_MasksSecrets()
+    {
+        var m = CastingRadar.Application.DTOs.SecretMask.MaskOptionsJson(
+            "{\"apiKey\":\"abc\",\"nested\":{\"Token\":\"tok1\",\"x\":1},\"list\":[{\"password\":\"pw1\"}],\"url\":\"u\"}")!;
+        Assert.DoesNotContain("abc", m);
+        Assert.DoesNotContain("tok1", m);
+        Assert.DoesNotContain("pw1", m);
+        Assert.Contains("\"url\":\"u\"", m);
+        Assert.Contains("***", m);
     }
 
     [Fact]

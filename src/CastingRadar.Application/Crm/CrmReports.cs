@@ -175,7 +175,7 @@ public sealed class Csv(params string[] headers)
     public static string Cell(string s)
     {
         // Neutralizza celle che Excel interpreterebbe come formule.
-        if (s.Length > 0 && s[0] is '=' or '+' or '-' or '@' or '\t' or '\r' && !decimal.TryParse(s, NumberStyles.Any, CultureInfo.InvariantCulture, out _))
+        if (s.Length > 0 && s[0] is '=' or '+' or '-' or '@' or '\t' or '\r' && !decimal.TryParse(s, NumberStyles.Float | NumberStyles.AllowThousands, CultureInfo.InvariantCulture, out _))
             s = "'" + s;
         return s.Contains(';') || s.Contains('"') || s.Contains('\n') || s.Contains('\r') ? "\"" + s.Replace("\"", "\"\"") + "\"" : s;
     }

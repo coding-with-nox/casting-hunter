@@ -23,6 +23,12 @@ public record RawEmail(
     string MessageId, string? InReplyTo, IReadOnlyList<string> References, long Uid, string FromAddress, string? FromName,
     IReadOnlyList<string> To, string? Subject, DateTime DateUtc, string? BodyText);
 
+/// <summary>Guardia SSRF per host/porta IMAP (porte 143/993, solo indirizzi pubblici).</summary>
+public interface IImapHostGuard
+{
+    Task<bool> IsAllowedAsync(string host, int port, CancellationToken ct);
+}
+
 /// <summary>Accesso IMAP in sola lettura (nessun invio, nessuna modifica della casella). Validazione TLS sempre attiva.</summary>
 public interface IMailboxReader
 {

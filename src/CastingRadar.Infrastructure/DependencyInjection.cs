@@ -94,6 +94,7 @@ public static class DependencyInjection
             .SetApplicationName("CastingRadar") // stesso nome in Api e Worker: le chiavi sono condivise
             .PersistKeysToFileSystem(new DirectoryInfo(keysPath));
         services.AddScoped<CastingRadar.Application.Crm.IPasswordProtector, Email.DataProtectionPasswordProtector>();
+        services.AddSingleton<CastingRadar.Application.Crm.IImapHostGuard, Email.ImapHostGuard>();
         services.AddSingleton<CastingRadar.Application.Crm.IMailboxReader, Email.MailKitMailboxReader>();
         services.AddScoped<CastingRadar.Application.Crm.EmailLinker>();
         services.AddScoped<CastingRadar.Application.Crm.EmailSyncService>();

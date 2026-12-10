@@ -19,10 +19,14 @@ public sealed class MailKitMailboxReader : IMailboxReader
 
     private static async Task<ImapClient> ConnectAsync(ImapConnectionInfo info, CancellationToken ct)
     {
+        // SSRF: risolve una sola volta, valida e si connette all'IP validato (niente DNS rebinding); TLS validato sul nome host.
+        var addresses = await ImapHostGuard.ResolveAllowedAsync(info.Host, info.Port, ct)
+            ?? throw new InvalidOperationException("Destinazione IMAP non consentita.");
+        var socket = await ConnectSocketAsync(addresses, info.Port, ct);
         var client = new ImapClient { Timeout = 30_000 };
         try
         {
-            await client.ConnectAsync(info.Host, info.Port, Options(info.Security), ct);
+            await client.ConnectAsync(socket, info.Host, info.Port, Options(info.Security), ct);
             await client.AuthenticateAsync(info.Username, info.Password, ct);
             return client;
         }
@@ -31,6 +35,24 @@ public sealed class MailKitMailboxReader : IMailboxReader
             client.Dispose();
             throw;
         }
+    }
+
+    private static async Task<System.Net.Sockets.Socket> ConnectSocketAsync(
+        IReadOnlyList<System.Net.IPAddress> addresses, int port, CancellationToken ct)
+    {
+        Exception? last = null;
+        foreach (var a in addresses)
+        {
+            var socket = new System.Net.Sockets.Socket(a.AddressFamily, System.Net.Sockets.SocketType.Stream,
+                System.Net.Sockets.ProtocolType.Tcp) { NoDelay = true };
+            try
+            {
+                await socket.ConnectAsync(new System.Net.IPEndPoint(a, port), ct);
+                return socket;
+            }
+            catch (System.Net.Sockets.SocketException ex) { socket.Dispose(); last = ex; }
+        }
+        throw new InvalidOperationException("Server IMAP non raggiungibile.", last);
     }
 
     public async Task TestAsync(ImapConnectionInfo info, string folder, CancellationToken ct)

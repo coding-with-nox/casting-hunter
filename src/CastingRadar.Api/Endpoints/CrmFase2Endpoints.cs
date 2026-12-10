@@ -301,6 +301,8 @@ public static class CrmFase2Endpoints
 
     // -- Email -----------------------------------------------------------------
 
+    private const string ImapRejected = "Server o porta IMAP non consentiti (porte 143/993, solo host pubblici).";
+
     private static void MapEmail(RouteGroupBuilder g)
     {
         var s = g.MapGroup("/settings/imap");
@@ -309,8 +311,10 @@ public static class CrmFase2Endpoints
             Results.Ok(await repo.GetSettingsAsync(ct) is { } x ? ImapSettingsDto.From(x) : ImapSettingsDto.Empty()));
 
         s.MapPut("", async ([FromBody] ImapSettingsRequest r, HttpContext http, IEmailRepository repo,
-            IPasswordProtector protector, CancellationToken ct) =>
+            IPasswordProtector protector, IImapHostGuard guard, CancellationToken ct) =>
         {
+            if (!await guard.IsAllowedAsync(r.Host ?? "", r.Port ?? 993, ct))
+                return Results.BadRequest(new { error = ImapRejected });
             var settings = await repo.GetSettingsAsync(ct);
             var isNew = settings is null;
             settings ??= ImapSettings.CreateEmpty(CurrentUser(http));
@@ -324,23 +328,42 @@ public static class CrmFase2Endpoints
 
         // Prova connessione e credenziali (TLS validato). Se la password manca nel body si usa quella salvata.
         s.MapPost("/test", async ([FromBody] ImapSettingsRequest r, IEmailRepository repo, IPasswordProtector protector,
-            IMailboxReader reader, CancellationToken ct) =>
+            IMailboxReader reader, IImapHostGuard guard, ILoggerFactory logs, CancellationToken ct) =>
         {
             var saved = await repo.GetSettingsAsync(ct);
-            var password = !string.IsNullOrEmpty(r.Password) ? r.Password
-                : saved?.ProtectedPassword is { } p ? protector.Unprotect(p) : null;
+            string host, username, security;
+            int port;
+            string? password;
+            if (!string.IsNullOrEmpty(r.Password))
+            {
+                host = r.Host ?? ""; port = r.Port ?? 993; username = r.Username ?? "";
+                security = r.Security ?? ImapSettings.SslOnConnect;
+                password = r.Password;
+            }
+            else
+            {
+                // Senza password nel body si usano SOLO i parametri salvati: la password salvata non raggiunge mai un host diverso.
+                if (saved?.ProtectedPassword is not { } p) return Results.Ok(new ImapTestResultDto(false, "Password mancante."));
+                host = saved.Host; port = saved.Port; username = saved.Username; security = saved.Security;
+                password = protector.Unprotect(p);
+            }
             if (string.IsNullOrEmpty(password)) return Results.Ok(new ImapTestResultDto(false, "Password mancante."));
-            var security = r.Security ?? ImapSettings.SslOnConnect;
             if (security is not (ImapSettings.SslOnConnect or ImapSettings.StartTls))
                 return Results.Ok(new ImapTestResultDto(false, "Sicurezza non valida."));
+            if (!await guard.IsAllowedAsync(host, port, ct)) return Results.Ok(new ImapTestResultDto(false, ImapRejected));
             try
             {
-                await reader.TestAsync(new ImapConnectionInfo(r.Host, r.Port ?? 993, security, r.Username, password),
-                    r.Folder ?? "INBOX", ct);
+                await reader.TestAsync(new ImapConnectionInfo(host, port, security, username, password),
+                    r.Folder ?? saved?.Folder ?? "INBOX", ct);
                 return Results.Ok(new ImapTestResultDto(true, null));
             }
             catch (OperationCanceledException) { throw; }
-            catch (Exception ex) { return Results.Ok(new ImapTestResultDto(false, ex.Message)); }
+            catch (Exception ex)
+            {
+                // Dettaglio solo nel log (mai la password); al client un messaggio generico.
+                logs.CreateLogger("CrmImapTest").LogWarning(ex, "Test IMAP fallito per {Host}:{Port}", host, port);
+                return Results.Ok(new ImapTestResultDto(false, "Connessione o credenziali non valide."));
+            }
         });
 
         // Chiede al Worker una sincronizzazione al prossimo giro (la sync vera e' nel Worker, in sola lettura).
