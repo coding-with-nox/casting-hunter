@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using Microsoft.Extensions.DependencyInjection;
 using Polly;
 using Polly.Extensions.Http;
@@ -30,6 +31,14 @@ public static class ScraperHttpClientFactory
             .HandleTransientHttpError()
             .CircuitBreakerAsync(5, TimeSpan.FromSeconds(30));
 
+    // Un circuit breaker per host: con un'unica istanza condivisa, 5 errori di un sito morto
+    // bloccavano per 30 s le richieste verso tutti gli altri siti.
+    private static readonly ConcurrentDictionary<string, IAsyncPolicy<HttpResponseMessage>> HostBreakers =
+        new(StringComparer.OrdinalIgnoreCase);
+
+    public static IAsyncPolicy<HttpResponseMessage> GetCircuitBreakerPolicy(HttpRequestMessage request) =>
+        HostBreakers.GetOrAdd(request.RequestUri?.Host ?? string.Empty, _ => GetCircuitBreakerPolicy());
+
     public static IHttpClientBuilder AddScraperHttpClient(this IServiceCollection services, string name) =>
         services.AddHttpClient(name, client =>
         {
@@ -39,7 +48,7 @@ public static class ScraperHttpClientFactory
             client.DefaultRequestHeaders.Add("User-Agent", NextUserAgent());
         })
         .AddPolicyHandler(GetRetryPolicy())
-        .AddPolicyHandler(GetCircuitBreakerPolicy())
+        .AddPolicyHandler(GetCircuitBreakerPolicy)
         // Innermost: applica policy di rispetto solo quando il runner ha impostato un ConnectorRunContext.
         .AddHttpMessageHandler<PoliteHttpHandler>()
         .ConfigurePrimaryHttpMessageHandler(sp => new SocketsHttpHandler
