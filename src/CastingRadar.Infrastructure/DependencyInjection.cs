@@ -104,7 +104,6 @@ public static class DependencyInjection
         services.AddSingleton<IPoliteFetcherFactory, PoliteFetcherFactory>();
 
         // Runtime connettori
-        services.AddScoped<IBandoEvaluator, LegacyBandoEvaluator>();
         services.AddScoped<BandoIngestor>();
         services.AddScoped<LeadBatcher>();
         services.AddScoped<PageChangeStore>();
@@ -142,14 +141,6 @@ public static class DependencyInjection
         services.TryAddScoped<ILeadSink, NullLeadSink>();
 
         // Use cases
-        services.AddScoped<ScrapeBandiPhaseOneHandler>(sp =>
-            new ScrapeBandiPhaseOneHandler(
-                sp.GetRequiredService<IEnumerable<IBandoScraperStrategy>>(),
-                sp.GetRequiredService<IBandoRepository>(),
-                sp.GetRequiredService<IBandoSourceRepository>(),
-                sp.GetRequiredService<ILogger<ScrapeBandiPhaseOneHandler>>(),
-                sp.GetRequiredService<IGenericTeatroBandoScraper>(),
-                sp.GetRequiredService<IBandoKeywordExclusionRepository>()));
         services.AddScoped<ScrapeAllSourcesHandler>();
         services.AddScoped<GetCastingCallsHandler>();
         services.AddScoped<MarkAsFavoriteHandler>();
