@@ -62,6 +62,7 @@ public static class DependencyInjection
         // Repositories
         services.AddScoped<IBandoRepository, BandoRepository>();
         services.AddScoped<IBandoSourceRepository, BandoSourceRepository>();
+        services.AddScoped<ISearchTagRepository, SearchTagRepository>();
         services.AddScoped<IBandoKeywordExclusionRepository, BandoKeywordExclusionRepository>();
         services.AddScoped<ITeatroContactRepository, TeatroContactRepository>();
         services.AddScoped<ITeatroContactScraper, TeatroContactScraper>();

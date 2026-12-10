@@ -19,6 +19,7 @@ const OrganizationsPage = lazy(() => import('./pages/distribuzione/Organizations
 const PipelinePage = lazy(() => import('./pages/distribuzione/PipelinePage').then((m) => ({ default: m.PipelinePage })));
 const Favorites = lazy(() => import('./pages/Favorites').then((m) => ({ default: m.Favorites })));
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage').then((m) => ({ default: m.NotFoundPage })));
+const SearchTagsPage = lazy(() => import('./pages/SearchTagsPage').then((m) => ({ default: m.SearchTagsPage })));
 const Settings = lazy(() => import('./pages/Settings').then((m) => ({ default: m.Settings })));
 const SourcesPage = lazy(() => import('./pages/SourcesPage').then((m) => ({ default: m.SourcesPage })));
 
@@ -38,6 +39,7 @@ function App() {
           <Route path="call-ricorrenti" element={<BandiRecurringCallsPage />} />
           <Route path="impostazioni" element={<BandiSettingsPage />} />
         </Route>
+        <Route path="tag" element={<SearchTagsPage />} />
         <Route path="distribuzione">
           <Route index element={<Navigate to="pipeline" replace />} />
           <Route element={<DistribuzioneLayout />}>

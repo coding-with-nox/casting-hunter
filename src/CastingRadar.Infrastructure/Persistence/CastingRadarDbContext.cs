@@ -15,6 +15,7 @@ public class CastingRadarDbContext(DbContextOptions<CastingRadarDbContext> optio
     public DbSet<CallRicorrente> CallRicorrenti => Set<CallRicorrente>();
     public DbSet<PageChangeEvent> PageChangeEvents => Set<PageChangeEvent>();
     public DbSet<BandoKeywordExclusion> BandoKeywordExclusions => Set<BandoKeywordExclusion>();
+    public DbSet<SearchTag> SearchTags => Set<SearchTag>();
     public DbSet<TeatroContact> TeatroContacts => Set<TeatroContact>();
     public DbSet<CastingCall> CastingCalls => Set<CastingCall>();
     public DbSet<UserProfile> UserProfiles => Set<UserProfile>();
@@ -59,6 +60,15 @@ public class CastingRadarDbContext(DbContextOptions<CastingRadarDbContext> optio
         {
             e.HasKey(x => x.Id);
             e.HasIndex(x => x.Word).IsUnique();
+        });
+
+        modelBuilder.Entity<SearchTag>(e =>
+        {
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Scope).HasConversion<string>();
+            e.Property(x => x.Mode).HasConversion<string>();
+            e.Property(x => x.Term).IsRequired().HasMaxLength(SearchTag.MaxTermLength);
+            e.HasIndex(x => new { x.Scope, x.Mode, x.Term, x.OwnerId }).IsUnique();
         });
 
         modelBuilder.Entity<TeatroContact>(e =>
@@ -403,7 +413,7 @@ public class CastingRadarDbContext(DbContextOptions<CastingRadarDbContext> optio
             typeof(Opportunity), typeof(OpportunityActivity), typeof(OpportunityStageChange),
             typeof(EconomicProposal), typeof(Engagement), typeof(Replica), typeof(Material), typeof(MaterialVersion), typeof(DistributionSettings),
             typeof(ImapSettings), typeof(CalendarFeedSetting), typeof(EmailMessage), typeof(EmailTemplate),
-            typeof(DataSource), typeof(DataSourceRun), typeof(PageChangeEvent), typeof(CallRicorrente)];
+            typeof(DataSource), typeof(DataSourceRun), typeof(PageChangeEvent), typeof(CallRicorrente), typeof(SearchTag)];
         foreach (var et in mb.Model.GetEntityTypes().Where(t => crm.Contains(t.ClrType)))
             foreach (var p in et.GetProperties())
             {

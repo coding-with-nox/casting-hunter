@@ -20,11 +20,13 @@ public record CastingCallDto(
     bool IsFavorite,
     bool IsApplied,
     bool IsHidden,
-    DateTime ScrapedAt)
+    DateTime ScrapedAt,
+    string? ExcludedReason = null,
+    IReadOnlyList<string>? MatchedTags = null)
 {
     public static CastingCallDto FromEntity(CastingCall c) => new(
         c.Id, c.Title, c.Description, c.SourceUrl, c.SourceName,
         c.Type, c.Region, c.Location, c.Deadline, c.IsPaid,
         c.RequiredGender, c.AgeRange, c.Requirements,
-        c.IsFavorite, c.IsApplied, c.IsHidden, c.ScrapedAt);
+        c.IsFavorite, c.IsApplied, c.IsHidden, c.ScrapedAt, null, []);
 }

@@ -1,4 +1,4 @@
-import { SORT_OPTIONS, type BandiFilters, type SortMode, type UserStatusFilter } from '../../hooks/useBandiFilters';
+import { SORT_OPTIONS, USER_STATUS_OPTIONS, type BandiFilters, type SortMode, type UserStatusFilter } from '../../hooks/useBandiFilters';
 import { Button } from '../ui/Button';
 import { Drawer } from '../ui/Drawer';
 import { Field } from '../ui/Field';
@@ -52,7 +52,7 @@ export function BandiFilterDrawer({ open, onOpenChange, filters: f, resultCount 
           <Select
             value={f.userStatusFilter}
             onChange={e => f.setUserStatusFilter(e.target.value as UserStatusFilter)}
-            options={[{ value: 'all', label: 'Tutti' }, { value: 'Considerato', label: 'Considerato' }, { value: 'Escluso', label: 'Escluso' }]}
+            options={USER_STATUS_OPTIONS}
           />
         </Field>
       </div>

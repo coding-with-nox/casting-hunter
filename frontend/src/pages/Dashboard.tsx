@@ -14,7 +14,9 @@ import { SearchField } from '../components/ui/SearchField';
 import { Select } from '../components/ui/Select';
 import { CastingCardSkeleton, LoadingRegion } from '../components/ui/Skeleton';
 import { useToast } from '../components/ui/toast-context';
+import { ExcludedToggle } from '../components/tags/ExcludedToggle';
 import { useCastingCalls } from '../hooks/useCastingCalls';
+import { useExcludedParam } from '../hooks/useExcludedParam';
 import { isDefaultTypes, useFilters } from '../hooks/useFilters';
 
 type SortKey = 'newest' | 'deadline' | 'source' | 'applied_last';
@@ -50,7 +52,9 @@ function sortCalls(calls: CastingCall[], sort: SortKey): CastingCall[] {
 
 export function Dashboard() {
   const { filter, setKeywords, toggleType, toggleRegion, toggleShowHidden, reset } = useFilters();
-  const { calls, loading, error, refetch, toggleFavorite, markApplied, unmarkApplied, toggleHidden } = useCastingCalls(filter);
+  const [showExcluded, setShowExcluded] = useExcludedParam();
+  const apiFilter = useMemo(() => ({ ...filter, showExcluded }), [filter, showExcluded]);
+  const { calls, excludedCount, loading, error, refetch, toggleFavorite, markApplied, unmarkApplied, toggleHidden } = useCastingCalls(apiFilter);
   const [sort, setSort] = useState<SortKey>('newest');
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
@@ -116,6 +120,7 @@ export function Dashboard() {
           Filtri{activeFilters > 0 && <span className="tabular-nums"> ({activeFilters})</span>}
         </Button>
       </div>
+      <ExcludedToggle checked={showExcluded} onCheckedChange={setShowExcluded} excludedCount={excludedCount} scope="casting" className="mb-4" />
       <Drawer
         open={filtersOpen}
         onOpenChange={setFiltersOpen}
@@ -142,7 +147,16 @@ export function Dashboard() {
           {Array.from({ length: 8 }).map((_, i) => <CastingCardSkeleton key={i} />)}
         </LoadingRegion>
       ) : sorted.length === 0 ? (
-        error ? null : filter.showHidden ? (
+        error ? null : excludedCount > 0 && !showExcluded && !filter.showHidden ? (
+          <EmptyState
+            icon={EyeOff}
+            variant="page"
+            title="Nessun casting"
+            description={`${excludedCount} sono nascosti dai tag.`}
+            primaryAction={{ label: 'Mostra esclusi', onClick: () => setShowExcluded(true) }}
+            secondaryAction={{ label: 'Gestisci tag', to: '/tag?scheda=casting' }}
+          />
+        ) : filter.showHidden ? (
           <EmptyState icon={EyeOff} variant="page" title="Nessun casting nascosto" description="I casting che scarti compaiono qui." />
         ) : (
           <EmptyState

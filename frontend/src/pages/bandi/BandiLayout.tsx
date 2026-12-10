@@ -6,6 +6,7 @@ import { PageHeader } from '../../components/shell/PageHeader';
 import { Alert } from '../../components/ui/Alert';
 import { TabNav } from '../../components/ui/Tabs';
 import { useToast } from '../../components/ui/toast-context';
+import { useExcludedParam } from '../../hooks/useExcludedParam';
 import { useBandiData } from '../../hooks/useBandiData';
 import { useBandiFilters } from '../../hooks/useBandiFilters';
 import { useBandiScrape } from '../../hooks/useBandiScrape';
@@ -29,7 +30,8 @@ export function BandiLayout() {
   const { pathname } = useLocation();
   const { toast } = useToast();
 
-  const data = useBandiData();
+  const [showExcluded, setShowExcluded] = useExcludedParam();
+  const data = useBandiData(showExcluded);
   const filters = useBandiFilters(data.bandi);
   const scrape = useBandiScrape(data.load, data.setWarnings);
   const sourcesApi = useBandoSources(data.load, data.setWarnings);
@@ -62,7 +64,7 @@ export function BandiLayout() {
   });
 
   const ctx: BandiContextValue = {
-    data, filters, detail, scrape, sourcesApi, contactsApi, exclusionsApi,
+    data, showExcluded, setShowExcluded, filters, detail, scrape, sourcesApi, contactsApi, exclusionsApi,
     internationalBandi, internationalSourceNames, curatedSourcesCount,
   };
 

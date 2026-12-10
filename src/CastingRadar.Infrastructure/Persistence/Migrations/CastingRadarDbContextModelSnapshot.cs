@@ -1470,6 +1470,41 @@ namespace CastingRadar.Infrastructure.Persistence.Migrations
                     b.ToTable("Replicas");
                 });
 
+            modelBuilder.Entity("CastingRadar.Domain.Entities.SearchTag", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Mode")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("OwnerId")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Scope")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Term")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("character varying(60)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Scope", "Mode", "Term", "OwnerId")
+                        .IsUnique();
+
+                    b.ToTable("SearchTags");
+                });
+
             modelBuilder.Entity("CastingRadar.Domain.Entities.TeatroContact", b =>
                 {
                     b.Property<int>("Id")

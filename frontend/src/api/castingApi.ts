@@ -4,7 +4,16 @@ import { apiKeyHeaders, handleUnauthorized } from '../auth/apiKey';
 
 const BASE = '/api';
 
-async function request<T>(path: string, options?: RequestInit): Promise<T> {
+export class ApiError extends Error {
+  status: number;
+  constructor(status: number, statusText: string) {
+    super(`${status} ${statusText}`);
+    this.name = 'ApiError';
+    this.status = status;
+  }
+}
+
+export async function requestWithHeaders<T>(path: string, options?: RequestInit): Promise<{ data: T; headers: Headers }> {
   await refreshAuthToken();
   const token = getAuthToken();
   const res = await fetch(`${BASE}${path}`, {
@@ -16,11 +25,11 @@ async function request<T>(path: string, options?: RequestInit): Promise<T> {
     ...options,
   });
   if (res.status === 401) handleUnauthorized();
-  if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);
+  if (!res.ok) throw new ApiError(res.status, res.statusText);
 
   const contentType = res.headers.get('content-type') ?? '';
   const text = await res.text();
-  if (!text) return undefined as T;
+  if (!text) return { data: undefined as T, headers: res.headers };
 
   if (!contentType.includes('application/json')) {
     const preview = text.trim().slice(0, 80).toLowerCase();
@@ -31,11 +40,25 @@ async function request<T>(path: string, options?: RequestInit): Promise<T> {
     throw new Error(`Risposta non JSON ricevuta da ${path}`);
   }
 
-  return JSON.parse(text) as T;
+  return { data: JSON.parse(text) as T, headers: res.headers };
+}
+
+export async function request<T>(path: string, options?: RequestInit): Promise<T> {
+  return (await requestWithHeaders<T>(path, options)).data;
+}
+
+function parseExcludedCount(headers: Headers): number {
+  const n = Number.parseInt(headers.get('X-Excluded-Count') ?? '0', 10);
+  return Number.isFinite(n) && n > 0 ? n : 0;
 }
 
 export const castingApi = {
-  getCastings(filter?: FilterState): Promise<CastingCall[]> {
+  async getCastings(filter?: FilterState): Promise<CastingCall[]> {
+    return (await castingApi.getCastingsPage(filter)).items;
+  },
+
+  /** Come getCastings, in più il numero di esclusi dai tag (header X-Excluded-Count). */
+  async getCastingsPage(filter?: FilterState): Promise<{ items: CastingCall[]; excludedCount: number }> {
     const params = new URLSearchParams();
     if (filter?.keywords) params.set('keywords', filter.keywords);
     if (filter?.types?.length) params.set('types', filter.types.join(','));
@@ -43,8 +66,10 @@ export const castingApi = {
     if (filter?.onlyPaid) params.set('onlyPaid', 'true');
     if (filter?.gender) params.set('gender', filter.gender);
     if (filter?.showHidden) params.set('showHidden', 'true');
+    if (filter?.showExcluded) params.set('showExcluded', 'true');
     const qs = params.toString();
-    return request<CastingCall[]>(`/castings${qs ? `?${qs}` : ''}`);
+    const { data, headers } = await requestWithHeaders<CastingCall[]>(`/castings${qs ? `?${qs}` : ''}`);
+    return { items: data, excludedCount: parseExcludedCount(headers) };
   },
 
   getCasting(id: string): Promise<CastingCall> {
@@ -120,9 +145,13 @@ export const castingApi = {
     return request<BandiPlan>('/bandi/plan');
   },
 
-  getBandi(userStatus?: string): Promise<Bando[]> {
-    const qs = userStatus ? `?userStatus=${encodeURIComponent(userStatus)}` : '';
-    return request<Bando[]>(`/bandi${qs}`);
+  async getBandi(userStatus?: string, showExcluded?: boolean): Promise<{ items: Bando[]; excludedCount: number }> {
+    const params = new URLSearchParams();
+    if (userStatus) params.set('userStatus', userStatus);
+    if (showExcluded) params.set('showExcluded', 'true');
+    const qs = params.toString();
+    const { data, headers } = await requestWithHeaders<Bando[]>(`/bandi${qs ? `?${qs}` : ''}`);
+    return { items: data, excludedCount: parseExcludedCount(headers) };
   },
 
   setBandoUserStatus(id: string, status: 'Considerato' | 'Escluso' | null): Promise<Bando> {

@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { Banknote, Check, EyeOff, Link2, MapPin, Star, X } from 'lucide-react';
 import type { CastingCall } from '../api/types';
 import { cn } from '../lib/cn';
 import { SourceBadge } from './SourceBadge';
+import { ExcludedBadge, MatchedTagBadges } from './tags/TagBadges';
 import { Badge } from './ui/Badge';
 import { ButtonExternalLink } from './ui/Button';
 import { Card, CardFooter } from './ui/Card';
@@ -21,6 +22,8 @@ interface Props {
 export function CastingCard({ casting, onToggleFavorite, onMarkApplied, onUnmarkApplied, onToggleHidden }: Props) {
   const [copied, setCopied] = useState(false);
   const { toast } = useToast();
+  const reasonId = useId();
+  const excluded = !!casting.excludedReason;
 
   const handleCopyLink = async () => {
     try {
@@ -37,10 +40,12 @@ export function CastingCard({ casting, onToggleFavorite, onMarkApplied, onUnmark
     <Card
       as="article"
       interactive
-      className={cn('flex h-full flex-col gap-3', casting.isApplied && 'border-ok')}
+      tone={excluded ? 'sunken' : 'default'}
+      aria-describedby={excluded ? reasonId : undefined}
+      className={cn('flex h-full flex-col gap-3', excluded && 'border-dashed', casting.isApplied && 'border-ok')}
     >
       <div className="flex items-start gap-2">
-        <h3 className="flex-1 font-display text-body-lg font-semibold leading-snug text-ink">{casting.title}</h3>
+        <h3 className={cn('flex-1 font-display text-body-lg font-semibold leading-snug', excluded ? 'text-ink-muted-strong' : 'text-ink')}>{casting.title}</h3>
         <div className="-mr-1 -mt-1 flex shrink-0 items-center">
           <IconButton
             label={casting.isFavorite ? 'Rimuovi dai preferiti' : 'Aggiungi ai preferiti'}
@@ -59,17 +64,19 @@ export function CastingCard({ casting, onToggleFavorite, onMarkApplied, onUnmark
         <Badge tone="neutral">{casting.type}</Badge>
         {casting.isPaid && <Badge tone="ok" icon={Banknote}>Pagato</Badge>}
         {casting.isApplied && <Badge tone="ok" icon={Check}>Candidata</Badge>}
+        {excluded && <ExcludedBadge id={reasonId} reason={casting.excludedReason ?? ''} />}
+        {!excluded && <MatchedTagBadges tags={casting.matchedTags} />}
       </div>
 
       <div className="flex flex-col gap-2">
         <DeadlineBadge deadline={casting.deadline} dateStyle="long" className="self-start" />
         {casting.location && (
-          <p className="flex items-center gap-1.5 text-caption text-ink-muted">
+          <p className="flex items-center gap-1.5 text-caption text-ink-muted-strong">
             <MapPin aria-hidden="true" className="size-3.5 shrink-0" />
             {casting.location}
           </p>
         )}
-        {casting.description && <p className="line-clamp-2 text-caption text-ink-muted">{casting.description}</p>}
+        {casting.description && <p className="line-clamp-2 text-caption text-ink-muted-strong">{casting.description}</p>}
       </div>
 
       <CardFooter className="mt-auto">
