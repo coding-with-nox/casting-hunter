@@ -121,7 +121,7 @@ docker compose start api worker
 
 Il volume `scrapetmp` contiene solo download temporanei (zip ANAC): non serve salvarlo. Il file di backup delle chiavi è un segreto: conservalo cifrato e separato dal dump del database.
 
-`[TODO: da validare con il product owner: frequenza di backup, destinazione (NAS/cloud), tempo di conservazione]`
+> Backup automatici non previsti per ora (decisione PO 2026-12-10): i comandi sopra servono per backup manuali.
 
 ## 5. Rotazione della chiave API
 
