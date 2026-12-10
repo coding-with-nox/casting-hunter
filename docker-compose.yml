@@ -23,6 +23,7 @@ services:
       ConnectionStrings__DefaultConnection: "Host=db;Database=castingradar;Username=castingradar;Password=${POSTGRES_PASSWORD:?POSTGRES_PASSWORD obbligatoria (es. in .env)}"
       CastingRadar__Telegram__BotToken: "${TELEGRAM_BOT_TOKEN:-}"
       CastingRadar__Telegram__ChatId: "${TELEGRAM_CHAT_ID:-}"
+      Auth__ApiKey: "${CASTINGRADAR_API_KEY:?CASTINGRADAR_API_KEY obbligatoria (es. in .env)}"
       DataProtection__KeysPath: /keys
     volumes:
       # Chiavi Data Protection condivise con il worker (password IMAP cifrate)

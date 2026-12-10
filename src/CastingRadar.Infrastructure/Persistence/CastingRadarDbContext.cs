@@ -34,6 +34,7 @@ public class CastingRadarDbContext(DbContextOptions<CastingRadarDbContext> optio
     public DbSet<Replica> Replicas => Set<Replica>();
     public DbSet<Material> Materials => Set<Material>();
     public DbSet<ImapSettings> ImapSettings => Set<ImapSettings>();
+    public DbSet<CalendarFeedSetting> CalendarFeedSettings => Set<CalendarFeedSetting>();
     public DbSet<EmailMessage> EmailMessages => Set<EmailMessage>();
     public DbSet<EmailTemplate> EmailTemplates => Set<EmailTemplate>();
 
@@ -326,6 +327,13 @@ public class CastingRadarDbContext(DbContextOptions<CastingRadarDbContext> optio
             e.HasIndex(x => x.OwnerId);
         });
 
+        mb.Entity<CalendarFeedSetting>(e =>
+        {
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Id).ValueGeneratedNever();
+            e.Property(x => x.TokenHash).HasMaxLength(64);
+        });
+
         mb.Entity<EmailMessage>(e =>
         {
             e.HasKey(x => x.Id);
@@ -361,7 +369,7 @@ public class CastingRadarDbContext(DbContextOptions<CastingRadarDbContext> optio
         Type[] crm = [typeof(Production), typeof(Campaign), typeof(CrmOrganization), typeof(CrmContact),
             typeof(Opportunity), typeof(OpportunityActivity), typeof(OpportunityStageChange),
             typeof(EconomicProposal), typeof(Engagement), typeof(Replica), typeof(Material),
-            typeof(ImapSettings), typeof(EmailMessage), typeof(EmailTemplate),
+            typeof(ImapSettings), typeof(CalendarFeedSetting), typeof(EmailMessage), typeof(EmailTemplate),
             typeof(DataSource), typeof(DataSourceRun), typeof(PageChangeEvent), typeof(CallRicorrente)];
         foreach (var et in mb.Model.GetEntityTypes().Where(t => crm.Contains(t.ClrType)))
             foreach (var p in et.GetProperties())

@@ -19,7 +19,7 @@ services:
     environment:
       POSTGRES_DB: castingradar
       POSTGRES_USER: castingradar
-      POSTGRES_PASSWORD: ${DB_PASSWORD:-castingradar_secret}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-castingradar_secret}
     volumes:
       - pgdata:/var/lib/postgresql/data
     ports:
@@ -62,9 +62,10 @@ services:
       ASPNETCORE_ENVIRONMENT: Development
       ASPNETCORE_URLS: http://+:8080
       UsePostgres: "true"
-      ConnectionStrings__DefaultConnection: "Host=db;Database=castingradar;Username=castingradar;Password=${DB_PASSWORD:-castingradar_secret}"
+      ConnectionStrings__DefaultConnection: "Host=db;Database=castingradar;Username=castingradar;Password=${POSTGRES_PASSWORD:-castingradar_secret}"
       CastingRadar__Telegram__BotToken: "${TELEGRAM_BOT_TOKEN:-}"
       CastingRadar__Telegram__ChatId: "${TELEGRAM_CHAT_ID:-}"
+      Auth__ApiKey: "${CASTINGRADAR_API_KEY:-}"
       CastingRadar__ScrapingIntervalHours: "0"
       Logging__LogLevel__Default: Debug
       Logging__LogLevel__Microsoft.EntityFrameworkCore.Database.Command: Information
@@ -101,7 +102,7 @@ services:
     environment:
       DOTNET_ENVIRONMENT: Development
       UsePostgres: "true"
-      ConnectionStrings__DefaultConnection: "Host=db;Database=castingradar;Username=castingradar;Password=${DB_PASSWORD:-castingradar_secret}"
+      ConnectionStrings__DefaultConnection: "Host=db;Database=castingradar;Username=castingradar;Password=${POSTGRES_PASSWORD:-castingradar_secret}"
       CastingRadar__Telegram__BotToken: "${TELEGRAM_BOT_TOKEN:-}"
       CastingRadar__Telegram__ChatId: "${TELEGRAM_CHAT_ID:-}"
       CastingRadar__ScrapingIntervalHours: "1"

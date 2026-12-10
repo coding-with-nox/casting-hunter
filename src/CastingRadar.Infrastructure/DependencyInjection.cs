@@ -83,6 +83,7 @@ public static class DependencyInjection
         services.AddScoped<IEngagementRepository, EngagementRepository>();
         services.AddScoped<IMaterialRepository, MaterialRepository>();
         services.AddScoped<IEmailRepository, EmailRepository>();
+        services.AddScoped<ICalendarFeedRepository, CalendarFeedRepository>();
 
         // CRM Fase 2: configurazione, follow-up, email (IMAP in sola lettura), report
         services.Configure<CastingRadar.Application.Crm.CrmOptions>(

@@ -1,3 +1,4 @@
+using CastingRadar.Api.Auth;
 using System.Security.Claims;
 using CastingRadar.Application.Crm;
 using CastingRadar.Application.DTOs;
@@ -17,7 +18,7 @@ public static class CrmEndpoints
 
     public static IEndpointRouteBuilder MapCrmEndpoints(this IEndpointRouteBuilder app)
     {
-        var group = app.MapGroup("/api/crm");
+        var group = app.MapGroup("/api/crm").RequireWriterOnWrites();
 
         // Le violazioni di regole di dominio diventano 400 con { error }.
         group.AddEndpointFilter(async (ctx, next) =>

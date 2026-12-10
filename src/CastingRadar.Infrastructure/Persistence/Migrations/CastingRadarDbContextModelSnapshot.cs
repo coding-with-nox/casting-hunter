@@ -144,6 +144,26 @@ namespace CastingRadar.Infrastructure.Persistence.Migrations
                     b.ToTable("BandoKeywordExclusions");
                 });
 
+            modelBuilder.Entity("CastingRadar.Domain.Entities.CalendarFeedSetting", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<bool>("Enabled")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("TokenHash")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("CalendarFeedSettings");
+                });
+
             modelBuilder.Entity("CastingRadar.Domain.Entities.CallRicorrente", b =>
                 {
                     b.Property<int>("Id")

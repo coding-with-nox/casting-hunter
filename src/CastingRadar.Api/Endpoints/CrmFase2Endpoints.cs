@@ -24,6 +24,7 @@ public static class CrmFase2Endpoints
         MapMaterials(g);
         MapEmail(g);
         MapReports(g);
+        g.MapCalendarFeedSettings();
     }
 
     // -- Proposte economiche ---------------------------------------------------
@@ -140,7 +141,7 @@ public static class CrmFase2Endpoints
 
     // -- Calendario ------------------------------------------------------------
 
-    private static IcsEvent ToIcs(ReplicaOverview v)
+    internal static IcsEvent ToIcs(ReplicaOverview v)
     {
         var r = v.Replica;
         var desc = $"Campagna: {v.CampaignName}" + (string.IsNullOrWhiteSpace(r.Notes) ? "" : "\n" + r.Notes);
@@ -148,13 +149,13 @@ public static class CrmFase2Endpoints
             r.Location ?? v.EngagementVenue, desc, r.Status == EngagementStatus.Annullata);
     }
 
-    private static IResult IcsResult(IEnumerable<IcsEvent> events, string name, string fileName)
+    internal static IResult IcsResult(IEnumerable<IcsEvent> events, string name, string fileName)
     {
         var body = Ics.Write(events, name);
         return Results.File(Encoding.UTF8.GetBytes(body), "text/calendar; charset=utf-8", fileName);
     }
 
-    private static (DateTime From, DateTime To, string? Error) Range(DateTime? from, DateTime? to, int defaultBackDays, int defaultSpanDays)
+    internal static (DateTime From, DateTime To, string? Error) Range(DateTime? from, DateTime? to, int defaultBackDays, int defaultSpanDays)
     {
         var f = from is null ? DateTime.UtcNow.Date.AddDays(-defaultBackDays) : DateTime.SpecifyKind(from.Value.ToUniversalTime(), DateTimeKind.Utc);
         var t = to is null ? f.AddDays(defaultSpanDays) : DateTime.SpecifyKind(to.Value.ToUniversalTime(), DateTimeKind.Utc);
