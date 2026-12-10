@@ -4,6 +4,7 @@ import { Tabs, TabsContent } from '../components/ui/Tabs';
 import { EmailTemplatesCard, ImapSettingsCard } from '../components/crm/EmailSettings';
 import { Check, LogOut, Pencil, Plus, ShieldAlert, Trash2, TriangleAlert, Globe } from 'lucide-react';
 import { getAuthMode, signOutApiKey } from '../auth/apiKey';
+import { DistributionSettingsPanel } from '../components/crm/DistributionSettings';
 import { CalendarFeedCard } from '../components/crm/CalendarFeedCard';
 import { castingApi } from '../api/castingApi';
 import type { SourceStatus, UserProfile } from '../api/types';
@@ -373,21 +374,22 @@ function AccessCard() {
   );
 }
 
-type Sezione = 'generale' | 'email' | 'calendario';
+type Sezione = 'generale' | 'email' | 'calendario' | 'distribuzione';
 
 export function Settings() {
   const [params, setParams] = useSearchParams();
   const raw = params.get('sezione');
-  const sezione: Sezione = raw === 'email' || raw === 'calendario' ? raw : 'generale';
+  const sezione: Sezione = raw === 'email' || raw === 'calendario' || raw === 'distribuzione' ? raw : 'generale';
   return (
     <PageContainer>
       <PageHeader title="Impostazioni" />
       <AccessCard />
       <Tabs value={sezione} onValueChange={v => setParams(v === 'generale' ? {} : { sezione: v }, { replace: true })} aria-label="Sezioni delle impostazioni"
-        items={[{ value: 'generale', label: 'Generale' }, { value: 'email', label: 'Email' }, { value: 'calendario', label: 'Calendario' }]}>
+        items={[{ value: 'generale', label: 'Generale' }, { value: 'email', label: 'Email' }, { value: 'calendario', label: 'Calendario' }, { value: 'distribuzione', label: 'Distribuzione' }]}>
         <TabsContent value="generale"><GeneralSettings /></TabsContent>
         <TabsContent value="email"><div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-2"><ImapSettingsCard /><EmailTemplatesCard /></div></TabsContent>
         <TabsContent value="calendario"><div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-2"><CalendarFeedCard /></div></TabsContent>
+        <TabsContent value="distribuzione"><DistributionSettingsPanel /></TabsContent>
       </Tabs>
     </PageContainer>
   );

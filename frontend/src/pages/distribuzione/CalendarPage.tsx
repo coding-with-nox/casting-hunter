@@ -4,6 +4,7 @@ import { crmApi } from '../../api/crmApi';
 import type { CalendarEvent, EngagementStatusKey } from '../../api/crmTypes';
 import { IcsImportDialog } from '../../components/crm/EngagementsTab';
 import { EngagementStatusBadge } from '../../components/crm/EngagementsTab';
+import { CalendarWeekGrid } from '../../components/crm/CalendarWeekGrid';
 import { PageContainer } from '../../components/shell/PageContainer';
 import { PageHeader } from '../../components/shell/PageHeader';
 import { Alert } from '../../components/ui/Alert';
@@ -26,12 +27,19 @@ import { ENGAGEMENT_STATUSES } from '../../lib/crm-engagement';
 import { errorMessage } from '../../lib/crm-errors';
 import { isOpenStage } from '../../lib/crm-stages';
 
-type View = 'mese' | 'lista';
+type View = 'mese' | 'settimana' | 'lista';
 const DAY_NAMES = ['lun', 'mar', 'mer', 'gio', 'ven', 'sab', 'dom'];
 const pad = (n: number) => String(n).padStart(2, '0');
 const dayKey = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 const timeOf = (iso: string) => new Date(iso).toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' });
 const monthLabel = (d: Date) => d.toLocaleDateString('it-IT', { month: 'long', year: 'numeric' });
+const mondayOf = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate() - ((d.getDay() + 6) % 7));
+const weekLabel = (start: Date) => {
+  const end = new Date(start.getFullYear(), start.getMonth(), start.getDate() + 6);
+  const sameMonth = start.getMonth() === end.getMonth();
+  const a = start.toLocaleDateString('it-IT', sameMonth ? { day: 'numeric' } : { day: 'numeric', month: 'short' });
+  return `${a} – ${end.toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' })}`;
+};
 const dayLabel = (key: string) => new Date(`${key}T12:00:00`).toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 
 /** Giorni visualizzati: dal lunedi' della settimana del 1 al giorno finale della griglia (multipli di 7). */
@@ -101,10 +109,11 @@ export function CalendarPage() {
   const { project, projectId } = useProject();
   const { toast } = useToast();
   const [view, setView] = useState<View>(() => {
-    try { const v = localStorage.getItem('cr.calendar.view'); if (v === 'mese' || v === 'lista') return v; } catch { /* ignora */ }
+    try { const v = localStorage.getItem('cr.calendar.view'); if (v === 'mese' || v === 'settimana' || v === 'lista') return v; } catch { /* ignora */ }
     return 'mese';
   });
   const [month, setMonth] = useState(() => { const n = new Date(); return new Date(n.getFullYear(), n.getMonth(), 1); });
+  const [weekStart, setWeekStart] = useState(() => mondayOf(new Date()));
   const [statuses, setStatuses] = useState<EngagementStatusKey[]>(['Ipotesi', 'Opzionata', 'Confermata', 'Svolta']);
   const [showActivities, setShowActivities] = useState(false);
   const [importing, setImporting] = useState(false);
@@ -112,8 +121,11 @@ export function CalendarPage() {
   const [selectedDay, setSelectedDay] = useState<string | null>(null);
 
   const days = gridDays(month);
-  const from = days[0].toISOString();
-  const to = new Date(days[days.length - 1].getFullYear(), days[days.length - 1].getMonth(), days[days.length - 1].getDate() + 1).toISOString();
+  const isWeek = view === 'settimana';
+  const rangeStart = isWeek ? weekStart : days[0];
+  const rangeEndDay = isWeek ? new Date(weekStart.getFullYear(), weekStart.getMonth(), weekStart.getDate() + 6) : days[days.length - 1];
+  const from = rangeStart.toISOString();
+  const to = new Date(rangeEndDay.getFullYear(), rangeEndDay.getMonth(), rangeEndDay.getDate() + 1).toISOString();
   const q = useCrmQuery(() => crmApi.getCalendar({ from, to, activities: showActivities }), `cal:${from}:${showActivities}:${version}`);
 
   const campaignIdByName = (name: string) => campaigns.find(c => c.name === name)?.id;
@@ -130,7 +142,13 @@ export function CalendarPage() {
   const open = (e: CalendarEvent) => openOpportunity(e.opportunityId, e.kind === 'replica' ? 'date' : 'attivita');
   const title = projectId === 'tutti' ? 'Calendario · Tutti i progetti' : `Calendario · ${project.name}`;
   const changeView = (v: string) => { setView(v as View); try { localStorage.setItem('cr.calendar.view', v); } catch { /* ignora */ } };
-  const shift = (delta: number) => { setMonth(new Date(month.getFullYear(), month.getMonth() + delta, 1)); setSelectedDay(null); };
+  const shift = (delta: number) => {
+    if (isWeek) setWeekStart(new Date(weekStart.getFullYear(), weekStart.getMonth(), weekStart.getDate() + delta * 7));
+    else setMonth(new Date(month.getFullYear(), month.getMonth() + delta, 1));
+    setSelectedDay(null);
+  };
+  const goToday = () => { const n = new Date(); setMonth(new Date(n.getFullYear(), n.getMonth(), 1)); setWeekStart(mondayOf(n)); setSelectedDay(null); };
+  const periodLabel = isWeek ? weekLabel(weekStart) : monthLabel(month);
   const toggle = (s: EngagementStatusKey) => setStatuses(cur => cur.includes(s) ? cur.filter(x => x !== s) : [...cur, s]);
 
   const exportFeed = async () => {
@@ -147,7 +165,7 @@ export function CalendarPage() {
     <PageContainer>
       <PageHeader
         title={title}
-        meta={q.loading && !q.data ? undefined : `${replicaCount} ${replicaCount === 1 ? 'data' : 'date'} in ${monthLabel(month)}`}
+        meta={q.loading && !q.data ? undefined : `${replicaCount} ${replicaCount === 1 ? 'data' : 'date'} ${isWeek ? 'nella settimana' : `in ${monthLabel(month)}`}`}
         actions={
           <div className="flex flex-wrap gap-2">
             <Button variant="secondary" leadingIcon={Upload} onClick={() => setImporting(true)}>Importa .ics</Button>
@@ -158,13 +176,13 @@ export function CalendarPage() {
 
       <div className="mb-4 flex flex-wrap items-center gap-x-4 gap-y-2">
         <div className="flex items-center gap-1">
-          <IconButton label="Mese precedente" icon={ChevronLeft} onClick={() => shift(-1)} />
-          <Button variant="secondary" size="sm" onClick={() => { const n = new Date(); setMonth(new Date(n.getFullYear(), n.getMonth(), 1)); setSelectedDay(null); }}>Oggi</Button>
-          <IconButton label="Mese successivo" icon={ChevronRight} onClick={() => shift(1)} />
-          <h2 aria-live="polite" className="ml-2 font-display text-h3 capitalize text-ink">{monthLabel(month)}</h2>
+          <IconButton label={isWeek ? 'Settimana precedente' : 'Mese precedente'} icon={ChevronLeft} onClick={() => shift(-1)} />
+          <Button variant="secondary" size="sm" onClick={goToday}>Oggi</Button>
+          <IconButton label={isWeek ? 'Settimana successiva' : 'Mese successivo'} icon={ChevronRight} onClick={() => shift(1)} />
+          <h2 aria-live="polite" className="ml-2 font-display text-h3 capitalize text-ink">{periodLabel}</h2>
         </div>
         <Tabs value={view} onValueChange={changeView} variant="segmented" size="sm" aria-label="Vista del calendario"
-          items={[{ value: 'mese', label: 'Mese' }, { value: 'lista', label: 'Lista' }]} />
+          items={[{ value: 'mese', label: 'Mese' }, { value: 'settimana', label: 'Settimana' }, { value: 'lista', label: 'Lista' }]} />
         <Switch checked={showActivities} onCheckedChange={setShowActivities} label="Mostra attività da fare" />
       </div>
       <div role="group" aria-label="Stato della data" className="mb-4 flex flex-wrap gap-2">
@@ -177,11 +195,13 @@ export function CalendarPage() {
         <LoadingRegion label="Caricamento del calendario…"><Skeleton height="24rem" /></LoadingRegion>
       ) : (q.data?.length ?? 0) === 0 && !showActivities ? (
         <EmptyState
-          variant="page" icon={CalendarDays} title={`Nessuna data a ${monthLabel(month)}`}
+          variant="page" icon={CalendarDays} title={isWeek ? 'Nessuna data in questa settimana' : `Nessuna data a ${monthLabel(month)}`}
           description="Registra le date opzionate e confermate dalla scheda di una trattativa (tab Date), oppure importale da un file .ics."
           primaryAction={{ label: 'Importa .ics', onClick: () => setImporting(true) }}
           secondaryAction={{ label: 'Vai alla pipeline', to: '/distribuzione/pipeline' }}
         />
+      ) : isWeek ? (
+        <CalendarWeekGrid weekStart={weekStart} events={events} onOpen={open} />
       ) : view === 'mese' ? (
         <>
           <div role="region" aria-label={`Calendario ${monthLabel(month)}`} tabIndex={0} className="overflow-x-auto rounded-lg border border-line bg-surface">
