@@ -1,7 +1,8 @@
-import { lazy } from 'react';
+import { lazy, Suspense } from 'react';
 import { Navigate, Route, Routes } from 'react-router';
 import { AppShell } from './components/shell/AppShell';
 
+const AccessPage = lazy(() => import('./pages/AccessPage').then((m) => ({ default: m.AccessPage })));
 const BandiArchivePage = lazy(() => import('./pages/bandi/BandiArchivePage').then((m) => ({ default: m.BandiArchivePage })));
 const BandiRecurringCallsPage = lazy(() => import('./pages/bandi/BandiRecurringCallsPage').then((m) => ({ default: m.BandiRecurringCallsPage })));
 const BandiContactsPage = lazy(() => import('./pages/bandi/BandiContactsPage').then((m) => ({ default: m.BandiContactsPage })));
@@ -9,7 +10,9 @@ const BandiInternationalPage = lazy(() => import('./pages/bandi/BandiInternation
 const BandiLayout = lazy(() => import('./pages/bandi/BandiLayout').then((m) => ({ default: m.BandiLayout })));
 const BandiSettingsPage = lazy(() => import('./pages/bandi/BandiSettingsPage').then((m) => ({ default: m.BandiSettingsPage })));
 const Dashboard = lazy(() => import('./pages/Dashboard').then((m) => ({ default: m.Dashboard })));
-const CalendarPage = lazy(() => import('./pages/distribuzione/DistribuzionePages').then((m) => ({ default: m.CalendarPage })));
+const CalendarPage = lazy(() => import('./pages/distribuzione/CalendarPage').then((m) => ({ default: m.CalendarPage })));
+const MaterialsPage = lazy(() => import('./pages/distribuzione/MaterialsPage').then((m) => ({ default: m.MaterialsPage })));
+const ReportPage = lazy(() => import('./pages/distribuzione/ReportPage').then((m) => ({ default: m.ReportPage })));
 const ActivitiesPage = lazy(() => import('./pages/distribuzione/ActivitiesPage').then((m) => ({ default: m.ActivitiesPage })));
 const DistribuzioneLayout = lazy(() => import('./pages/distribuzione/DistribuzioneLayout').then((m) => ({ default: m.DistribuzioneLayout })));
 const OrganizationsPage = lazy(() => import('./pages/distribuzione/OrganizationsPage').then((m) => ({ default: m.OrganizationsPage })));
@@ -22,6 +25,7 @@ const SourcesPage = lazy(() => import('./pages/SourcesPage').then((m) => ({ defa
 function App() {
   return (
     <Routes>
+      <Route path="accesso" element={<Suspense fallback={null}><AccessPage /></Suspense>} />
       <Route element={<AppShell />}>
         <Route index element={<Navigate to="/casting" replace />} />
         <Route path="dashboard" element={<Navigate to="/casting" replace />} />
@@ -40,8 +44,10 @@ function App() {
             <Route path="pipeline" element={<PipelinePage />} />
             <Route path="organizzazioni" element={<OrganizationsPage />} />
             <Route path="attivita" element={<ActivitiesPage />} />
+            <Route path="calendario" element={<CalendarPage />} />
+            <Route path="materiali" element={<MaterialsPage />} />
+            <Route path="report" element={<ReportPage />} />
           </Route>
-          <Route path="calendario" element={<CalendarPage />} />
         </Route>
         <Route path="fonti" element={<SourcesPage />} />
         <Route path="impostazioni" element={<Settings />} />

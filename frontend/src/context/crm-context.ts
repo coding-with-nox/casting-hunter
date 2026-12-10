@@ -1,6 +1,8 @@
 import { createContext, useContext } from 'react';
 import type { Campaign, CrmMeta } from '../api/crmTypes';
 
+export type OpportunityTab = 'riepilogo' | 'attivita' | 'proposte' | 'date' | 'email' | 'storico';
+
 export interface CrmContextValue {
   meta: CrmMeta;
   campaigns: Campaign[];
@@ -9,7 +11,7 @@ export interface CrmContextValue {
   /** Incrementa a ogni modifica fatta fuori dalla pagina (es. dalla scheda trattativa): le pagine ricaricano. */
   version: number;
   invalidate: () => void;
-  openOpportunity: (id: string, tab?: 'riepilogo' | 'attivita' | 'storico') => void;
+  openOpportunity: (id: string, tab?: OpportunityTab) => void;
   labelOf: (list: { key: string; label: string }[], key: string | null | undefined) => string;
   campaignName: (id: string) => string;
   /** Campagna di default per i nuovi elementi (prima del progetto selezionato). */

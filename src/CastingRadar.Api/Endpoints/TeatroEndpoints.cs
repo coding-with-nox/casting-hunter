@@ -1,3 +1,4 @@
+using CastingRadar.Api.Auth;
 using CastingRadar.Application.Interfaces;
 using CastingRadar.Domain.Entities;
 using Microsoft.AspNetCore.Mvc;
@@ -8,7 +9,7 @@ public static class TeatroEndpoints
 {
     public static IEndpointRouteBuilder MapTeatroEndpoints(this IEndpointRouteBuilder app)
     {
-        var group = app.MapGroup("/api/teatri");
+        var group = app.MapGroup("/api/teatri").RequireWriterOnWrites();
 
         // ── Contacts ────────────────────────────────────────────────────────────
 

@@ -1,3 +1,4 @@
+using CastingRadar.Api.Auth;
 using System.Text.Json;
 using CastingRadar.Application.Connectors;
 using CastingRadar.Application.DTOs;
@@ -17,7 +18,7 @@ public static class DataSourceEndpoints
 {
     public static IEndpointRouteBuilder MapDataSourceEndpoints(this IEndpointRouteBuilder app)
     {
-        var group = app.MapGroup("/api/sources");
+        var group = app.MapGroup("/api/sources").RequireWriterOnWrites();
 
         group.MapGet("/", async (
             string? kind, bool? enabled, string? status,

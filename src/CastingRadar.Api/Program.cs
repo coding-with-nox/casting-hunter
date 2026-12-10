@@ -1,5 +1,8 @@
+using CastingRadar.Api.Auth;
 using CastingRadar.Api.Endpoints;
+using Microsoft.AspNetCore.Authorization;
 using CastingRadar.Infrastructure;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.RateLimiting;
 using Serilog;
@@ -14,7 +17,6 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Host.UseSerilog();
 
 builder.Services.AddEndpointsApiExplorer();
-builder.Services.Configure<CastingRadar.Application.Crm.CrmOptions>(builder.Configuration.GetSection(CastingRadar.Application.Crm.CrmOptions.SectionName));
 
 var usePostgres = builder.Configuration.GetValue<bool>("UsePostgres");
 builder.Services.AddInfrastructure(builder.Configuration, usePostgres);
@@ -59,6 +61,15 @@ builder.Services.AddRateLimiter(options =>
         cfg.QueueLimit = 0;
     });
 
+    // Feed calendario pubblico: 30 richieste al minuto per IP
+    options.AddPolicy("calendar-feed", http => RateLimitPartition.GetFixedWindowLimiter(
+        ApiAuth.ClientIp(http), _ => new FixedWindowRateLimiterOptions
+        {
+            PermitLimit = 30,
+            Window = TimeSpan.FromMinutes(1),
+            QueueLimit = 0,
+        }));
+
     options.RejectionStatusCode = 429;
     // Corpo leggibile dalla UI (Toast)
     options.OnRejected = async (context, token) =>
@@ -72,6 +83,10 @@ builder.Services.AddRateLimiter(options =>
 var keycloakSection = builder.Configuration.GetSection("Keycloak");
 var keycloakEnabled = keycloakSection.GetValue<bool>("Enabled");
 
+// Risolto in modo lazy: la configurazione finale (anche quella degli host di test) e' nota solo dopo Build().
+builder.Services.AddSingleton(sp => AuthSettings.From(sp.GetRequiredService<IConfiguration>()));
+builder.Services.AddSingleton<AuthFailureLimiter>();
+
 if (keycloakEnabled)
 {
     builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
@@ -81,17 +96,35 @@ if (keycloakEnabled)
             options.Audience = keycloakSection["Audience"];
             options.RequireHttpsMetadata = keycloakSection.GetValue<bool>("RequireHttps", false);
         });
-    builder.Services.AddAuthorization();
 }
+builder.Services.AddAuthorization(o =>
+    o.AddPolicy(ApiAuth.WriterPolicy, p => p.AddRequirements(new WriterRequirement(keycloakEnabled))));
 
 builder.Services.AddHealthChecks();
 
 var app = builder.Build();
+var authSettings = app.Services.GetRequiredService<AuthSettings>();
 
 // Apply migrations
 await app.Services.MigrateAsync();
 // Righe DataSource mancanti (connettori e scraper casting legacy)
 await app.Services.SeedDataSourcesAsync();
+
+// Reverse proxy: X-Forwarded-* accettati solo da proxy/reti configurati (altrimenti nessun cambio).
+var knownProxies = app.Configuration.GetSection("Network:KnownProxies").Get<string[]>() ?? [];
+var knownNetworks = app.Configuration.GetSection("Network:KnownNetworks").Get<string[]>() ?? [];
+if (knownProxies.Length > 0 || knownNetworks.Length > 0)
+{
+    var fwd = new ForwardedHeadersOptions
+    {
+        ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto,
+    };
+    fwd.KnownProxies.Clear();
+    fwd.KnownIPNetworks.Clear();
+    foreach (var ip in knownProxies) fwd.KnownProxies.Add(System.Net.IPAddress.Parse(ip.Trim()));
+    foreach (var cidr in knownNetworks) fwd.KnownIPNetworks.Add(System.Net.IPNetwork.Parse(cidr.Trim()));
+    app.UseForwardedHeaders(fwd);
+}
 
 // Security headers middleware
 app.Use(async (context, next) =>
@@ -112,22 +145,45 @@ app.UseCors();
 app.UseRateLimiter();
 app.UseStaticFiles();
 
-if (keycloakEnabled)
+if (authSettings.Mode == AuthMode.None)
 {
-    app.UseAuthentication();
-    app.UseAuthorization();
-    // Require auth on all /api routes
-    app.Use(async (ctx, next) =>
-    {
-        if (ctx.Request.Path.StartsWithSegments("/api") && !(ctx.User.Identity?.IsAuthenticated ?? false))
-        {
-            ctx.Response.StatusCode = 401;
-            await ctx.Response.WriteAsync("Unauthorized");
-            return;
-        }
-        await next();
-    });
+    app.Logger.LogWarning("Autenticazione DISATTIVATA: ne' Auth:ApiKey ne' Keycloak configurati, le API sono aperte.");
+    if (!app.Environment.IsDevelopment())
+        app.Logger.LogCritical("Autenticazione disattivata in ambiente {Env}: configurare Auth__ApiKey o Keycloak.",
+            app.Environment.EnvironmentName);
 }
+
+if (keycloakEnabled) app.UseAuthentication();
+
+app.Use(async (ctx, next) =>
+{
+    if (authSettings.Mode == AuthMode.None || !ctx.Request.Path.StartsWithSegments("/api")
+        || ApiAuth.IsExempt(ctx.Request.Path, ctx.Request.Method)
+        || HttpMethods.IsOptions(ctx.Request.Method))
+    {
+        await next();
+        return;
+    }
+    var limiter = ctx.RequestServices.GetRequiredService<AuthFailureLimiter>();
+    if (limiter.IsBlocked(ApiAuth.ClientIp(ctx)))
+    {
+        ctx.Response.StatusCode = 429;
+        ctx.Response.Headers.RetryAfter = "60";
+        await ctx.Response.WriteAsJsonAsync(new { error = "too_many_requests" });
+        return;
+    }
+    var ok = authSettings.Mode == AuthMode.ApiKey
+        ? ApiAuth.KeyMatches(ctx.Request.Headers["X-Api-Key"].FirstOrDefault(), authSettings.ApiKey!)
+        : ctx.User.Identity?.IsAuthenticated ?? false;
+    if (!ok)
+    {
+        await ApiAuth.Reject(ctx, limiter);
+        return;
+    }
+    await next();
+});
+
+app.UseAuthorization();
 
 // API endpoints (general rate limit)
 app.MapCastingEndpoints();
@@ -138,6 +194,8 @@ app.MapDataSourceEndpoints();
 app.MapProfileEndpoints();
 app.MapStatsEndpoints();
 app.MapCrmEndpoints();
+app.MapAuthEndpoints();
+app.MapCalendarFeedEndpoints();
 // --- connector endpoints ---
 app.MapCallRicorrentiEndpoints();   // WP10
 // --- fine connector endpoints ---

@@ -4,7 +4,7 @@ import { cn } from '../../lib/cn';
 import { formatCurrency } from '../../lib/crm-format';
 import { Badge } from '../ui/Badge';
 import { Card } from '../ui/Card';
-import { DueBadge, NoActionBadge, PriorityBadge } from './badges';
+import { DueBadge, NoActionBadge, PriorityBadge, ReliabilityBadge } from './badges';
 import { MoveToStageMenu } from './MoveToStageMenu';
 
 interface Props {
@@ -39,6 +39,7 @@ export function OpportunityCard({ opportunity: o, stages, showProject, highlight
       </div>
       <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
         <PriorityBadge priority={o.priority} />
+        {o.organizationReliability && <ReliabilityBadge value={o.organizationReliability} size="sm" />}
         {showProject && <Badge tone="neutral" variant="outline">{camp?.productionTitle ?? o.campaignName}</Badge>}
       </div>
       <p className="mt-2 font-display text-body-lg tabular-nums text-ink">

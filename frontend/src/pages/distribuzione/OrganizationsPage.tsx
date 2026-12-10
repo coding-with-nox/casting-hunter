@@ -2,7 +2,9 @@ import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { Download, Landmark, Plus, SearchX, SlidersHorizontal } from 'lucide-react';
 import { crmApi } from '../../api/crmApi';
-import type { OrganizationSummary, ReliabilityKey } from '../../api/crmTypes';
+import type { OrganizationSort, OrganizationSummary, ReliabilityKey } from '../../api/crmTypes';
+import { Input } from '../../components/ui/Input';
+import type { SortState } from '../../components/ui/Table';
 import { ImportTeatroDialog } from '../../components/crm/ImportTeatroDialog';
 import { OrganizationDrawer, type OrgTab } from '../../components/crm/OrganizationDrawer';
 import { OrganizationFormDialog } from '../../components/crm/OrganizationFormDialog';
@@ -42,6 +44,11 @@ export function OrganizationsPage() {
 
   const cat = params.get('cat') ?? '';
   const reg = params.get('reg') ?? '';
+  const prov = (params.get('prov') ?? '').toUpperCase();
+  const sortParam = params.get('sort') ?? '';
+  const dirParam = params.get('dir') === 'desc' ? 'desc' : 'asc';
+  const SORT_BY_COLUMN: Record<string, OrganizationSort> = { name: 'name', location: 'city', reliability: 'reliability' };
+  const sortState: SortState = Object.entries(SORT_BY_COLUMN).find(([, v]) => v === sortParam) ? { columnId: Object.entries(SORT_BY_COLUMN).find(([, v]) => v === sortParam)![0], direction: dirParam } : null;
   const aff = (params.get('aff') ?? '') as ReliabilityKey | '';
   const camp = params.get('camp') ?? '';
   const qParam = params.get('q') ?? '';
@@ -76,11 +83,11 @@ export function OrganizationsPage() {
   const campaignId = lockedCampaign ?? (camp || undefined);
   const noCampaignForProject = lockedCampaign === '__none__';
 
-  const key = `orgs:${version}:${campaignId}:${cat}:${reg}:${aff}:${qParam}:${page}`;
+  const key = `orgs:${version}:${campaignId}:${cat}:${reg}:${prov}:${sortParam}:${dirParam}:${aff}:${qParam}:${page}`;
   const list = useCrmQuery(
     () => (noCampaignForProject
       ? Promise.resolve({ items: [], total: 0, page: 1, pageSize: PAGE_SIZE })
-      : crmApi.searchOrganizations({ campaignId, category: cat || undefined, region: reg || undefined, reliability: aff || undefined, q: qParam || undefined, page, pageSize: PAGE_SIZE })),
+      : crmApi.searchOrganizations({ campaignId, category: cat || undefined, region: reg || undefined, province: prov || undefined, sort: (sortParam || undefined) as OrganizationSort | undefined, dir: sortParam ? dirParam : undefined, reliability: aff || undefined, q: qParam || undefined, page, pageSize: PAGE_SIZE })),
     key,
   );
   const toVerify = useCrmQuery(
@@ -94,7 +101,7 @@ export function OrganizationsPage() {
 
   const data = list.data;
   const loadingInitial = list.loading && !data;
-  const filterCount = [cat, reg, aff, camp && !lockedCampaign ? camp : '', qParam].filter(Boolean).length;
+  const filterCount = [cat, reg, prov, aff, camp && !lockedCampaign ? camp : '', qParam].filter(Boolean).length;
   const anyFilter = filterCount > 0;
   const totalAll = !anyFilter ? data?.total : undefined;
   const verifyCount = toVerify.data?.total;
@@ -103,7 +110,7 @@ export function OrganizationsPage() {
 
   const columns: Column<OrganizationSummary>[] = [
     {
-      id: 'name', header: 'Nome', isRowHeader: true,
+      id: 'name', header: 'Nome', isRowHeader: true, sortable: true,
       cell: o => (
         <div className="py-1.5">
           <button type="button" onClick={() => update({ org: o.id, orgtab: '' }, { keepPage: true, replace: false })} className="rounded-sm text-left font-medium text-ink hover:underline">
@@ -114,7 +121,7 @@ export function OrganizationsPage() {
         </div>
       ),
     },
-    { id: 'location', header: 'Località', hideBelow: 'md', cell: o => locationOf(o) || <span className="text-ink-muted">Da completare</span> },
+    { id: 'location', header: 'Località', hideBelow: 'md', sortable: true, cell: o => locationOf(o) || <span className="text-ink-muted">Da completare</span> },
     {
       id: 'categories', header: 'Categorie', hideBelow: 'lg',
       cell: o => (
@@ -129,7 +136,7 @@ export function OrganizationsPage() {
       id: 'campaigns', header: 'Campagne', hideBelow: 'lg',
       cell: o => <span className="flex flex-wrap gap-1">{o.campaignIds.map(c => <Badge key={c} tone="neutral" variant="outline">{campaignName(c)}</Badge>)}</span>,
     },
-    { id: 'reliability', header: 'Affidabilità', cell: o => <ReliabilityBadge value={o.reliability} /> },
+    { id: 'reliability', header: 'Affidabilità', sortable: true, cell: o => <ReliabilityBadge value={o.reliability} /> },
   ];
 
   const filterFields = (
@@ -145,6 +152,9 @@ export function OrganizationsPage() {
           <option value="">Regione: tutte</option>
           {regionOptions.map(r => <option key={r} value={r}>{r}</option>)}
         </Select>
+      </Field>
+      <Field label="Provincia" hideLabel>
+        <Input value={prov} maxLength={2} onChange={e => update({ prov: e.target.value.toUpperCase() })} placeholder="Provincia (sigla)" aria-label="Provincia" wrapperClassName="w-40" />
       </Field>
       <Field label="Affidabilità" hideLabel>
         <Select value={aff} onChange={e => update({ aff: e.target.value })} aria-label="Affidabilità">
@@ -166,6 +176,7 @@ export function OrganizationsPage() {
   const activeTags: { label: string; remove: () => void; removeLabel: string }[] = [
     ...(cat ? [{ label: cat, removeLabel: `Rimuovi filtro Categoria ${cat}`, remove: () => update({ cat: '' }) }] : []),
     ...(reg ? [{ label: reg, removeLabel: `Rimuovi filtro Regione ${reg}`, remove: () => update({ reg: '' }) }] : []),
+    ...(prov ? [{ label: `Prov. ${prov}`, removeLabel: `Rimuovi filtro Provincia ${prov}`, remove: () => update({ prov: '' }) }] : []),
     ...(aff ? [{ label: meta.reliabilities.find(r => r.key === aff)?.label ?? aff, removeLabel: 'Rimuovi filtro Affidabilità', remove: () => update({ aff: '' }) }] : []),
     ...(camp && !lockedCampaign ? [{ label: campaignName(camp), removeLabel: 'Rimuovi filtro Campagna', remove: () => update({ camp: '' }) }] : []),
   ];
@@ -218,6 +229,7 @@ export function OrganizationsPage() {
           <Table
             caption="Elenco organizzazioni" density="comfortable" stickyHeader
             columns={columns} rows={data?.items ?? []} rowKey={o => o.id}
+            sort={sortState} onSortChange={s => update(s ? { sort: SORT_BY_COLUMN[s.columnId] ?? '', dir: s.direction } : { sort: '', dir: '' })}
             loading={loadingInitial}
             error={list.error ? { message: list.error, onRetry: list.reload } : undefined}
             empty={<EmptyState variant="inline" live icon={SearchX} title="Nessuna organizzazione con questi filtri" primaryAction={{ label: 'Reimposta filtri', onClick: reset }} />}

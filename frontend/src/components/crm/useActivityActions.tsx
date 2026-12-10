@@ -87,7 +87,24 @@ export function useActivityActions(onChanged: (message: string) => void) {
     </>
   );
 
+  const accept = async (a: Activity) => {
+    try {
+      await crmApi.acceptActivity(a.opportunityId, a.id);
+      onChanged('Suggerimento accettato');
+      toast({ tone: 'ok', title: 'Suggerimento accettato' });
+    } catch (e) { toast({ tone: 'danger', title: 'Non riesco ad accettare', description: e instanceof Error ? e.message : undefined }); }
+  };
+  const reject = async (a: Activity) => {
+    try {
+      await crmApi.updateActivity(a.opportunityId, a.id, toRequest(a, { status: 'Annullata' }));
+      onChanged('Suggerimento rifiutato');
+      toast({ tone: 'ok', title: 'Suggerimento rifiutato' });
+    } catch (e) { toast({ tone: 'danger', title: 'Non riesco a rifiutare', description: e instanceof Error ? e.message : undefined }); }
+  };
+
   return {
+    accept,
+    reject,
     complete: (activity: Activity, name = activity.title) => setDialog({ kind: 'complete', activity, name }),
     reschedule: (activity: Activity, name = activity.title) => setDialog({ kind: 'reschedule', activity, name }),
     cancel: (activity: Activity, name = activity.title) => setDialog({ kind: 'cancel', activity, name }),

@@ -1,3 +1,4 @@
+using CastingRadar.Api.Auth;
 using CastingRadar.Application.DTOs;
 using CastingRadar.Application.Interfaces;
 using CastingRadar.Application.UseCases.ScrapeAllSources;
@@ -12,7 +13,7 @@ public static class SourceEndpoints
 {
     public static IEndpointRouteBuilder MapSourceEndpoints(this IEndpointRouteBuilder app)
     {
-        var group = app.MapGroup("/api/sources");
+        var group = app.MapGroup("/api/sources").RequireWriterOnWrites();
 
         // GET /api/sources (lista unificata per Kind) e gli endpoint per id sono in DataSourceEndpoints.
 

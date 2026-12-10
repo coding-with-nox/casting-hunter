@@ -2,7 +2,7 @@ import { useCallback, useMemo, useState, type ReactNode } from 'react';
 import { useSearchParams } from 'react-router';
 import type { CrmBoot } from '../hooks/useCrmBoot';
 import { campaignIdsForProject } from '../lib/crm-project';
-import { CrmContext, opportunityOpener, type CrmContextValue } from './crm-context';
+import { CrmContext, opportunityOpener, type CrmContextValue, type OpportunityTab } from './crm-context';
 import { useProject } from './project-context';
 
 export function CrmProvider({ boot, children }: { boot: CrmBoot; children: ReactNode }) {
@@ -11,7 +11,7 @@ export function CrmProvider({ boot, children }: { boot: CrmBoot; children: React
   const [version, setVersion] = useState(0);
   const invalidate = useCallback(() => setVersion(v => v + 1), []);
 
-  const openOpportunity = useCallback((id: string, tab?: 'riepilogo' | 'attivita' | 'storico') => {
+  const openOpportunity = useCallback((id: string, tab?: OpportunityTab) => {
     opportunityOpener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     setSearchParams(prev => {
       const next = new URLSearchParams(prev);

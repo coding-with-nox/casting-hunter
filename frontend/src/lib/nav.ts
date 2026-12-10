@@ -1,5 +1,5 @@
 import {
-  CalendarDays, Columns3, Database, FileText, Globe, Landmark, ListChecks, Radar, Repeat, Settings, SlidersHorizontal, Star, Users,
+  CalendarDays, ChartColumn, Columns3, FolderOpen, Database, FileText, Globe, Landmark, ListChecks, Radar, Repeat, Settings, SlidersHorizontal, Star, Users,
   type LucideIcon,
 } from 'lucide-react';
 
@@ -35,6 +35,8 @@ export const NAV_GROUPS: NavGroupDef[] = [
       { to: '/distribuzione/organizzazioni', label: 'Organizzazioni', icon: Landmark },
       { to: '/distribuzione/attivita', label: 'Attività', icon: ListChecks },
       { to: '/distribuzione/calendario', label: 'Calendario', icon: CalendarDays },
+      { to: '/distribuzione/materiali', label: 'Materiali', icon: FolderOpen },
+      { to: '/distribuzione/report', label: 'Report', icon: ChartColumn },
     ],
   },
   {

@@ -109,7 +109,7 @@ public class CrmApiTests : IClassFixture<CrmApiFactory>
         var history = JsonDocument.Parse(await ok.Content.ReadAsStringAsync()).RootElement.GetProperty("stageHistory");
         Assert.Equal(2, history.GetArrayLength());
 
-        var lost = await _http.PostAsJsonAsync($"/api/crm/opportunities/{id}/stage", new { stage = "Perso", lossReason = "budget" });
+        var lost = await _http.PostAsJsonAsync($"/api/crm/opportunities/{id}/stage", new { stage = "Perso", lossReason = "Budget insufficiente" });
         Assert.Equal(HttpStatusCode.OK, lost.StatusCode);
     }
 }

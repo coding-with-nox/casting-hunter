@@ -11,6 +11,23 @@ Aggregatore automatico di bandi di casting per attrici italiane. Aggrega da 7 fo
 - **Notifiche**: Telegram Bot API
 - **Frontend**: React 18 + TypeScript + TailwindCSS (Vite)
 
+## Funzionalità
+
+- **Casting e bandi**: aggregazione, deduplica, filtro per profilo e notifiche Telegram.
+- **Connettori dati**: livello unico di fonti (`DataSources`) con schedulazione per fonte nel Worker, rispetto di robots.txt e User-Agent, licenze e provenienza dei dati, stato di salute e run manuale dalla pagina **Fonti dati** (`/fonti`). Fonti attive: ANAC (PVL, CIG, stazioni appaltanti), EU SEDIA, TED, Incentivi Italia, Giovanisì, OpenCoesione, import CKAN, monitor delle call ricorrenti.
+- **CRM Distribuzione** (Fase 1 e 2): pipeline a 12 fasi, attività "Da fare" con follow-up suggeriti, proposte economiche versionate, date e repliche con calendario (import/export `.ics` e feed con link segreto), materiali come link, email IMAP in sola lettura, report ed export CSV. Nessun invio automatico.
+- **Autenticazione**: chiave API (`X-Api-Key`) oggi attiva; Keycloak con ruolo `castingradar-admin` predisposto ma da attivare.
+
+## Documentazione
+
+| Documento | Contenuto |
+|---|---|
+| [Deploy su homelab](docs/operations/deploy-homelab.md) | Variabili d'ambiente, avvio, backup, rotazione chiave API, Keycloak |
+| [Fonti dati](docs/operations/fonti-dati.md) | Tabella delle fonti, licenze, run manuale, lettura dello stato |
+| [Guida al CRM Distribuzione](docs/user/crm-distribuzione.md) | Guida utente in italiano |
+| [Progetto tecnico dei connettori](docs/analysis/connectors-design.md) | Design del livello connettori |
+| [Contratto API CRM Fase 2](docs/analysis/crm-fase2-api.md) | Endpoint e DTO del CRM |
+
 ## Prerequisiti
 
 - [.NET 9 SDK](https://dotnet.microsoft.com/download)
@@ -69,7 +86,12 @@ cp .env.example .env   # se esiste, altrimenti crea manualmente
 ```env
 TELEGRAM_BOT_TOKEN=123456:ABC-DEF...
 TELEGRAM_CHAT_ID=123456789
-DB_PASSWORD=password_sicura
+POSTGRES_PASSWORD=password_sicura
+# Chiave API obbligatoria: header X-Api-Key su tutte le rotte /api (Keycloak da attivare: vedi docs/operations/deploy-homelab.md, con Keycloak la chiave non e' usata)
+CASTINGRADAR_API_KEY=chiave_lunga_casuale
+# Base URL pubblico del link segreto del feed .ics (App__PublicBaseUrl), facoltativa:
+# APP_PUBLIC_BASE_URL=https://tuodominio
+# Keycloak (da attivare): KEYCLOAK_ENABLED=true, KEYCLOAK_AUTHORITY=..., KEYCLOAK_AUDIENCE=actoring-app
 ```
 
 ### 2. Avvia lo stack

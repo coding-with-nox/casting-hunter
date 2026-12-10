@@ -1,5 +1,6 @@
 import { NavLink } from 'react-router';
-import { PanelLeftClose, PanelLeftOpen, X, type LucideIcon } from 'lucide-react';
+import { PanelLeftClose, PanelLeftOpen, ShieldAlert, X, type LucideIcon } from 'lucide-react';
+import { getAuthMode } from '../../auth/apiKey';
 import { cn } from '../../lib/cn';
 import { NAV_GROUPS } from '../../lib/nav';
 import { NotificationBadge } from '../NotificationBadge';
@@ -96,6 +97,18 @@ export function Sidebar({ collapsed, onToggleCollapsed, counts, onNavigate, onCl
           </div>
         ))}
       </nav>
+
+      {getAuthMode() === 'none' && (
+        <div className={cn('shrink-0 px-3 pb-2', collapsed && 'flex justify-center px-0')}>
+          <span
+            title="Accesso non protetto"
+            className="inline-flex items-center gap-1 rounded-full bg-warn-soft px-2 py-0.5 text-caption font-medium text-warn-text"
+          >
+            <ShieldAlert aria-hidden="true" className="size-3.5 shrink-0" />
+            <span className={cn(collapsed && 'sr-only')}>Accesso non protetto</span>
+          </span>
+        </div>
+      )}
 
       {onToggleCollapsed && (
         <div className="shrink-0 border-t border-line p-2">

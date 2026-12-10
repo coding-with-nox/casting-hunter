@@ -6,6 +6,45 @@ namespace CastingRadar.Application.DTOs;
 // Contratto API del livello connettori (design §5.2, esigenze UX docs/ux/fonti-spec.md §12.2).
 // Enum serializzati come stringa (JsonStringEnumConverter sull'enum).
 
+/// <summary>Maschera con "***" i valori di chiavi sensibili (apiKey, token, password, secret) dentro OptionsJson.</summary>
+public static class SecretMask
+{
+    private static readonly string[] Needles = ["apikey", "api_key", "token", "password", "secret"];
+
+    public static string? MaskOptionsJson(string? json)
+    {
+        if (string.IsNullOrWhiteSpace(json)) return json;
+        try
+        {
+            var node = System.Text.Json.Nodes.JsonNode.Parse(json);
+            Mask(node);
+            return node?.ToJsonString();
+        }
+        catch (System.Text.Json.JsonException)
+        {
+            return "***"; // non analizzabile: meglio non esporre nulla
+        }
+    }
+
+    private static void Mask(System.Text.Json.Nodes.JsonNode? node)
+    {
+        switch (node)
+        {
+            case System.Text.Json.Nodes.JsonObject o:
+                foreach (var key in o.Select(p => p.Key).ToList())
+                {
+                    if (Needles.Any(n => key.Contains(n, StringComparison.OrdinalIgnoreCase)) && o[key] is not null)
+                        o[key] = "***";
+                    else Mask(o[key]);
+                }
+                break;
+            case System.Text.Json.Nodes.JsonArray a:
+                foreach (var item in a) Mask(item);
+                break;
+        }
+    }
+}
+
 public record DataSourceLicenseDto(string? Name, string? Url, string? Notes);
 
 public record DataSourceLastRunDto(
@@ -77,7 +116,7 @@ public record DataSourceDto(
             : null,
         s.LastSuccessAt, s.ConsecutiveFailures, s.RunningSince is not null, s.IsBuiltIn, health,
         hasCustomScraper, pendingPageChanges, callRicorrenteId,
-        includeDetails ? s.OptionsJson : null,
+        includeDetails ? SecretMask.MaskOptionsJson(s.OptionsJson) : null,
         includeDetails ? s.Notes : null,
         includeDetails ? s.MinDelayMs : null,
         s.LastSuccessAt, s.BaseUrl, s.ConsecutiveFailures);

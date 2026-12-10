@@ -1,5 +1,11 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Check, Pencil, Plus, Trash2, TriangleAlert, Globe } from 'lucide-react';
+import { useSearchParams } from 'react-router';
+import { Tabs, TabsContent } from '../components/ui/Tabs';
+import { EmailTemplatesCard, ImapSettingsCard } from '../components/crm/EmailSettings';
+import { Check, LogOut, Pencil, Plus, ShieldAlert, Trash2, TriangleAlert, Globe } from 'lucide-react';
+import { getAuthMode, signOutApiKey } from '../auth/apiKey';
+import { DistributionSettingsPanel } from '../components/crm/DistributionSettings';
+import { CalendarFeedCard } from '../components/crm/CalendarFeedCard';
 import { castingApi } from '../api/castingApi';
 import type { SourceStatus, UserProfile } from '../api/types';
 import { PageContainer } from '../components/shell/PageContainer';
@@ -97,7 +103,7 @@ function SourceRow({ source: s, builtIn, editing, editForm, editSaving, toggling
   );
 }
 
-export function Settings() {
+function GeneralSettings() {
   const { toast } = useToast();
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -211,24 +217,22 @@ export function Settings() {
 
   if (loadError && !profile) {
     return (
-      <PageContainer>
-        <PageHeader title="Impostazioni" />
+      <>
         <Alert tone="danger" title="Non riesco a caricare il profilo" action={{ label: 'Riprova', onClick: () => { void load(); } }}>
           {loadError}
         </Alert>
-      </PageContainer>
+      </>
     );
   }
 
   if (!profile) {
     return (
-      <PageContainer>
-        <PageHeader title="Impostazioni" />
+      <>
         <LoadingRegion label="Caricamento impostazioni…" className="grid grid-cols-1 gap-5 lg:grid-cols-2">
           <div className="flex flex-col gap-5"><Skeleton height="16rem" /><Skeleton height="9rem" /></div>
           <div className="flex flex-col gap-5"><Skeleton height="14rem" /><Skeleton height="16rem" /></div>
         </LoadingRegion>
-      </PageContainer>
+      </>
     );
   }
 
@@ -253,8 +257,7 @@ export function Settings() {
   );
 
   return (
-    <PageContainer>
-      <PageHeader title="Impostazioni" />
+    <>
       <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-2">
         <div className="flex flex-col gap-5">
           <Card as="section" padding="lg" aria-labelledby="set-profile">
@@ -347,6 +350,47 @@ export function Settings() {
         tone="danger"
         onConfirm={() => handleDeleteSource(deleteTarget as string)}
       />
+    </>
+  );
+}
+
+function AccessCard() {
+  const mode = getAuthMode();
+  if (mode === 'keycloak') return null;
+  return (
+    <Card as="section" padding="lg" aria-labelledby="set-access" className="mb-5">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <CardTitle as="h2" id="set-access" className="mb-1">Accesso</CardTitle>
+          <p className="text-body text-ink-muted">
+            {mode === 'apikey' ? 'Questa sessione usa la chiave di accesso salvata nel browser.' : 'L\'accesso all\'app non richiede una chiave.'}
+          </p>
+        </div>
+        {mode === 'apikey'
+          ? <Button variant="secondary" leadingIcon={LogOut} onClick={signOutApiKey}>Esci</Button>
+          : <Badge tone="warn" icon={ShieldAlert}>Accesso non protetto</Badge>}
+      </div>
+    </Card>
+  );
+}
+
+type Sezione = 'generale' | 'email' | 'calendario' | 'distribuzione';
+
+export function Settings() {
+  const [params, setParams] = useSearchParams();
+  const raw = params.get('sezione');
+  const sezione: Sezione = raw === 'email' || raw === 'calendario' || raw === 'distribuzione' ? raw : 'generale';
+  return (
+    <PageContainer>
+      <PageHeader title="Impostazioni" />
+      <AccessCard />
+      <Tabs value={sezione} onValueChange={v => setParams(v === 'generale' ? {} : { sezione: v }, { replace: true })} aria-label="Sezioni delle impostazioni"
+        items={[{ value: 'generale', label: 'Generale' }, { value: 'email', label: 'Email' }, { value: 'calendario', label: 'Calendario' }, { value: 'distribuzione', label: 'Distribuzione' }]}>
+        <TabsContent value="generale"><GeneralSettings /></TabsContent>
+        <TabsContent value="email"><div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-2"><ImapSettingsCard /><EmailTemplatesCard /></div></TabsContent>
+        <TabsContent value="calendario"><div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-2"><CalendarFeedCard /></div></TabsContent>
+        <TabsContent value="distribuzione"><DistributionSettingsPanel /></TabsContent>
+      </Tabs>
     </PageContainer>
   );
 }

@@ -87,12 +87,14 @@ public record ContactRequest(
 public record OpportunitySummaryDto(
     Guid Id, Guid CampaignId, string CampaignName, Guid OrganizationId, string OrganizationName,
     OpportunityStage Stage, OpportunityPriority Priority, int? Probability, decimal? ExpectedValue,
-    decimal? ExpectedMargin, DateTime? LastContactDate, string? NextAction, DateTime? NextActionDate)
+    decimal? ExpectedMargin, DateTime? LastContactDate, string? NextAction, DateTime? NextActionDate,
+    Reliability OrganizationReliability)
 {
     public static OpportunitySummaryDto From(OpportunityOverview v) => new(v.Opportunity.Id, v.Opportunity.CampaignId,
         v.CampaignName, v.Opportunity.OrganizationId, v.OrganizationName, v.Opportunity.Stage, v.Opportunity.Priority,
         v.Opportunity.Probability, v.Opportunity.ExpectedValue, v.Opportunity.ExpectedMargin,
-        v.Opportunity.LastContactDate, v.Opportunity.NextAction, v.Opportunity.NextActionDate);
+        v.Opportunity.LastContactDate, v.Opportunity.NextAction, v.Opportunity.NextActionDate,
+        v.OrganizationReliability);
 }
 
 public record StageChangeDto(
@@ -106,10 +108,11 @@ public record OpportunityContactDto(Guid ContactId, string? Role, ContactDto? Co
 
 public record ActivityDto(
     Guid Id, Guid OpportunityId, ActivityType Type, string Title, DateTime? ActivityAt, DateTime? DueAt,
-    ActivityStatus Status, string? Outcome, string? Notes, DateTime CreatedAt, DateTime UpdatedAt)
+    ActivityStatus Status, string? Outcome, string? Notes, DateTime CreatedAt, DateTime UpdatedAt,
+    bool IsNextAction, bool IsSuggested)
 {
     public static ActivityDto From(OpportunityActivity a) => new(a.Id, a.OpportunityId, a.Type, a.Title,
-        a.ActivityAt, a.DueAt, a.Status, a.Outcome, a.Notes, a.CreatedAt, a.UpdatedAt);
+        a.ActivityAt, a.DueAt, a.Status, a.Outcome, a.Notes, a.CreatedAt, a.UpdatedAt, a.IsNextAction, a.IsSuggested);
 }
 
 /// <summary>Attivita' con il contesto (opportunita', organizzazione, campagna) per le liste trasversali.</summary>
@@ -149,3 +152,8 @@ public record ChangeStageRequest(OpportunityStage Stage, string? Note, string? L
 public record ActivityRequest(
     ActivityType Type, string Title, DateTime? ActivityAt, DateTime? DueAt, ActivityStatus? Status,
     string? Outcome, string? Notes);
+
+/// <summary>"Da fare": scadute (prima di oggi), oggi, resto della settimana (fino a 7 giorni).</summary>
+public record TodoDto(
+    IReadOnlyList<ActivityOverviewDto> Overdue, IReadOnlyList<ActivityOverviewDto> Today,
+    IReadOnlyList<ActivityOverviewDto> Week);

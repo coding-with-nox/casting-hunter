@@ -75,6 +75,45 @@ public class Opportunity
         LeadSource = CrmText.Norm(leadSource);
         Notes = CrmText.Norm(notes);
         UpdatedAt = DateTime.UtcNow;
+        SyncNextActivity();
+    }
+
+    /// <summary>
+    /// Mantiene allineata la "prossima azione" con un'attivita' (IsNextAction): se il testo e' vuoto l'attivita'
+    /// aperta viene annullata, altrimenti viene creata o aggiornata (titolo e scadenza).
+    /// </summary>
+    private void SyncNextActivity()
+    {
+        var open = _activities.FirstOrDefault(a => a.IsNextAction && a.Status is ActivityStatus.DaFare or ActivityStatus.InCorso);
+        if (NextAction is null)
+        {
+            open?.Update(open.Type, open.Title, open.ActivityAt, open.DueAt, ActivityStatus.Annullata, open.Outcome, open.Notes);
+            return;
+        }
+        if (open is null)
+            _activities.Add(OpportunityActivity.Create(Id, ActivityType.Altro, NextAction, null, NextActionDate,
+                ActivityStatus.DaFare, null, null, OwnerId, isNextAction: true));
+        else
+            open.Update(open.Type, NextAction, open.ActivityAt, NextActionDate, open.Status, open.Outcome, open.Notes);
+    }
+
+    /// <summary>Crea un'attivita' suggerita da una regola di follow-up (idempotente sulla chiave). Non invia mai nulla.</summary>
+    public OpportunityActivity? AddSuggestedActivity(string suggestionKey, ActivityType type, string title, DateTime dueAt)
+    {
+        if (_activities.Any(a => a.SuggestionKey == suggestionKey)) return null;
+        var a = OpportunityActivity.Create(Id, type, title, null, dueAt, ActivityStatus.DaFare, null, null, OwnerId,
+            isSuggested: true, suggestionKey: suggestionKey);
+        _activities.Add(a);
+        UpdatedAt = DateTime.UtcNow;
+        return a;
+    }
+
+    public void AcceptSuggestion(Guid activityId)
+    {
+        var a = _activities.FirstOrDefault(x => x.Id == activityId)
+            ?? throw new DomainValidationException("Attivita' non trovata.");
+        a.Accept();
+        UpdatedAt = DateTime.UtcNow;
     }
 
     /// <summary>Unico modo per cambiare fase: registra lo storico. "Perso" richiede il motivo di perdita.</summary>
@@ -119,6 +158,12 @@ public class Opportunity
         var a = _activities.FirstOrDefault(x => x.Id == activityId)
             ?? throw new DomainValidationException("Attivita' non trovata.");
         a.Update(type, title, activityAt, dueAt, status, outcome, notes);
+        if (a.IsNextAction)
+        {
+            // L'attivita' "prossima azione" e l'opportunita' restano coerenti.
+            if (status is ActivityStatus.Completata or ActivityStatus.Annullata) { NextAction = null; NextActionDate = null; }
+            else { NextAction = a.Title; NextActionDate = a.DueAt; }
+        }
         RegisterContact(a);
     }
 

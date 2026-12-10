@@ -4,7 +4,7 @@ services:
     environment:
       POSTGRES_DB: castingradar
       POSTGRES_USER: castingradar
-      POSTGRES_PASSWORD: ${DB_PASSWORD:-castingradar_secret}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD obbligatoria (es. in .env)}
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
@@ -20,9 +20,23 @@ services:
       - "5050:8080"
     environment:
       UsePostgres: "true"
-      ConnectionStrings__DefaultConnection: "Host=db;Database=castingradar;Username=castingradar;Password=${DB_PASSWORD:-castingradar_secret}"
+      ConnectionStrings__DefaultConnection: "Host=db;Database=castingradar;Username=castingradar;Password=${POSTGRES_PASSWORD:?POSTGRES_PASSWORD obbligatoria (es. in .env)}"
       CastingRadar__Telegram__BotToken: "${TELEGRAM_BOT_TOKEN:-}"
       CastingRadar__Telegram__ChatId: "${TELEGRAM_CHAT_ID:-}"
+      Auth__ApiKey: "${CASTINGRADAR_API_KEY:?CASTINGRADAR_API_KEY obbligatoria (es. in .env)}"
+      DataProtection__KeysPath: /keys
+      App__PublicBaseUrl: "${APP_PUBLIC_BASE_URL:-}"
+      # TODO: attivare Keycloak (ruolo castingradar-admin)
+      Keycloak__Enabled: "${KEYCLOAK_ENABLED:-false}"
+      Keycloak__Authority: "${KEYCLOAK_AUTHORITY:-}"
+      Keycloak__Audience: "${KEYCLOAK_AUDIENCE:-actoring-app}"
+      # Dietro reverse proxy: IP del proxy (o CIDR) da cui fidarsi per X-Forwarded-For/Proto.
+      # Senza, il rate limit vede solo l'IP del proxy.
+      # Network__KnownProxies__0: "172.18.0.10"
+      # Network__KnownNetworks__0: "172.18.0.0/16"
+    volumes:
+      # Chiavi Data Protection condivise con il worker (password IMAP cifrate)
+      - dpkeys:/keys
     depends_on:
       db:
         condition: service_healthy
@@ -33,11 +47,13 @@ services:
       dockerfile: src/CastingRadar.Worker/Dockerfile
     environment:
       UsePostgres: "true"
-      ConnectionStrings__DefaultConnection: "Host=db;Database=castingradar;Username=castingradar;Password=${DB_PASSWORD:-castingradar_secret}"
+      ConnectionStrings__DefaultConnection: "Host=db;Database=castingradar;Username=castingradar;Password=${POSTGRES_PASSWORD:?POSTGRES_PASSWORD obbligatoria (es. in .env)}"
       CastingRadar__Telegram__BotToken: "${TELEGRAM_BOT_TOKEN:-}"
       CastingRadar__Telegram__ChatId: "${TELEGRAM_CHAT_ID:-}"
       Scraping__TempDirectory: /var/cache/castingradar
+      DataProtection__KeysPath: /keys
     volumes:
+      - dpkeys:/keys
       # Download temporanei dei connettori (zip ANAC ~90 MB/mese): fuori dal layer del container
       - scrapetmp:/var/cache/castingradar
     depends_on:
@@ -45,5 +61,6 @@ services:
         condition: service_healthy
 
 volumes:
+  dpkeys:
   scrapetmp:
   pgdata:

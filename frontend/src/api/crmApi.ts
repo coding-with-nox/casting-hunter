@@ -1,8 +1,12 @@
 import { getAuthToken, refreshAuthToken } from '../auth/keycloak';
+import { apiKeyHeaders, handleUnauthorized } from '../auth/apiKey';
 import type {
-  Activity, ActivityOverview, ActivityRequest, Campaign, ChangeStageRequest, Contact, ContactRequest, CrmMeta,
-  OpportunityDetail, OpportunityRequest, OpportunitySummary, Organization, OrganizationDetail,
-  OrganizationQuery, OrganizationRequest, OrganizationSummary, Paged, PriorityKey, StageKey,
+  CalendarFeed, Activity, ActivityOverview, ActivityRequest, CalendarEvent, Campaign, ChangeStageRequest, Contact, ContactRequest,
+  ConversionReport, CrmMeta, Email, EmailDraft, EmailQuery, EmailTemplate, EmailTemplateRequest, Engagement,
+  EngagementRequest, IcsImportResult, ImapSettings, ImapSettingsRequest, ImapTestResult, Material, MaterialRequest,
+  OpportunityDetail, OpportunityRequest, OpportunitySummary, Organization, OrganizationDetail, OrganizationQuery,
+  OrganizationRequest, OrganizationSummary, Paged, PipelineReport, PriorityKey, Proposal, ProposalRequest, Replica,
+  DistributionSettings, MaterialQuery, MaterialVersionRequest, NextStepKey, NextStepSuggestion, ReliabilityKey, ReplicaActualsRequest, ReplicaCompleteResult, ReplicaRequest, ReportQuery, StageKey, TimesReport, Todo,
 } from './crmTypes';
 import type { TeatroContact } from './types';
 
@@ -27,9 +31,11 @@ async function call<T>(url: string, options?: RequestInit): Promise<T> {
     headers: {
       'Content-Type': 'application/json',
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      ...apiKeyHeaders(),
     },
     ...options,
   });
+  if (res.status === 401) handleUnauthorized();
   const text = await res.text();
   const isJson = (res.headers.get('content-type') ?? '').includes('json');
   let body: unknown = null;
@@ -46,10 +52,44 @@ async function call<T>(url: string, options?: RequestInit): Promise<T> {
   return body as T;
 }
 
+/** Scarica un file (CSV, .ics) con l'autenticazione e lo salva col nome indicato. */
+async function downloadFile(path: string, fallbackName: string): Promise<void> {
+  await refreshAuthToken();
+  const token = getAuthToken();
+  const res = await fetch(`${BASE}${path}`, { headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}), ...apiKeyHeaders() } });
+  if (res.status === 401) handleUnauthorized();
+  if (!res.ok) throw new CrmApiError(res.status, `Download non riuscito (${res.status})`, null);
+  const blob = await res.blob();
+  const cd = res.headers.get('content-disposition') ?? '';
+  const name = /filename\*?=(?:UTF-8'')?"?([^";]+)"?/i.exec(cd)?.[1];
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = name ? decodeURIComponent(name) : fallbackName;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+async function uploadFile<T>(path: string, file: File): Promise<T> {
+  await refreshAuthToken();
+  const token = getAuthToken();
+  const form = new FormData();
+  form.append('file', file);
+  const res = await fetch(`${BASE}${path}`, { method: 'POST', body: form, headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}), ...apiKeyHeaders() } });
+  if (res.status === 401) handleUnauthorized();
+  const text = await res.text();
+  let body: Record<string, unknown> | null = null;
+  try { body = text ? JSON.parse(text) as Record<string, unknown> : null; } catch { body = null; }
+  if (!res.ok) throw new CrmApiError(res.status, typeof body?.error === 'string' ? body.error : `${res.status} ${res.statusText}`.trim(), body);
+  return body as T;
+}
+
 const request = <T>(path: string, options?: RequestInit) => call<T>(`${BASE}${path}`, options);
 const json = (method: string, data: unknown): RequestInit => ({ method, body: JSON.stringify(data) });
 
-function qs(params: Record<string, string | number | undefined | null>): string {
+function qs(params: Record<string, string | number | boolean | undefined | null>): string {
   const p = new URLSearchParams();
   for (const [k, v] of Object.entries(params)) if (v !== undefined && v !== null && v !== '') p.set(k, String(v));
   const s = p.toString();
@@ -72,7 +112,7 @@ export const crmApi = {
   updateContact: (id: string, r: ContactRequest) => request<Contact>(`/contacts/${id}`, json('PUT', r)),
   deleteContact: (id: string) => request<void>(`/contacts/${id}`, { method: 'DELETE' }),
 
-  getOpportunities: (f: { campaignId?: string; stage?: StageKey; priority?: PriorityKey; organizationId?: string } = {}) =>
+  getOpportunities: (f: { campaignId?: string; stage?: StageKey; priority?: PriorityKey; organizationId?: string; reliability?: ReliabilityKey } = {}) =>
     request<OpportunitySummary[]>(`/opportunities${qs({ ...f })}`),
   getOpportunity: (id: string) => request<OpportunityDetail>(`/opportunities/${id}`),
   createOpportunity: (r: OpportunityRequest) => request<OpportunityDetail>('/opportunities', json('POST', r)),
@@ -83,7 +123,70 @@ export const crmApi = {
     request<Activity>(`/opportunities/${opportunityId}/activities`, json('POST', r)),
   updateActivity: (opportunityId: string, activityId: string, r: ActivityRequest) =>
     request<Activity>(`/opportunities/${opportunityId}/activities/${activityId}`, json('PUT', r)),
-  getActivitiesDue: (due: 'overdue' | 'week') => request<ActivityOverview[]>(`/activities${qs({ due })}`),
+  getActivitiesDue: (due: 'overdue' | 'today' | 'week') => request<ActivityOverview[]>(`/activities${qs({ due })}`),
+  getTodo: () => request<Todo>('/todo'),
+  acceptActivity: (opportunityId: string, activityId: string) =>
+    request<Activity>(`/opportunities/${opportunityId}/activities/${activityId}/accept`, { method: 'POST' }),
+
+  getProposals: (oppId: string) => request<Proposal[]>(`/opportunities/${oppId}/proposals`),
+  createProposal: (oppId: string, r: ProposalRequest) => request<Proposal>(`/opportunities/${oppId}/proposals`, json('POST', r)),
+  updateProposal: (oppId: string, id: string, r: ProposalRequest) =>
+    request<Proposal>(`/opportunities/${oppId}/proposals/${id}`, json('PUT', r)),
+
+  getEngagements: (oppId: string) => request<Engagement[]>(`/opportunities/${oppId}/engagements`),
+  createEngagement: (oppId: string, r: EngagementRequest) => request<Engagement>(`/opportunities/${oppId}/engagements`, json('POST', r)),
+  updateEngagement: (id: string, r: EngagementRequest) => request<Engagement>(`/engagements/${id}`, json('PUT', r)),
+  deleteEngagement: (id: string) => request<void>(`/engagements/${id}`, { method: 'DELETE' }),
+  createReplica: (engId: string, r: ReplicaRequest) => request<Replica>(`/engagements/${engId}/replicas`, json('POST', r)),
+  updateReplica: (engId: string, id: string, r: ReplicaRequest) => request<Replica>(`/engagements/${engId}/replicas/${id}`, json('PUT', r)),
+  deleteReplica: (engId: string, id: string) => request<void>(`/engagements/${engId}/replicas/${id}`, { method: 'DELETE' }),
+  downloadReplicaIcs: (engId: string, id: string) => downloadFile(`/engagements/${engId}/replicas/${id}/export.ics`, 'replica.ics'),
+  getCalendar: (q: { from?: string; to?: string; activities?: boolean }) => request<CalendarEvent[]>(`/calendar${qs({ ...q })}`),
+  downloadCalendarIcs: (q: { from?: string; to?: string } = {}) => downloadFile(`/calendar/export.ics${qs({ ...q })}`, 'calendario.ics'),
+  importIcs: (file: File, q: { opportunityId: string; engagementId?: string; title?: string }) =>
+    uploadFile<IcsImportResult>(`/calendar/import${qs({ ...q })}`, file),
+
+  getMaterials: (scope: 'productions' | 'opportunities', id: string, f: MaterialQuery = {}) =>
+    request<Material[]>(`/${scope}/${id}/materials${qs({ visibility: f.visibility, approved: f.approved ? 'true' : undefined })}`),
+  createMaterialVersion: (id: string, r: MaterialVersionRequest) => request<Material>(`/materials/${id}/versions`, json('POST', r)),
+  approveMaterialVersion: (id: string, versionId: string) => request<Material>(`/materials/${id}/versions/${versionId}/approve`, { method: 'POST' }),
+  removeMaterialApproval: (id: string) => request<Material>(`/materials/${id}/approval`, { method: 'DELETE' }),
+  deleteMaterialVersion: (id: string, versionId: string) => request<Material>(`/materials/${id}/versions/${versionId}`, { method: 'DELETE' }),
+
+  getDistributionSettings: () => request<DistributionSettings>('/settings/distribuzione'),
+  saveDistributionSettings: (r: DistributionSettings) => request<DistributionSettings>('/settings/distribuzione', json('PUT', r)),
+  getNextStep: (step: NextStepKey, from?: string) => request<NextStepSuggestion>(`/next-step${qs({ step, from })}`),
+  completeReplica: (engId: string, id: string, r: ReplicaActualsRequest) =>
+    request<ReplicaCompleteResult>(`/engagements/${engId}/replicas/${id}/complete`, json('POST', r)),
+  saveReplicaActuals: (engId: string, id: string, r: ReplicaActualsRequest) =>
+    request<Replica>(`/engagements/${engId}/replicas/${id}/actuals`, json('PUT', r)),
+  createMaterial: (scope: 'productions' | 'opportunities', id: string, r: MaterialRequest) =>
+    request<Material>(`/${scope}/${id}/materials`, json('POST', r)),
+  updateMaterial: (id: string, r: MaterialRequest) => request<Material>(`/materials/${id}`, json('PUT', r)),
+  deleteMaterial: (id: string) => request<void>(`/materials/${id}`, { method: 'DELETE' }),
+
+  getImapSettings: () => request<ImapSettings>('/settings/imap'),
+  saveImapSettings: (r: ImapSettingsRequest) => request<ImapSettings>('/settings/imap', json('PUT', r)),
+  testImap: (r: ImapSettingsRequest) => request<ImapTestResult>('/settings/imap/test', json('POST', r)),
+  getCalendarFeed: () => request<CalendarFeed>('/settings/calendar-feed'),
+  rotateCalendarFeed: () => request<CalendarFeed>('/settings/calendar-feed/rotate', { method: 'POST' }),
+  disableCalendarFeed: () => request<void>('/settings/calendar-feed', { method: 'DELETE' }),
+  syncEmails: () => request<ImapSettings>('/emails/sync', { method: 'POST' }),
+  getEmails: (q: EmailQuery) => request<Paged<Email>>(`/emails${qs({ ...q })}`),
+  getEmail: (id: string) => request<Email>(`/emails/${id}`),
+  linkEmail: (id: string, r: { opportunityId?: string | null; contactId?: string | null }) =>
+    request<Email>(`/emails/${id}/link`, json('PUT', r)),
+  getEmailTemplates: () => request<EmailTemplate[]>('/email-templates'),
+  createEmailTemplate: (r: EmailTemplateRequest) => request<EmailTemplate>('/email-templates', json('POST', r)),
+  updateEmailTemplate: (id: string, r: EmailTemplateRequest) => request<EmailTemplate>(`/email-templates/${id}`, json('PUT', r)),
+  deleteEmailTemplate: (id: string) => request<void>(`/email-templates/${id}`, { method: 'DELETE' }),
+  renderEmailTemplate: (id: string, r: { opportunityId: string; contactId?: string | null }) =>
+    request<EmailDraft>(`/email-templates/${id}/render`, json('POST', r)),
+
+  getConversionReport: (q: ReportQuery) => request<ConversionReport>(`/reports/conversion${qs({ ...q })}`),
+  getTimesReport: (q: ReportQuery) => request<TimesReport>(`/reports/times${qs({ ...q })}`),
+  getPipelineReport: (campaignId?: string) => request<PipelineReport>(`/reports/pipeline${qs({ campaignId })}`),
+  downloadCsv: (kind: 'opportunities' | 'organizations' | 'contacts') => downloadFile(`/export/${kind}.csv`, `${kind}.csv`),
 
   /** Contatti teatri raccolti in Bandi (endpoint non-CRM) per l'importazione. */
   getTeatroContacts: () => call<TeatroContact[]>('/api/teatri/contatti'),

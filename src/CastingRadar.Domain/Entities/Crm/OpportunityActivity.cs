@@ -15,6 +15,12 @@ public class OpportunityActivity
     public string? Outcome { get; private set; }
     public string? Notes { get; private set; }
     public string? OwnerId { get; private set; }
+    /// <summary>True per l'attivita' che rappresenta la "prossima azione" dell'opportunita' (una sola aperta).</summary>
+    public bool IsNextAction { get; private set; }
+    /// <summary>True per le attivita' create dalle regole di follow-up e non ancora accettate dall'utente.</summary>
+    public bool IsSuggested { get; private set; }
+    /// <summary>Chiave di idempotenza della regola che ha generato il suggerimento ("regola:evento").</summary>
+    public string? SuggestionKey { get; private set; }
     public DateTime CreatedAt { get; private set; }
     public DateTime UpdatedAt { get; private set; }
 
@@ -28,11 +34,13 @@ public class OpportunityActivity
         ActivityType.CandidaturaBando or ActivityType.ConfermaData;
 
     internal static OpportunityActivity Create(Guid opportunityId, ActivityType type, string title,
-        DateTime? activityAt, DateTime? dueAt, ActivityStatus status, string? outcome, string? notes, string? ownerId)
+        DateTime? activityAt, DateTime? dueAt, ActivityStatus status, string? outcome, string? notes, string? ownerId,
+        bool isNextAction = false, bool isSuggested = false, string? suggestionKey = null)
     {
         var a = new OpportunityActivity
         {
             Id = Guid.NewGuid(), OpportunityId = opportunityId, OwnerId = CrmText.Norm(ownerId),
+            IsNextAction = isNextAction, IsSuggested = isSuggested, SuggestionKey = suggestionKey,
             CreatedAt = DateTime.UtcNow,
         };
         a.Update(type, title, activityAt, dueAt, status, outcome, notes);
@@ -50,6 +58,12 @@ public class OpportunityActivity
         Status = status;
         Outcome = CrmText.Norm(outcome);
         Notes = CrmText.Norm(notes);
+        UpdatedAt = DateTime.UtcNow;
+    }
+
+    internal void Accept()
+    {
+        IsSuggested = false;
         UpdatedAt = DateTime.UtcNow;
     }
 

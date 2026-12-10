@@ -1,3 +1,4 @@
+using CastingRadar.Api.Auth;
 using CastingRadar.Application.DTOs;
 using CastingRadar.Application.Interfaces;
 using CastingRadar.Application.UseCases.ScrapeBandiPhaseOne;
@@ -10,7 +11,7 @@ public static class BandiEndpoints
 {
     public static IEndpointRouteBuilder MapBandiEndpoints(this IEndpointRouteBuilder app)
     {
-        var group = app.MapGroup("/api/bandi");
+        var group = app.MapGroup("/api/bandi").RequireWriterOnWrites();
 
         group.MapGet("/", async (
             IBandoRepository repo,

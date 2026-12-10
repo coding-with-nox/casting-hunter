@@ -1,3 +1,4 @@
+import { NextStepSuggestion } from './NextStepSuggestion';
 import { useState } from 'react';
 import { TrendingDown } from 'lucide-react';
 import { crmApi, CrmApiError } from '../../api/crmApi';
@@ -35,7 +36,7 @@ interface Props {
 }
 
 export function OpportunityFormDialog({ opportunity: opp, linkedContactIds, lockedOrganization, onClose, onSaved, onCreateOrganization }: Props) {
-  const { meta, campaigns, defaultCampaignId, labelOf } = useCrm();
+  const { meta, campaigns, defaultCampaignId, labelOf, openOpportunity } = useCrm();
   const editing = !!opp;
   const [org, setOrg] = useState<OrgRef | null>(
     opp ? { id: opp.organizationId, name: opp.organizationName } : lockedOrganization ?? null,
@@ -56,6 +57,7 @@ export function OpportunityFormDialog({ opportunity: opp, linkedContactIds, lock
   const [notes, setNotes] = useState(opp?.notes ?? '');
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [serverError, setServerError] = useState<string | null>(null);
+  const [duplicateId, setDuplicateId] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [dirty, setDirty] = useState(false);
   const [confirmDiscard, setConfirmDiscard] = useState(false);
@@ -95,6 +97,7 @@ export function OpportunityFormDialog({ opportunity: opp, linkedContactIds, lock
     } catch (e) {
       if (e instanceof CrmApiError && e.status === 409) {
         setServerError('C\'è già una trattativa per questa organizzazione in questa campagna.');
+        setDuplicateId(typeof e.body?.opportunityId === 'string' ? e.body.opportunityId : null);
       } else {
         setServerError(`Non siamo riusciti a salvare. ${e instanceof Error ? e.message : ''}`.trim());
       }
@@ -121,7 +124,11 @@ export function OpportunityFormDialog({ opportunity: opp, linkedContactIds, lock
           <RequiredLegend />
           <div className="flex flex-col gap-4">
             <FormErrorSummary errors={errors} />
-            {serverError && <Alert tone="warn">{serverError}</Alert>}
+            {serverError && (
+              <Alert tone="warn" action={duplicateId ? { label: 'Apri la trattativa esistente', onClick: () => { onClose(); openOpportunity(duplicateId, 'riepilogo'); } } : undefined}>
+                {serverError}
+              </Alert>
+            )}
             <Field label="Organizzazione" required error={errors.organization}>
               {orgLocked
                 ? <Input name="organization" value={org?.name ?? ''} readOnly />
@@ -186,12 +193,17 @@ export function OpportunityFormDialog({ opportunity: opp, linkedContactIds, lock
                       : <span className="tabular-nums text-ink">{formatCurrency(margin)}</span>}
                 </p>
               </div>
-              <Field label="Prossima azione">
-                <Input name="nextAction" value={nextAction} onChange={e => touch(setNextAction)(e.target.value)} maxLength={200} disabled={loading} />
-              </Field>
+              {!editing && (
+                <Field label="Prossima azione">
+                  <Input name="nextAction" value={nextAction} onChange={e => touch(setNextAction)(e.target.value)} maxLength={200} disabled={loading} />
+                </Field>
+              )}
               <Field label="Data prossima azione" error={errors.nextDate}>
                 <Input name="nextDate" type="date" value={nextDate} onChange={e => touch(setNextDate)(e.target.value)} disabled={loading} />
               </Field>
+              <div className="sm:col-span-2">
+                <NextStepSuggestion selected={nextDate} disabled={loading} onPick={d => touch(setNextDate)(d)} />
+              </div>
             </div>
             {org && (
               <fieldset disabled={loading}>
