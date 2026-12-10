@@ -225,5 +225,31 @@ public static class DependencyInjection
                     $"INSERT INTO \"__EFMigrationsHistory\" (\"MigrationId\", \"ProductVersion\") VALUES ('{migration}', '9.0.0')");
             }
         }
+
+        await SanitizeStoredTextAsync(db, scope.ServiceProvider.GetService<ILoggerFactory>()?.CreateLogger("TextBackfill"));
+    }
+
+    /// <summary>Backfill idempotente: ripulisce Description/BodyText gia' salvati (HTML/template/CSS/JS). ContentHash invariato.</summary>
+    public static async Task<int> SanitizeStoredTextAsync(CastingRadarDbContext db, ILogger? logger = null, CancellationToken ct = default)
+    {
+        try
+        {
+            var calls = await db.CastingCalls
+                .Where(c => c.Description.Contains("<") || c.Description.Contains("{") || c.Description.Contains("&") || c.Description.Contains("}") || c.Description.Contains(";") || c.Description.Contains("\uFFFD") || c.Description.Contains("%PDF"))
+                .ToListAsync(ct);
+            var bandi = await db.Bandi
+                .Where(b => b.BodyText.Contains("<") || b.BodyText.Contains("{") || b.BodyText.Contains("&") || b.BodyText.Contains("}") || b.BodyText.Contains(";") || b.BodyText.Contains("\uFFFD") || b.BodyText.Contains("%PDF"))
+                .ToListAsync(ct);
+            var c1 = calls.Count(c => c.SanitizeText());
+            var c2 = bandi.Count(b => b.SanitizeText());
+            if (c1 + c2 > 0) await db.SaveChangesAsync(ct);
+            logger?.LogInformation("Text backfill: {Calls} casting e {Bandi} bandi ripuliti", c1, c2);
+            return c1 + c2;
+        }
+        catch (Exception ex)
+        {
+            logger?.LogWarning(ex, "Text backfill fallito (non fatale)");
+            return 0;
+        }
     }
 }

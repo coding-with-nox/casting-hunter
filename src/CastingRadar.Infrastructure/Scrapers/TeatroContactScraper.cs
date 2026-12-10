@@ -131,6 +131,7 @@ public class TeatroContactScraper(IHttpClientFactory httpClientFactory, ILogger<
 
         var context = BrowsingContext.New(Configuration.Default);
         var doc = await context.OpenAsync(req => req.Content(html), ct);
+        Connectors.Common.HtmlText.StripNonContent(doc);
         return (doc, finalUrl);
     }
 
