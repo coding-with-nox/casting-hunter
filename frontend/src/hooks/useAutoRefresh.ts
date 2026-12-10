@@ -15,13 +15,19 @@ export function setStoredInterval(seconds: number) {
   window.dispatchEvent(new StorageEvent('storage', { key: STORAGE_KEY, newValue: String(seconds) }));
 }
 
-export function useAutoRefresh(onRefresh: () => Promise<void>) {
+/**
+ * Timer di aggiornamento. `onRefresh` gira a ogni scadenza (deve essere leggero: solo ricarica dati);
+ * `onManualRefresh`, se presente, sostituisce `onRefresh` quando l'utente clicca "aggiorna ora".
+ */
+export function useAutoRefresh(onRefresh: () => Promise<void>, onManualRefresh?: () => Promise<void>) {
   const [interval, setIntervalSecs] = useState<number>(getStoredInterval);
   const [secondsLeft, setSecondsLeft] = useState<number>(getStoredInterval);
   const [refreshing, setRefreshing] = useState(false);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const onRefreshRef = useRef(onRefresh);
   onRefreshRef.current = onRefresh;
+  const onManualRefreshRef = useRef(onManualRefresh);
+  onManualRefreshRef.current = onManualRefresh;
 
   const reset = useCallback((newInterval?: number) => {
     const secs = newInterval ?? interval;
@@ -32,7 +38,7 @@ export function useAutoRefresh(onRefresh: () => Promise<void>) {
     if (refreshing) return;
     setRefreshing(true);
     try {
-      await onRefreshRef.current();
+      await (onManualRefreshRef.current ?? onRefreshRef.current)();
     } finally {
       setRefreshing(false);
       setSecondsLeft(interval);

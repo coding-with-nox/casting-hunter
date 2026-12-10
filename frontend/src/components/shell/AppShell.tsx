@@ -70,7 +70,10 @@ export function AppShell() {
     await castingApi.scrapeAll();
     await refetch();
   };
-  const { secondsLeft, interval, refreshing, triggerNow } = useAutoRefresh(handleRefresh);
+  // Il timer ricarica solo i dati: lo scraping è pianificato dal Worker. Lo scrape completo
+  // (rate limit 3/10 min) parte solo su richiesta esplicita.
+  const reloadOnly = async () => { await refetch(); };
+  const { secondsLeft, interval, refreshing, triggerNow } = useAutoRefresh(reloadOnly, handleRefresh);
 
   // Annuncio cambio pagina: focus su <main>, titolo letto dalla live region
   const mainRef = useRef<HTMLElement>(null);
