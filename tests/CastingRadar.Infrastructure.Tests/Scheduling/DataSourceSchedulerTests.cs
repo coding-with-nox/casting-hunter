@@ -22,8 +22,11 @@ public class DataSourceSchedulerTests
     private static async Task CycleAsync(DataSourceScheduler scheduler)
     {
         await scheduler.RunCycleAsync(CancellationToken.None);
-        await scheduler.WaitIdleAsync();
+        await IdleAsync(scheduler);
     }
+
+    /// <summary>La rimozione da _running avviene nel task stesso (finally): basta WaitIdleAsync.</summary>
+    private static Task IdleAsync(DataSourceScheduler scheduler) => scheduler.WaitIdleAsync();
 
     private static DateTime Utc(RuntimeTestHost host) => host.Clock.GetUtcNow().UtcDateTime;
 
@@ -345,7 +348,7 @@ public class DataSourceSchedulerTests
         while (host.Connector.Calls == 0) await Task.Delay(10);
         await scheduler.RunCycleAsync(CancellationToken.None);       // ancora in esecuzione: nessun secondo avvio
         gate.SetResult();
-        await scheduler.WaitIdleAsync();
+        await IdleAsync(scheduler);
 
         Assert.Equal(1, host.Connector.Calls);
     }

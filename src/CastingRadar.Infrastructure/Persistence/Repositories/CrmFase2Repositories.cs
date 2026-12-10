@@ -106,14 +106,14 @@ public class MaterialRepository(CastingRadarDbContext db) : IMaterialRepository
 {
     public async Task<IReadOnlyList<Material>> ListAsync(Guid? productionId, Guid? opportunityId, CancellationToken ct = default)
     {
-        var q = db.Materials.AsNoTracking().AsQueryable();
+        var q = db.Materials.AsNoTracking().Include(m => m.Versions).AsQueryable();
         if (productionId is { } p) q = q.Where(m => m.ProductionId == p);
         if (opportunityId is { } o) q = q.Where(m => m.OpportunityId == o);
         return await q.OrderBy(m => m.Title).ToListAsync(ct);
     }
 
     public Task<Material?> GetAsync(Guid id, CancellationToken ct = default) =>
-        db.Materials.FirstOrDefaultAsync(m => m.Id == id, ct);
+        db.Materials.Include(m => m.Versions).FirstOrDefaultAsync(m => m.Id == id, ct);
 
     public async Task AddAsync(Material material, CancellationToken ct = default)
     {

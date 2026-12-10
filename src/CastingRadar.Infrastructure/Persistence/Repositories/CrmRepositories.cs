@@ -181,9 +181,12 @@ public class OpportunityRepository(CastingRadarDbContext db) : IOpportunityRepos
         if (f.Priority is { } p) q = q.Where(o => o.Priority == p);
         if (f.OrganizationId is { } org) q = q.Where(o => o.OrganizationId == org);
 
+        var orgs = db.CrmOrganizations.AsNoTracking().AsQueryable();
+        if (f.OrganizationReliability is { } rel) orgs = orgs.Where(x => x.Reliability == rel);
+
         var rows = await (from o in q
                           join camp in db.Campaigns on o.CampaignId equals camp.Id
-                          join og in db.CrmOrganizations on o.OrganizationId equals og.Id
+                          join og in orgs on o.OrganizationId equals og.Id
                           orderby o.UpdatedAt descending
                           select new { o, Campaign = camp.Name, Org = og.Name, og.Reliability }).ToListAsync(ct);
         return rows.Select(r => new OpportunityOverview(r.o, r.Campaign, r.Org, r.Reliability)).ToList();

@@ -129,6 +129,29 @@ public static class CrmFase2Endpoints
             return Results.NoContent();
         });
 
+        // Chiusura replica: stato Svolta + consuntivo facoltativo (spettatori, incasso, note). Nessun dato di default.
+        // Se tutte le repliche non annullate sono svolte, l'ingaggio passa a Svolta.
+        e.MapPost("/{id:guid}/replicas/{replicaId:guid}/complete", async (Guid id, Guid replicaId,
+            [FromBody] ReplicaActualsRequest? r, IEngagementRepository repo, CancellationToken ct) =>
+        {
+            var x = await repo.GetAsync(id, ct);
+            if (x is null || x.Replicas.All(v => v.Id != replicaId)) return Results.NotFound();
+            var rep = x.CompleteReplica(replicaId, r?.Attendance, r?.Revenue, r?.Notes);
+            await repo.SaveAsync(ct);
+            return Results.Ok(new { replica = ReplicaDto.From(rep), engagement = EngagementDto.From(x) });
+        });
+
+        // Aggiorna il consuntivo di una replica gia' svolta (PUT sostituisce i tre campi).
+        e.MapPut("/{id:guid}/replicas/{replicaId:guid}/actuals", async (Guid id, Guid replicaId,
+            [FromBody] ReplicaActualsRequest r, IEngagementRepository repo, CancellationToken ct) =>
+        {
+            var x = await repo.GetAsync(id, ct);
+            if (x is null || x.Replicas.All(v => v.Id != replicaId)) return Results.NotFound();
+            var rep = x.UpdateActuals(replicaId, r.Attendance, r.Revenue, r.Notes);
+            await repo.SaveAsync(ct);
+            return Results.Ok(ReplicaDto.From(rep));
+        });
+
         // .ics di una singola replica
         e.MapGet("/{id:guid}/replicas/{replicaId:guid}/export.ics", async (Guid id, Guid replicaId,
             IEngagementRepository repo, CancellationToken ct) =>
@@ -252,32 +275,52 @@ public static class CrmFase2Endpoints
 
     // -- Materiali -------------------------------------------------------------
 
+    private static IResult FilterMaterials(IReadOnlyList<Material> list, string? visibility, bool? approved)
+    {
+        IEnumerable<Material> q = list;
+        if (!string.IsNullOrWhiteSpace(visibility))
+        {
+            if (!Enum.TryParse<MaterialVisibility>(visibility.Trim(), true, out var v) || !Enum.IsDefined(v))
+                return Results.BadRequest(new { error = "visibility deve essere Interno o Condivisibile." });
+            q = q.Where(m => m.Visibility == v);
+        }
+        if (approved == true) q = q.Where(m => m.ApprovedVersionId is not null);
+        return Results.Ok(q.Select(MaterialDto.From).ToList());
+    }
+
     private static void MapMaterials(RouteGroupBuilder g)
     {
-        g.MapGet("/productions/{id:guid}/materials", async (Guid id, IProductionRepository prods, IMaterialRepository repo,
-            CancellationToken ct) =>
-            await prods.GetByIdAsync(id, ct) is null ? Results.NotFound()
-                : Results.Ok((await repo.ListAsync(id, null, ct)).Select(MaterialDto.From)));
+        // Filtri facoltativi: visibility=Interno|Condivisibile, approved=true (solo con una versione approvata).
+        g.MapGet("/productions/{id:guid}/materials", async (Guid id, string? visibility, bool? approved,
+            IProductionRepository prods, IMaterialRepository repo, CancellationToken ct) =>
+        {
+            if (await prods.GetByIdAsync(id, ct) is null) return Results.NotFound();
+            return FilterMaterials(await repo.ListAsync(id, null, ct), visibility, approved);
+        });
 
         g.MapPost("/productions/{id:guid}/materials", async (Guid id, [FromBody] MaterialRequest r, HttpContext http,
             IProductionRepository prods, IMaterialRepository repo, CancellationToken ct) =>
         {
             if (await prods.GetByIdAsync(id, ct) is null) return Results.NotFound();
-            var m = Material.Create(id, null, r.Title, r.Url, r.Kind ?? MaterialKind.Altro, r.Notes, CurrentUser(http));
+            var m = Material.Create(id, null, r.Title, r.Url, r.Kind ?? MaterialKind.Altro, r.Notes, CurrentUser(http),
+                r.Visibility ?? MaterialVisibility.Interno);
             await repo.AddAsync(m, ct);
             return Results.Created($"/api/crm/materials/{m.Id}", MaterialDto.From(m));
         });
 
-        g.MapGet("/opportunities/{id:guid}/materials", async (Guid id, IOpportunityRepository opps, IMaterialRepository repo,
-            CancellationToken ct) =>
-            !await opps.ExistsAsync(id, ct) ? Results.NotFound()
-                : Results.Ok((await repo.ListAsync(null, id, ct)).Select(MaterialDto.From)));
+        g.MapGet("/opportunities/{id:guid}/materials", async (Guid id, string? visibility, bool? approved,
+            IOpportunityRepository opps, IMaterialRepository repo, CancellationToken ct) =>
+        {
+            if (!await opps.ExistsAsync(id, ct)) return Results.NotFound();
+            return FilterMaterials(await repo.ListAsync(null, id, ct), visibility, approved);
+        });
 
         g.MapPost("/opportunities/{id:guid}/materials", async (Guid id, [FromBody] MaterialRequest r, HttpContext http,
             IOpportunityRepository opps, IMaterialRepository repo, CancellationToken ct) =>
         {
             if (!await opps.ExistsAsync(id, ct)) return Results.NotFound();
-            var m = Material.Create(null, id, r.Title, r.Url, r.Kind ?? MaterialKind.Altro, r.Notes, CurrentUser(http));
+            var m = Material.Create(null, id, r.Title, r.Url, r.Kind ?? MaterialKind.Altro, r.Notes, CurrentUser(http),
+                r.Visibility ?? MaterialVisibility.Interno);
             await repo.AddAsync(m, ct);
             return Results.Created($"/api/crm/materials/{m.Id}", MaterialDto.From(m));
         });
@@ -286,7 +329,46 @@ public static class CrmFase2Endpoints
         {
             var m = await repo.GetAsync(id, ct);
             if (m is null) return Results.NotFound();
-            m.Update(r.Title, r.Url, r.Kind ?? m.Kind, r.Notes);
+            m.Update(r.Title, r.Url, r.Kind ?? m.Kind, r.Notes, r.Visibility);
+            await repo.SaveAsync(ct);
+            return Results.Ok(MaterialDto.From(m));
+        });
+
+        // Versioni: numero progressivo assegnato dal server, link proprio per versione.
+        g.MapPost("/materials/{id:guid}/versions", async (Guid id, [FromBody] MaterialVersionRequest r, HttpContext http,
+            IMaterialRepository repo, CancellationToken ct) =>
+        {
+            var m = await repo.GetAsync(id, ct);
+            if (m is null) return Results.NotFound();
+            var v = m.AddVersion(r.Url, r.Notes, CurrentUser(http));
+            await repo.SaveAsync(ct);
+            return Results.Created($"/api/crm/materials/{id}", MaterialDto.From(m));
+        });
+
+        g.MapPost("/materials/{id:guid}/versions/{versionId:guid}/approve", async (Guid id, Guid versionId,
+            IMaterialRepository repo, CancellationToken ct) =>
+        {
+            var m = await repo.GetAsync(id, ct);
+            if (m is null || m.Versions.All(v => v.Id != versionId)) return Results.NotFound();
+            m.ApproveVersion(versionId);
+            await repo.SaveAsync(ct);
+            return Results.Ok(MaterialDto.From(m));
+        });
+
+        g.MapDelete("/materials/{id:guid}/approval", async (Guid id, IMaterialRepository repo, CancellationToken ct) =>
+        {
+            var m = await repo.GetAsync(id, ct);
+            if (m is null) return Results.NotFound();
+            m.ClearApproval();
+            await repo.SaveAsync(ct);
+            return Results.Ok(MaterialDto.From(m));
+        });
+
+        g.MapDelete("/materials/{id:guid}/versions/{versionId:guid}", async (Guid id, Guid versionId,
+            IMaterialRepository repo, CancellationToken ct) =>
+        {
+            var m = await repo.GetAsync(id, ct);
+            if (m is null || !m.RemoveVersion(versionId)) return Results.NotFound();
             await repo.SaveAsync(ct);
             return Results.Ok(MaterialDto.From(m));
         });

@@ -12,7 +12,7 @@ public record OrganizationFilter(
 
 public record OpportunityFilter(
     Guid? CampaignId = null, OpportunityStage? Stage = null, OpportunityPriority? Priority = null,
-    Guid? OrganizationId = null);
+    Guid? OrganizationId = null, Reliability? OrganizationReliability = null);
 
 public record OpportunityOverview(
     Opportunity Opportunity, string CampaignName, string OrganizationName, Reliability OrganizationReliability = Reliability.DaVerificare);

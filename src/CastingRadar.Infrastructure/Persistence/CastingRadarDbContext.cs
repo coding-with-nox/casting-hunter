@@ -35,6 +35,8 @@ public class CastingRadarDbContext(DbContextOptions<CastingRadarDbContext> optio
     public DbSet<Material> Materials => Set<Material>();
     public DbSet<ImapSettings> ImapSettings => Set<ImapSettings>();
     public DbSet<CalendarFeedSetting> CalendarFeedSettings => Set<CalendarFeedSetting>();
+    public DbSet<MaterialVersion> MaterialVersions => Set<MaterialVersion>();
+    public DbSet<DistributionSettings> DistributionSettings => Set<DistributionSettings>();
     public DbSet<EmailMessage> EmailMessages => Set<EmailMessage>();
     public DbSet<EmailTemplate> EmailTemplates => Set<EmailTemplate>();
 
@@ -300,6 +302,8 @@ public class CastingRadarDbContext(DbContextOptions<CastingRadarDbContext> optio
             e.Property(x => x.Id).ValueGeneratedNever();
             e.Property(x => x.Status).HasConversion<string>();
             e.Ignore(x => x.ExportUid);
+            e.Ignore(x => x.HasActuals);
+            e.Property(x => x.Revenue).HasPrecision(18, 2);
             e.HasIndex(x => x.StartsAt);
             e.HasIndex(x => x.IcsUid).IsUnique().HasFilter("\"IcsUid\" IS NOT NULL");
             e.HasIndex(x => x.OwnerId);
@@ -310,12 +314,41 @@ public class CastingRadarDbContext(DbContextOptions<CastingRadarDbContext> optio
             e.HasKey(x => x.Id);
             e.Property(x => x.Id).ValueGeneratedNever();
             e.Property(x => x.Kind).HasConversion<string>();
+            e.Property(x => x.Visibility).HasConversion<string>().HasDefaultValue(MaterialVisibility.Interno);
             e.Property(x => x.Title).IsRequired();
             e.Property(x => x.Url).IsRequired();
+            e.HasMany(x => x.Versions).WithOne().HasForeignKey(v => v.MaterialId).OnDelete(DeleteBehavior.Cascade);
+            e.Navigation(x => x.Versions).UsePropertyAccessMode(PropertyAccessMode.Field);
             e.HasOne<Production>().WithMany().HasForeignKey(x => x.ProductionId).OnDelete(DeleteBehavior.Cascade);
             e.HasOne<Opportunity>().WithMany().HasForeignKey(x => x.OpportunityId).OnDelete(DeleteBehavior.Cascade);
             e.HasIndex(x => x.ProductionId);
             e.HasIndex(x => x.OpportunityId);
+            e.HasIndex(x => x.OwnerId);
+        });
+
+        mb.Entity<MaterialVersion>(e =>
+        {
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Id).ValueGeneratedNever();
+            e.Property(x => x.Url).IsRequired();
+            e.HasIndex(x => new { x.MaterialId, x.Number }).IsUnique();
+            e.HasIndex(x => x.OwnerId);
+        });
+
+        mb.Entity<DistributionSettings>(e =>
+        {
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Id).ValueGeneratedNever();
+            e.Property(x => x.Cron).IsRequired();
+            e.Property(x => x.TimeZone).IsRequired();
+            e.Property(x => x.LossReasons)
+                .HasConversion(
+                    v => JsonSerializer.Serialize(v, (JsonSerializerOptions?)null),
+                    v => JsonSerializer.Deserialize<List<string>>(v, (JsonSerializerOptions?)null) ?? new List<string>(),
+                    new ValueComparer<List<string>>(
+                        (a, b) => a!.SequenceEqual(b!),
+                        v => v.Aggregate(0, (h, s) => HashCode.Combine(h, s.GetHashCode())),
+                        v => v.ToList()));
             e.HasIndex(x => x.OwnerId);
         });
 
@@ -368,7 +401,7 @@ public class CastingRadarDbContext(DbContextOptions<CastingRadarDbContext> optio
         var utcN = new ValueConverter<DateTime?, DateTime?>(v => v, v => v.HasValue ? DateTime.SpecifyKind(v.Value, DateTimeKind.Utc) : v);
         Type[] crm = [typeof(Production), typeof(Campaign), typeof(CrmOrganization), typeof(CrmContact),
             typeof(Opportunity), typeof(OpportunityActivity), typeof(OpportunityStageChange),
-            typeof(EconomicProposal), typeof(Engagement), typeof(Replica), typeof(Material),
+            typeof(EconomicProposal), typeof(Engagement), typeof(Replica), typeof(Material), typeof(MaterialVersion), typeof(DistributionSettings),
             typeof(ImapSettings), typeof(CalendarFeedSetting), typeof(EmailMessage), typeof(EmailTemplate),
             typeof(DataSource), typeof(DataSourceRun), typeof(PageChangeEvent), typeof(CallRicorrente)];
         foreach (var et in mb.Model.GetEntityTypes().Where(t => crm.Contains(t.ClrType)))
