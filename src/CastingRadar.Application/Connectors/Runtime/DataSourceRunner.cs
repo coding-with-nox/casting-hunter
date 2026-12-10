@@ -62,6 +62,13 @@ public sealed class DataSourceRunner(
         }
         catch (OperationCanceledException) when (ct.IsCancellationRequested)
         {
+            // il run non resta in Running: chiuso come Error "Annullato" (RunStatus non ha uno stato Cancelled)
+            try
+            {
+                run.Finish(RunStatus.Error, clock.GetUtcNow().UtcDateTime, 0, 0, 0, 0, 0, "Annullato");
+                await runs.UpdateAsync(run, CancellationToken.None);
+            }
+            catch (Exception ex) { logger.LogWarning(ex, "Chiusura del run annullato di {Source} non riuscita", source.Name); }
             await sources.ReleaseLeaseAsync(source.Id, CancellationToken.None);
             throw;
         }
@@ -117,7 +124,14 @@ public sealed class DataSourceRunner(
         using var _ = ConnectorRunContext.Use(new ConnectorRunPolicy(
             source.Name, source.RobotsPolicy, source.UserAgentPolicy, source.MinDelayMs));
 
-        await bandoIngestor.BeginAsync(source, startedAt, timeout.Token);
+        try
+        {
+            await bandoIngestor.BeginAsync(source, startedAt, timeout.Token);
+        }
+        catch (OperationCanceledException) when (!ct.IsCancellationRequested)
+        {
+            return (Result(RunStatus.Error, "Timeout", sw), null);
+        }
         leadBatcher.Begin(source);
         castingIngestor.Begin();
 

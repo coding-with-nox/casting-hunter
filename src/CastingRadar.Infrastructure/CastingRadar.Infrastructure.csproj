@@ -5,6 +5,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <EmbeddedResource Include="Scoring\bando-scoring.baseline.json" LogicalName="CastingRadar.Infrastructure.Scoring.bando-scoring.baseline.json" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\CastingRadar.Application\CastingRadar.Application.csproj" />
     <ProjectReference Include="..\CastingRadar.Domain\CastingRadar.Domain.csproj" />
   </ItemGroup>

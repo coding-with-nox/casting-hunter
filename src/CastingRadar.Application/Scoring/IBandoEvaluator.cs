@@ -11,4 +11,5 @@ public interface IBandoEvaluator
 
 public sealed record BandoEvaluation(
     bool IsArtistic, string Title, string BodyText, string IssuerName, string IssuerType,
-    string? Discipline, string? Role, decimal Confidence, string Status, bool IsPublic);
+    string? Discipline, string? Role, decimal Confidence, string Status, bool IsPublic,
+    string? DefaultDestinatario = null);

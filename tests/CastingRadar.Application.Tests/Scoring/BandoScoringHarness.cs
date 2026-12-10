@@ -1,8 +1,10 @@
 using System.Text.Json;
+using System.Runtime.CompilerServices;
+using CastingRadar.Application.Connectors;
+using CastingRadar.Application.Connectors.Runtime;
 using CastingRadar.Application.Interfaces;
-using CastingRadar.Application.UseCases.ScrapeBandiPhaseOne;
+using CastingRadar.Application.Scoring;
 using CastingRadar.Domain.Entities;
-using Microsoft.Extensions.Logging;
 using Moq;
 
 namespace CastingRadar.Application.Tests.Scoring;
@@ -30,9 +32,9 @@ public sealed record GoldenCase(GoldenInput Input, GoldenExpected Expected);
 public sealed record GoldenFile(string Note, List<GoldenCase> Cases);
 
 /// <summary>
-/// Runs the CURRENT ScrapeBandiPhaseOneHandler on a single input with fake repositories/scraper.
-/// Shared by the generator and the replay tests. When the scoring is refactored, only this
-/// harness is adapted to the new types; the golden data file never changes.
+/// Runs the configurable scoring pipeline (BandoIngestor + BandoEvaluator + BandoScorer with the baseline profile from
+/// src/CastingRadar.Infrastructure/Scoring/bando-scoring.baseline.json) on a single input with fake repositories.
+/// Shared by the generator and the replay tests. Only this harness is adapted to new types; the golden data file never changes.
 /// </summary>
 internal static class BandoScoringHarness
 {
@@ -42,21 +44,24 @@ internal static class BandoScoringHarness
         PropertyNamingPolicy = JsonNamingPolicy.CamelCase
     };
 
+    private static readonly Lazy<BandoScoringCatalog> Catalog = new(() => LoadCatalog());
+
+    private static BandoScoringCatalog LoadCatalog([CallerFilePath] string thisFile = "")
+    {
+        var dir = new DirectoryInfo(Path.GetDirectoryName(thisFile)!);
+        while (dir is not null && !File.Exists(Path.Combine(dir.FullName, "CastingRadar.slnx"))) dir = dir.Parent;
+        var path = Path.Combine(dir!.FullName, "src", "CastingRadar.Infrastructure", "Scoring", "bando-scoring.baseline.json");
+        return BandoScoringCatalog.FromJson(File.ReadAllText(path)).Validate();
+    }
+
     public static async Task<GoldenExpected> EvaluateAsync(GoldenInput input)
     {
         var source = DataSource.CreateBando("GoldenSource", "P1 Golden", "https://example.invalid/", 1, input.IsOfficial);
 
-        DateTime? deadline = input.DeadlineOffsetDays is { } d ? DateTime.UtcNow.Date.AddDays(d) : null;
-        var item = new ScrapedBandoItem(input.Title, "https://example.invalid/item", input.Body, Deadline: deadline);
-
-        var scraper = new Mock<IBandoScraperStrategy>();
-        scraper.SetupGet(s => s.SourceName).Returns(source.Name);
-        scraper.Setup(s => s.ScrapeAsync(It.IsAny<DataSource>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(BandoScrapeSourceResult.Ok([item]));
-
-        var sources = new Mock<IBandoSourceRepository>();
-        sources.Setup(r => r.GetAllAsync(It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new List<DataSource> { source });
+        var clock = TimeProvider.System;
+        DateTime? deadline = input.DeadlineOffsetDays is { } d ? clock.GetUtcNow().UtcDateTime.Date.AddDays(d) : null;
+        // La pipeline scarta i titoli vuoti (il handler storico no): un segnaposto neutro non cambia lo scoring.
+        var candidate = new BandoCandidate(string.IsNullOrWhiteSpace(input.Title) ? "-" : input.Title, "https://example.invalid/item", input.Body, Deadline: deadline);
 
         var saved = new List<Bando>();
         var bandi = new Mock<IBandoRepository>();
@@ -69,15 +74,10 @@ internal static class BandoScoringHarness
         exclusions.Setup(r => r.GetAllAsync(It.IsAny<CancellationToken>()))
             .ReturnsAsync(input.UserExclusions.Select(BandoKeywordExclusion.Create).ToList());
 
-        var handler = new ScrapeBandiPhaseOneHandler(
-            [scraper.Object],
-            bandi.Object,
-            sources.Object,
-            Mock.Of<ILogger<ScrapeBandiPhaseOneHandler>>(),
-            null,
-            exclusions.Object);
-
-        var result = await handler.HandleAsync();
+        var evaluator = new BandoEvaluator(new BandoScorer(Catalog.Value, clock));
+        var ingestor = new BandoIngestor(bandi.Object, exclusions.Object, evaluator);
+        await ingestor.BeginAsync(source, clock.GetUtcNow().UtcDateTime, CancellationToken.None);
+        await ingestor.IngestAsync(candidate, CancellationToken.None);
 
         if (saved.Count == 0)
         {
@@ -85,6 +85,6 @@ internal static class BandoScoringHarness
         }
 
         var bando = saved.Single();
-        return new GoldenExpected(false, result.TotalEligible == 1, bando.Role, bando.Discipline, bando.ConfidenceScore, bando.Status);
+        return new GoldenExpected(false, ingestor.Eligible == 1, bando.Role, bando.Discipline, bando.ConfidenceScore, bando.Status);
     }
 }
