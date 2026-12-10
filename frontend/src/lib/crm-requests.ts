@@ -1,4 +1,12 @@
-import type { Opportunity, OpportunityRequest, Organization, OrganizationRequest } from '../api/crmTypes';
+import type { Activity, ActivityRequest, Opportunity, OpportunityRequest, Organization, OrganizationRequest } from '../api/crmTypes';
+
+/** Richiesta PUT completa a partire da un'attività (la PUT sostituisce tutti i campi). */
+export function activityToRequest(a: Activity, patch: Partial<ActivityRequest> = {}): ActivityRequest {
+  return {
+    type: a.type, title: a.title, activityAt: a.activityAt, dueAt: a.dueAt, status: a.status, outcome: a.outcome,
+    notes: a.notes, ...patch,
+  };
+}
 
 /** Richiesta PUT completa a partire da una trattativa (la PUT sostituisce tutti i campi). */
 export function opportunityToRequest(o: Opportunity, patch: Partial<OpportunityRequest> = {}): OpportunityRequest {
