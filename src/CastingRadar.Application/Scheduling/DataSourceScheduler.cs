@@ -54,9 +54,14 @@ public sealed class DataSourceScheduler(
 
         foreach (var (id, name, trigger) in toRun)
         {
-            var task = Task.Run(() => ExecuteAsync(id, name, trigger, ct), CancellationToken.None);
-            if (_running.TryAdd(id, task))
-                _ = task.ContinueWith(_ => _running.TryRemove(id, out Task? _), TaskScheduler.Default);
+            // Il task parte solo dopo la registrazione in _running: la rimozione (nel finally di ExecuteAsync)
+            // non puo' quindi precedere l'inserimento.
+            var gate = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+            var task = Task.Run(async () =>
+            {
+                if (await gate.Task) await ExecuteAsync(id, name, trigger, ct);
+            }, CancellationToken.None);
+            gate.SetResult(_running.TryAdd(id, task));
         }
     }
 
@@ -82,6 +87,10 @@ public sealed class DataSourceScheduler(
         catch (Exception ex)
         {
             logger.LogError(ex, "Run di {Name} fallito", name);
+        }
+        finally
+        {
+            _running.TryRemove(id, out _);
         }
     }
 }
