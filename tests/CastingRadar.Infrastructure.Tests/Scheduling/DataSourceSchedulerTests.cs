@@ -22,7 +22,22 @@ public class DataSourceSchedulerTests
     private static async Task CycleAsync(DataSourceScheduler scheduler)
     {
         await scheduler.RunCycleAsync(CancellationToken.None);
+        await IdleAsync(scheduler);
+    }
+
+    private static readonly System.Reflection.FieldInfo RunningField =
+        typeof(DataSourceScheduler).GetField("_running", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!;
+
+    /// <summary>
+    /// WaitIdleAsync attende i task, ma la rimozione da _running avviene in una continuation separata: senza
+    /// attendere anche quella, il ciclo successivo puo' trovare la fonte ancora "in esecuzione" e saltarla.
+    /// </summary>
+    private static async Task IdleAsync(DataSourceScheduler scheduler)
+    {
         await scheduler.WaitIdleAsync();
+        var running = (System.Collections.IDictionary)RunningField.GetValue(scheduler)!;
+        var spin = new SpinWait();
+        while (running.Count > 0) spin.SpinOnce(sleep1Threshold: -1);
     }
 
     private static DateTime Utc(RuntimeTestHost host) => host.Clock.GetUtcNow().UtcDateTime;
@@ -345,7 +360,7 @@ public class DataSourceSchedulerTests
         while (host.Connector.Calls == 0) await Task.Delay(10);
         await scheduler.RunCycleAsync(CancellationToken.None);       // ancora in esecuzione: nessun secondo avvio
         gate.SetResult();
-        await scheduler.WaitIdleAsync();
+        await IdleAsync(scheduler);
 
         Assert.Equal(1, host.Connector.Calls);
     }
