@@ -23,10 +23,11 @@ public record ProposalRequest(
 // -- Date e repliche -----------------------------------------------------------
 public record ReplicaDto(
     Guid Id, Guid EngagementId, DateTime StartsAt, DateTime? EndsAt, string? Location, string? Notes,
-    EngagementStatus Status, string? IcsUid)
+    EngagementStatus Status, string? IcsUid, int? Attendance = null, decimal? Revenue = null, string? ActualsNotes = null,
+    DateTime? ActualsRecordedAt = null)
 {
     public static ReplicaDto From(Replica r) => new(r.Id, r.EngagementId, r.StartsAt, r.EndsAt, r.Location, r.Notes,
-        r.Status, r.IcsUid);
+        r.Status, r.IcsUid, r.Attendance, r.Revenue, r.ActualsNotes, r.ActualsRecordedAt);
 }
 
 public record EngagementDto(
@@ -50,15 +51,28 @@ public record IcsImportResultDto(
     Guid EngagementId, int Imported, int Duplicates, int Skipped, int Recurring, IReadOnlyList<string> Warnings);
 
 // -- Materiali -----------------------------------------------------------------
-public record MaterialDto(
-    Guid Id, Guid? ProductionId, Guid? OpportunityId, string Title, string Url, MaterialKind Kind, string? Notes,
-    DateTime CreatedAt, DateTime UpdatedAt)
+public record MaterialVersionDto(Guid Id, int Number, string Url, string? Notes, bool IsApproved, DateTime CreatedAt)
 {
-    public static MaterialDto From(Material m) => new(m.Id, m.ProductionId, m.OpportunityId, m.Title, m.Url, m.Kind,
-        m.Notes, m.CreatedAt, m.UpdatedAt);
+    public static MaterialVersionDto From(MaterialVersion v, Guid? approvedId) =>
+        new(v.Id, v.Number, v.Url, v.Notes, v.Id == approvedId, v.CreatedAt);
 }
 
-public record MaterialRequest(string Title, string Url, MaterialKind? Kind, string? Notes);
+/// <summary>url = link dell'ultima versione; versions in ordine decrescente di numero; approvedVersion = numero della versione approvata (null se nessuna).</summary>
+public record MaterialDto(
+    Guid Id, Guid? ProductionId, Guid? OpportunityId, string Title, string Url, MaterialKind Kind, string? Notes,
+    DateTime CreatedAt, DateTime UpdatedAt, MaterialVisibility Visibility, Guid? ApprovedVersionId, int? ApprovedVersion,
+    DateTime? ApprovedAt, IReadOnlyList<MaterialVersionDto> Versions)
+{
+    public static MaterialDto From(Material m) => new(m.Id, m.ProductionId, m.OpportunityId, m.Title, m.Url, m.Kind,
+        m.Notes, m.CreatedAt, m.UpdatedAt, m.Visibility, m.ApprovedVersionId,
+        m.Versions.FirstOrDefault(v => v.Id == m.ApprovedVersionId)?.Number, m.ApprovedAt,
+        m.Versions.OrderByDescending(v => v.Number).Select(v => MaterialVersionDto.From(v, m.ApprovedVersionId)).ToList());
+}
+
+/// <summary>visibility omessa = invariata (Interno in creazione). Su PUT, url corregge il link della versione piu' recente.</summary>
+public record MaterialRequest(string Title, string Url, MaterialKind? Kind, string? Notes, MaterialVisibility? Visibility = null);
+
+public record MaterialVersionRequest(string Url, string? Notes);
 
 // -- Email ---------------------------------------------------------------------
 /// <summary>La password non e' mai restituita: solo hasPassword.</summary>

@@ -100,6 +100,8 @@ public static class DependencyInjection
         services.AddScoped<CastingRadar.Application.Crm.EmailLinker>();
         services.AddScoped<CastingRadar.Application.Crm.EmailSyncService>();
         services.AddScoped<CastingRadar.Application.Crm.FollowUpEngine>();
+        services.AddScoped<IDistributionSettingsRepository, DistributionSettingsRepository>();
+        services.AddScoped<CastingRadar.Application.Crm.DistributionSettingsService>();
         services.AddScoped<CastingRadar.Application.Crm.CrmReportService>();
 
         // Notifications
@@ -161,7 +163,7 @@ public static class DependencyInjection
 
         // Connettori (scoperti per scansione) e sink lead di default
         services.AddConnectors();
-        services.TryAddScoped<ILeadSink, NullLeadSink>();
+        services.TryAddScoped<ILeadSink, Persistence.Repositories.CrmLeadSink>();
 
         // Use cases
         services.AddScoped<ScrapeAllSourcesHandler>();

@@ -35,6 +35,7 @@ public static class CrmEndpoints
         MapOpportunities(group);
         MapActivities(group);
         group.MapCrmFase2();
+        group.MapCrmFase3();
         return app;
     }
 
@@ -326,11 +327,20 @@ public static class CrmEndpoints
     {
         var o = g.MapGroup("/opportunities");
 
-        // Filtri: campaignId, stage, priority, organizationId.
+        // Filtri: campaignId, stage, priority, organizationId, reliability (affidabilita' dell'organizzazione).
         o.MapGet("", async (IOpportunityRepository repo, Guid? campaignId, OpportunityStage? stage,
-            OpportunityPriority? priority, Guid? organizationId, CancellationToken ct) =>
-            Results.Ok((await repo.SearchAsync(new OpportunityFilter(campaignId, stage, priority, organizationId), ct))
-                .Select(OpportunitySummaryDto.From)));
+            OpportunityPriority? priority, Guid? organizationId, string? reliability, CancellationToken ct) =>
+        {
+            Reliability? rel = null;
+            if (!string.IsNullOrWhiteSpace(reliability))
+            {
+                if (!Enum.TryParse<Reliability>(reliability.Trim(), true, out var parsed) || !Enum.IsDefined(parsed))
+                    return Results.BadRequest(new { error = "reliability deve essere DaVerificare, Verificato o NonAggiornato." });
+                rel = parsed;
+            }
+            return Results.Ok((await repo.SearchAsync(new OpportunityFilter(campaignId, stage, priority, organizationId, rel), ct))
+                .Select(OpportunitySummaryDto.From));
+        });
 
         o.MapGet("/{id:guid}", async (Guid id, IOpportunityRepository repo, ICampaignRepository campaigns,
             ICrmOrganizationRepository orgs, ICrmContactRepository contacts, CancellationToken ct) =>
@@ -385,11 +395,14 @@ public static class CrmEndpoints
 
         o.MapPost("/{id:guid}/stage", async (Guid id, [FromBody] ChangeStageRequest r, HttpContext http,
             IOpportunityRepository repo, ICampaignRepository campaigns, ICrmOrganizationRepository orgs,
-            ICrmContactRepository contacts, CancellationToken ct) =>
+            ICrmContactRepository contacts, DistributionSettingsService settings, CancellationToken ct) =>
         {
             var x = await repo.GetDetailAsync(id, ct);
             if (x is null) return Results.NotFound();
-            x.ChangeStage(r.Stage, CurrentUser(http), r.Note, r.LossReason);
+            // Il motivo di perdita deve essere uno di quelli configurati in Impostazioni > Distribuzione.
+            var (reason, reasonError) = await settings.CheckLossReasonAsync(r.LossReason, ct);
+            if (reasonError is not null) return Results.BadRequest(new { error = reasonError });
+            x.ChangeStage(r.Stage, CurrentUser(http), r.Note, reason ?? r.LossReason);
             await repo.SaveAsync(ct);
             return Results.Ok(await BuildDetail(x, campaigns, orgs, contacts, ct));
         });

@@ -102,6 +102,29 @@ public class CrmOrganization
         SourceUrl = CrmText.Norm(sourceUrl);
     }
 
+    /// <summary>
+    /// Fusione da lead di un connettore: compila SOLO i campi ancora vuoti, non sovrascrive mai il lavoro umano e non
+    /// tocca affidabilita' ne' verifica. Restituisce true se qualcosa e' cambiato.
+    /// </summary>
+    public bool MergeLead(string? city, string? province, string? region, string? website, string? codiceFiscale,
+        string? sourceUrl, string? sourceText)
+    {
+        var changed = false;
+        void Fill(string? current, string? incoming, Action<string> set)
+        {
+            if (current is null && CrmText.Norm(incoming) is { } v) { set(v); changed = true; }
+        }
+        Fill(City, city, v => City = v);
+        Fill(Province, province, v => Province = v);
+        Fill(Region, region, v => Region = v);
+        Fill(Website, website, v => Website = v);
+        Fill(CodiceFiscale, codiceFiscale, v => CodiceFiscale = v.ToUpperInvariant());
+        Fill(SourceUrl, sourceUrl, v => SourceUrl = v);
+        Fill(SourceText, sourceText, v => SourceText = v);
+        if (changed) UpdatedAt = DateTime.UtcNow;
+        return changed;
+    }
+
     /// <summary>Sostituisce le campagne collegate.</summary>
     public void SetCampaigns(IEnumerable<Guid> campaignIds)
     {

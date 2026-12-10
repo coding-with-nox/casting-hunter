@@ -61,5 +61,9 @@ public enum EngagementStatus { Ipotesi, Opzionata, Confermata, Svolta, Annullata
 [JsonConverter(typeof(JsonStringEnumConverter))]
 public enum MaterialKind { Video, Audio, Documento, Immagine, Altro }
 
+/// <summary>Interno = solo il team; Condivisibile = ammesso nelle comunicazioni esterne.</summary>
+[JsonConverter(typeof(JsonStringEnumConverter))]
+public enum MaterialVisibility { Interno, Condivisibile }
+
 [JsonConverter(typeof(JsonStringEnumConverter))]
 public enum EmailDirection { In, Out }

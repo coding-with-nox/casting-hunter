@@ -708,6 +708,45 @@ namespace CastingRadar.Infrastructure.Persistence.Migrations
                     b.ToTable("DataSourceRuns");
                 });
 
+            modelBuilder.Entity("CastingRadar.Domain.Entities.DistributionSettings", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Cron")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int>("FirstReminderDays")
+                        .HasColumnType("integer");
+
+                    b.Property<bool>("FollowUpEnabled")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("LossReasons")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("OwnerId")
+                        .HasColumnType("text");
+
+                    b.Property<int>("SecondReminderDays")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("TimeZone")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OwnerId");
+
+                    b.ToTable("DistributionSettings");
+                });
+
             modelBuilder.Entity("CastingRadar.Domain.Entities.EconomicProposal", b =>
                 {
                     b.Property<Guid>("Id")
@@ -985,6 +1024,12 @@ namespace CastingRadar.Infrastructure.Persistence.Migrations
                     b.Property<Guid>("Id")
                         .HasColumnType("uuid");
 
+                    b.Property<DateTime?>("ApprovedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("ApprovedVersionId")
+                        .HasColumnType("uuid");
+
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
@@ -1015,6 +1060,12 @@ namespace CastingRadar.Infrastructure.Persistence.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<string>("Visibility")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("text")
+                        .HasDefaultValue("Interno");
+
                     b.HasKey("Id");
 
                     b.HasIndex("OpportunityId");
@@ -1024,6 +1075,40 @@ namespace CastingRadar.Infrastructure.Persistence.Migrations
                     b.HasIndex("ProductionId");
 
                     b.ToTable("Materials");
+                });
+
+            modelBuilder.Entity("CastingRadar.Domain.Entities.MaterialVersion", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("MaterialId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Notes")
+                        .HasColumnType("text");
+
+                    b.Property<int>("Number")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("OwnerId")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Url")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OwnerId");
+
+                    b.HasIndex("MaterialId", "Number")
+                        .IsUnique();
+
+                    b.ToTable("MaterialVersions");
                 });
 
             modelBuilder.Entity("CastingRadar.Domain.Entities.Opportunity", b =>
@@ -1326,6 +1411,15 @@ namespace CastingRadar.Infrastructure.Persistence.Migrations
                     b.Property<Guid>("Id")
                         .HasColumnType("uuid");
 
+                    b.Property<string>("ActualsNotes")
+                        .HasColumnType("text");
+
+                    b.Property<DateTime?>("ActualsRecordedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int?>("Attendance")
+                        .HasColumnType("integer");
+
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
@@ -1346,6 +1440,10 @@ namespace CastingRadar.Infrastructure.Persistence.Migrations
 
                     b.Property<string>("OwnerId")
                         .HasColumnType("text");
+
+                    b.Property<decimal?>("Revenue")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
 
                     b.Property<DateTime>("StartsAt")
                         .HasColumnType("timestamp with time zone");
@@ -1545,6 +1643,15 @@ namespace CastingRadar.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade);
                 });
 
+            modelBuilder.Entity("CastingRadar.Domain.Entities.MaterialVersion", b =>
+                {
+                    b.HasOne("CastingRadar.Domain.Entities.Material", null)
+                        .WithMany("Versions")
+                        .HasForeignKey("MaterialId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("CastingRadar.Domain.Entities.Opportunity", b =>
                 {
                     b.HasOne("CastingRadar.Domain.Entities.Campaign", null)
@@ -1634,6 +1741,11 @@ namespace CastingRadar.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("CastingRadar.Domain.Entities.Engagement", b =>
                 {
                     b.Navigation("Replicas");
+                });
+
+            modelBuilder.Entity("CastingRadar.Domain.Entities.Material", b =>
+                {
+                    b.Navigation("Versions");
                 });
 
             modelBuilder.Entity("CastingRadar.Domain.Entities.Opportunity", b =>
