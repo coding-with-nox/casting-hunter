@@ -1,4 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router';
+import { Tabs, TabsContent } from '../components/ui/Tabs';
+import { EmailTemplatesCard, ImapSettingsCard } from '../components/crm/EmailSettings';
 import { Check, Pencil, Plus, Trash2, TriangleAlert, Globe } from 'lucide-react';
 import { castingApi } from '../api/castingApi';
 import type { SourceStatus, UserProfile } from '../api/types';
@@ -97,7 +100,7 @@ function SourceRow({ source: s, builtIn, editing, editForm, editSaving, toggling
   );
 }
 
-export function Settings() {
+function GeneralSettings() {
   const { toast } = useToast();
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -211,24 +214,22 @@ export function Settings() {
 
   if (loadError && !profile) {
     return (
-      <PageContainer>
-        <PageHeader title="Impostazioni" />
+      <>
         <Alert tone="danger" title="Non riesco a caricare il profilo" action={{ label: 'Riprova', onClick: () => { void load(); } }}>
           {loadError}
         </Alert>
-      </PageContainer>
+      </>
     );
   }
 
   if (!profile) {
     return (
-      <PageContainer>
-        <PageHeader title="Impostazioni" />
+      <>
         <LoadingRegion label="Caricamento impostazioni…" className="grid grid-cols-1 gap-5 lg:grid-cols-2">
           <div className="flex flex-col gap-5"><Skeleton height="16rem" /><Skeleton height="9rem" /></div>
           <div className="flex flex-col gap-5"><Skeleton height="14rem" /><Skeleton height="16rem" /></div>
         </LoadingRegion>
-      </PageContainer>
+      </>
     );
   }
 
@@ -253,8 +254,7 @@ export function Settings() {
   );
 
   return (
-    <PageContainer>
-      <PageHeader title="Impostazioni" />
+    <>
       <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-2">
         <div className="flex flex-col gap-5">
           <Card as="section" padding="lg" aria-labelledby="set-profile">
@@ -347,6 +347,21 @@ export function Settings() {
         tone="danger"
         onConfirm={() => handleDeleteSource(deleteTarget as string)}
       />
+    </>
+  );
+}
+
+export function Settings() {
+  const [params, setParams] = useSearchParams();
+  const sezione = params.get('sezione') === 'email' ? 'email' : 'generale';
+  return (
+    <PageContainer>
+      <PageHeader title="Impostazioni" />
+      <Tabs value={sezione} onValueChange={v => setParams(v === 'email' ? { sezione: 'email' } : {}, { replace: true })} aria-label="Sezioni delle impostazioni"
+        items={[{ value: 'generale', label: 'Generale' }, { value: 'email', label: 'Email' }]}>
+        <TabsContent value="generale"><GeneralSettings /></TabsContent>
+        <TabsContent value="email"><div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-2"><ImapSettingsCard /><EmailTemplatesCard /></div></TabsContent>
+      </Tabs>
     </PageContainer>
   );
 }
