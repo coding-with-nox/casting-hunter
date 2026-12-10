@@ -90,8 +90,8 @@ POSTGRES_PASSWORD=password_sicura
 # Chiave API obbligatoria: header X-Api-Key su tutte le rotte /api (Keycloak da attivare: vedi docs/operations/deploy-homelab.md, con Keycloak la chiave non e' usata)
 CASTINGRADAR_API_KEY=chiave_lunga_casuale
 # Base URL pubblico del link segreto del feed .ics (App__PublicBaseUrl), facoltativa:
-# docker-compose.yml non la inoltra, va aggiunta con un override (vedi docs/operations/deploy-homelab.md)
-# App__PublicBaseUrl=https://tuodominio
+# APP_PUBLIC_BASE_URL=https://tuodominio
+# Keycloak (da attivare): KEYCLOAK_ENABLED=true, KEYCLOAK_AUTHORITY=..., KEYCLOAK_AUDIENCE=actoring-app
 ```
 
 ### 2. Avvia lo stack
