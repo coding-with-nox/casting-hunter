@@ -11,14 +11,14 @@ public class GazzettaBandoScraper(IHttpClientFactory httpClientFactory, ILogger<
 {
     public override string SourceName => "Gazzetta Ufficiale - 4a serie concorsi";
 
-    protected override async Task<IEnumerable<ScrapedBandoItem>> ScrapeInternalAsync(BandoSource source, CancellationToken ct)
+    protected override async Task<IEnumerable<ScrapedBandoItem>> ScrapeInternalAsync(DataSource source, CancellationToken ct)
     {
-        var doc = await LoadDocumentAsync(source.BaseUrl, ct);
+        var doc = await LoadDocumentAsync(source.BaseUrl!, ct);
         var links = doc.QuerySelectorAll("a[href]")
             .Select(link => new
             {
                 Title = CleanText(link.TextContent),
-                Url = TryAbsoluteUrl(source.BaseUrl, link.GetAttribute("href"))
+                Url = TryAbsoluteUrl(source.BaseUrl!, link.GetAttribute("href"))
             })
             .Where(item => !string.IsNullOrWhiteSpace(item.Title) && !string.IsNullOrWhiteSpace(item.Url))
             .Where(item => item.Url!.Contains("/atto/", StringComparison.OrdinalIgnoreCase)

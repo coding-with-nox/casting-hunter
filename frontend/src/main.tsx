@@ -6,11 +6,13 @@ import '@fontsource-variable/fraunces'
 import './index.css'
 import App from './App.tsx'
 import { initAuth } from './auth/keycloak'
+import { initApiKeyAuth } from './auth/apiKey'
 import { ProjectProvider } from './context/ProjectProvider'
 import { ThemeProvider } from './context/ThemeProvider'
 import { ToastProvider } from './components/ui/ToastProvider'
 
 await initAuth();
+await initApiKeyAuth();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

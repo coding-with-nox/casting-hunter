@@ -1,10 +1,13 @@
-import { Mail, Pencil, Phone, Plus, Users } from 'lucide-react';
+import { useState } from 'react';
+import { Mail, MailOpen, Pencil, Phone, Plus, Users } from 'lucide-react';
 import type { Contact } from '../../api/crmTypes';
 import { contactName } from '../../lib/crm-format';
 import { Badge } from '../ui/Badge';
 import { Button } from '../ui/Button';
 import { EmptyState } from '../ui/EmptyState';
+import { Dialog } from '../ui/Dialog';
 import { IconButton } from '../ui/IconButton';
+import { EmailList } from './EmailsTab';
 
 interface Props {
   contacts: Contact[];
@@ -14,6 +17,7 @@ interface Props {
 }
 
 export function ContactsList({ contacts, onAdd, onEdit, addVariant = 'ghost' }: Props) {
+  const [emailsOf, setEmailsOf] = useState<Contact | null>(null);
   if (contacts.length === 0) {
     return (
       <EmptyState
@@ -47,11 +51,20 @@ export function ContactsList({ contacts, onAdd, onEdit, addVariant = 'ghost' }: 
                 {!c.email && !c.phone && <span>Recapiti da completare</span>}
               </p>
             </div>
-            {onEdit && <IconButton label={`Modifica ${contactName(c)}`} icon={Pencil} size="sm" onClick={() => onEdit(c)} />}
+            <span className="flex shrink-0 items-center">
+              <IconButton label={`Email di ${contactName(c)}`} icon={MailOpen} size="sm" onClick={() => setEmailsOf(c)} />
+              {onEdit && <IconButton label={`Modifica ${contactName(c)}`} icon={Pencil} size="sm" onClick={() => onEdit(c)} />}
+            </span>
           </li>
         ))}
       </ul>
       {onAdd && <div><Button variant={addVariant} size="sm" leadingIcon={Plus} onClick={onAdd}>Aggiungi referente</Button></div>}
+      {emailsOf && (
+        <Dialog open nested size="lg" onOpenChange={o => { if (!o) setEmailsOf(null); }} title={`Email di ${contactName(emailsOf)}`}
+          footer={<Button variant="secondary" onClick={() => setEmailsOf(null)}>Chiudi</Button>}>
+          <EmailList query={{ contactId: emailsOf.id }} />
+        </Dialog>
+      )}
     </div>
   );
 }

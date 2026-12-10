@@ -4,5 +4,5 @@ namespace CastingRadar.Application.Interfaces;
 
 public interface IGenericTeatroBandoScraper
 {
-    Task<IEnumerable<ScrapedBandoItem>> ScrapeForSourceAsync(BandoSource source, CancellationToken ct = default);
+    Task<IEnumerable<ScrapedBandoItem>> ScrapeForSourceAsync(DataSource source, CancellationToken ct = default);
 }

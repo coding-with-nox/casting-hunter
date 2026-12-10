@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { Check, CalendarClock, ListChecks, MoreHorizontal, Plus } from 'lucide-react';
+import { Check, CalendarClock, ListChecks, MoreHorizontal, Plus, Sparkles, X } from 'lucide-react';
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu';
 import { crmApi } from '../../api/crmApi';
 import type { Activity, ActivityStatusKey, ActivityTypeKey } from '../../api/crmTypes';
@@ -106,10 +106,11 @@ function QuickAddActivity({ opportunityId, onCreated }: { opportunityId: string;
 }
 
 function TimelineItem({
-  a, onComplete, onReschedule, onEdit, onCancel,
+  a, onComplete, onReschedule, onEdit, onCancel, onAccept, onReject,
 }: {
   a: Activity;
   onComplete: () => void; onReschedule: () => void; onEdit: () => void; onCancel: () => void;
+  onAccept: () => void; onReject: () => void;
 }) {
   const { meta, labelOf } = useCrm();
   const [expanded, setExpanded] = useState(false);
@@ -128,6 +129,8 @@ function TimelineItem({
           {a.title}
           <Badge tone="neutral">{labelOf(meta.activityTypes, a.type)}</Badge>
           {a.status === 'Annullata' && <Badge tone="neutral" variant="outline">Annullata</Badge>}
+          {a.isNextAction && open && <Badge tone="accent">Prossima azione</Badge>}
+          {a.isSuggested && open && <Badge tone="gold" icon={Sparkles}>Suggerita</Badge>}
         </p>
         <p className="mt-0.5 flex flex-wrap items-center gap-2 text-caption text-ink-muted">
           {open && <DueBadge dueAt={a.dueAt} />}
@@ -142,7 +145,13 @@ function TimelineItem({
           </Button>
         )}
         <div className="mt-1 flex flex-wrap items-center gap-2">
-          {open && (
+          {open && a.isSuggested && (
+            <>
+              <Button variant="primary" size="sm" leadingIcon={Check} aria-label={`Accetta il suggerimento: ${a.title}`} onClick={onAccept}>Accetta</Button>
+              <Button variant="ghost" size="sm" leadingIcon={X} aria-label={`Rifiuta il suggerimento: ${a.title}`} onClick={onReject}>Rifiuta</Button>
+            </>
+          )}
+          {open && !a.isSuggested && (
             <>
               <Button variant="secondary" size="sm" leadingIcon={Check} aria-label={`Completa: ${a.title}`} onClick={onComplete}>Completa</Button>
               <Button variant="ghost" size="sm" leadingIcon={CalendarClock} aria-label={`Riprogramma: ${a.title}`} onClick={onReschedule}>Riprogramma</Button>
@@ -187,7 +196,8 @@ export function ActivityTimeline({ opportunityId, items, onChanged }: TimelinePr
       {list.map(a => (
         <TimelineItem key={a.id} a={a}
           onComplete={() => actions.complete(a)} onReschedule={() => actions.reschedule(a)}
-          onEdit={() => actions.edit(a)} onCancel={() => actions.cancel(a)} />
+          onEdit={() => actions.edit(a)} onCancel={() => actions.cancel(a)}
+          onAccept={() => { void actions.accept(a); }} onReject={() => { void actions.reject(a); }} />
       ))}
     </ol>
   );

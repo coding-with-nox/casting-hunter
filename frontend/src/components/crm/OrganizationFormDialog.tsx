@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { useNavigate } from 'react-router';
 import { ChevronDown, ChevronRight } from 'lucide-react';
 import { crmApi, CrmApiError } from '../../api/crmApi';
 import type { Organization, OrganizationRequest, ReliabilityKey } from '../../api/crmTypes';
@@ -31,6 +32,7 @@ interface Props {
 
 export function OrganizationFormDialog({ organization: org, defaultCampaignIds, onClose, onSaved }: Props) {
   const { meta, campaigns } = useCrm();
+  const navigate = useNavigate();
   const regions = useCrmQuery(() => crmApi.getTeatroRegions().catch(() => [] as string[]), 'regions');
 
   const [name, setName] = useState(org?.name ?? '');
@@ -56,6 +58,7 @@ export function OrganizationFormDialog({ organization: org, defaultCampaignIds, 
 
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [serverError, setServerError] = useState<string | null>(null);
+  const [duplicateId, setDuplicateId] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [confirmDiscard, setConfirmDiscard] = useState(false);
   const [dirty, setDirty] = useState(false);
@@ -108,7 +111,10 @@ export function OrganizationFormDialog({ organization: org, defaultCampaignIds, 
       onSaved(org ? await crmApi.updateOrganization(org.id, req) : await crmApi.createOrganization(req));
     } catch (e) {
       setServerError(`Non siamo riusciti a salvare. ${errorMessage(e, '')}`.trim());
-      if (e instanceof CrmApiError && e.status === 409) setServerError(e.message);
+      if (e instanceof CrmApiError && e.status === 409) {
+        setServerError(e.message);
+        setDuplicateId(typeof e.body?.organizationId === 'string' ? e.body.organizationId : null);
+      }
       setLoading(false);
     }
   };
@@ -131,7 +137,11 @@ export function OrganizationFormDialog({ organization: org, defaultCampaignIds, 
           <RequiredLegend />
           <div className="flex flex-col gap-4">
             <FormErrorSummary errors={errors} />
-            {serverError && <Alert tone="danger">{serverError}</Alert>}
+            {serverError && (
+              <Alert tone="danger" action={duplicateId ? { label: 'Apri l\'organizzazione esistente', onClick: () => { onClose(); navigate(`/distribuzione/organizzazioni?org=${duplicateId}`); } } : undefined}>
+                {serverError}
+              </Alert>
+            )}
             <Field label="Nome" required error={errors.name}>
               <Input name="name" value={name} onChange={e => touch(setName)(e.target.value)} maxLength={200} disabled={loading} autoFocus />
             </Field>

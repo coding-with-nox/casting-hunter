@@ -40,12 +40,12 @@ public class GenericTeatroBandoScraper(IHttpClientFactory httpClientFactory, ILo
         "residency", "grant", "funding", "mobility",
     ];
 
-    protected override Task<IEnumerable<ScrapedBandoItem>> ScrapeInternalAsync(BandoSource source, CancellationToken ct)
+    protected override Task<IEnumerable<ScrapedBandoItem>> ScrapeInternalAsync(DataSource source, CancellationToken ct)
         => ScrapeForSourceAsync(source, ct);
 
-    public async Task<IEnumerable<ScrapedBandoItem>> ScrapeForSourceAsync(BandoSource source, CancellationToken ct)
+    public async Task<IEnumerable<ScrapedBandoItem>> ScrapeForSourceAsync(DataSource source, CancellationToken ct)
     {
-        var baseUri = new Uri(source.BaseUrl.TrimEnd('/'));
+        var baseUri = new Uri(source.BaseUrl!.TrimEnd('/'));
         var urlsToTry = new List<string> { source.BaseUrl };
         foreach (var sub in SubPaths)
             urlsToTry.Add($"{baseUri.Scheme}://{baseUri.Host}{sub}");

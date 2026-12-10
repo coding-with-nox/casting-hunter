@@ -16,7 +16,7 @@ public class TcboBandoScraper(IHttpClientFactory httpClientFactory, ILogger<Tcbo
 
     public override string SourceName => "Teatro Comunale di Bologna";
 
-    protected override async Task<IEnumerable<ScrapedBandoItem>> ScrapeInternalAsync(BandoSource source, CancellationToken ct)
+    protected override async Task<IEnumerable<ScrapedBandoItem>> ScrapeInternalAsync(DataSource source, CancellationToken ct)
     {
         var results = new List<ScrapedBandoItem>();
 

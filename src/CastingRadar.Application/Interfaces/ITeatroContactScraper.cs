@@ -4,7 +4,7 @@ namespace CastingRadar.Application.Interfaces;
 
 public interface ITeatroContactScraper
 {
-    Task<TeatroContactScrapeResult> ScrapeAsync(BandoSource source, CancellationToken ct = default);
+    Task<TeatroContactScrapeResult> ScrapeAsync(DataSource source, CancellationToken ct = default);
     Task<TeatroContactScrapeResult> ScrapeByUrlAsync(string name, string url, CancellationToken ct = default);
 }
 

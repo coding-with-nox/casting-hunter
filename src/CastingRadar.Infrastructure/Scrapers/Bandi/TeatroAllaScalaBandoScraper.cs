@@ -17,7 +17,7 @@ public class TeatroAllaScalaBandoScraper(IHttpClientFactory httpClientFactory, I
 
     public override string SourceName => "Teatro alla Scala";
 
-    protected override async Task<IEnumerable<ScrapedBandoItem>> ScrapeInternalAsync(BandoSource source, CancellationToken ct)
+    protected override async Task<IEnumerable<ScrapedBandoItem>> ScrapeInternalAsync(DataSource source, CancellationToken ct)
     {
         var results = new List<ScrapedBandoItem>();
 

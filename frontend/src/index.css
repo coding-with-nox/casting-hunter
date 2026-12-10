@@ -14,7 +14,7 @@
   --line: #e3d5c1;
   --line-strong: #8c7a6b;
   --ink: #2b1d1a;
-  --ink-muted: #7a6558;
+  --ink-muted: #745f52;
   --ink-muted-strong: #6b5649;
   --accent: #8c1c2c;
   --accent-hover: #7a1625;
@@ -182,6 +182,7 @@
   --container-drawer-md: 30rem;
   --container-drawer-lg: 40rem;
   --container-drawer-xl: 56rem;
+  --matrix-cell-w: 2.25rem;
 
   --ease-out-soft: cubic-bezier(0.2, 0.7, 0.2, 1);
 
@@ -292,6 +293,69 @@
 .fade-x {
   scrollbar-width: none;
   mask-image: linear-gradient(90deg, transparent 0, #000 1rem, #000 calc(100% - 1rem), transparent 100%);
+}
+
+/* Calendario: vista settimana (griglia oraria, solo CSS) */
+.week-scroller {
+  max-height: 70dvh;
+  overflow: auto;
+}
+
+.week-grid {
+  --week-hour-h: 3.5rem;
+  --week-time-w: 3.5rem;
+  min-width: 52rem;
+}
+
+.week-head,
+.week-body {
+  display: grid;
+  grid-template-columns: var(--week-time-w) repeat(7, minmax(0, 1fr));
+}
+
+.week-head {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background-color: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+
+.week-day-head {
+  padding: 0.5rem;
+  border-left: 1px solid var(--line);
+}
+
+.week-hour-label {
+  height: var(--week-hour-h);
+  padding-right: 0.5rem;
+  text-align: right;
+  font-size: 0.75rem;
+  line-height: 1rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-muted-strong);
+  transform: translateY(-0.5rem);
+}
+
+.week-col {
+  position: relative;
+  height: calc(24 * var(--week-hour-h));
+  border-left: 1px solid var(--line);
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent calc(var(--week-hour-h) - 1px),
+    var(--line) calc(var(--week-hour-h) - 1px),
+    var(--line) var(--week-hour-h)
+  );
+}
+
+.week-event-slot {
+  position: absolute;
+  top: calc(var(--week-hour-h) * var(--start) / 60);
+  height: calc(var(--week-hour-h) * var(--dur) / 60 - 2px);
+  left: calc(100% * var(--lane) / var(--lanes) + 1px);
+  width: calc(100% / var(--lanes) - 2px);
 }
 
 /* ------------------------------------------------------------------ */

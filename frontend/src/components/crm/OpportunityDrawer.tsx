@@ -3,7 +3,7 @@ import { Link, useSearchParams } from 'react-router';
 import { CalendarClock, Check, Columns3, Pencil } from 'lucide-react';
 import { crmApi } from '../../api/crmApi';
 import type { Contact, Opportunity, StageKey } from '../../api/crmTypes';
-import { opportunityOpener, useCrm } from '../../context/crm-context';
+import { opportunityOpener, useCrm, type OpportunityTab } from '../../context/crm-context';
 import { useCrmQuery } from '../../hooks/useCrmQuery';
 import { dayDiff, formatCurrency, formatDate } from '../../lib/crm-format';
 import { opportunityToRequest } from '../../lib/crm-requests';
@@ -19,18 +19,21 @@ import { useToast } from '../ui/toast-context';
 import { ActivityFormDialog } from './ActivityFormDialog';
 import { ActivityTimeline } from './ActivityTimeline';
 import { DueBadge, PriorityBadge, ReliabilityBadge, StageBadge } from './badges';
-import { CompleteActivityDialog } from './CompleteActivityDialog';
 import { ContactFormDialog } from './ContactFormDialog';
 import { ContactsList } from './ContactsList';
 import { errorMessage } from '../../lib/crm-errors';
 import { OpportunityFormDialog } from './OpportunityFormDialog';
-import { RescheduleActivityDialog } from './RescheduleActivityDialog';
 import { StageBar } from './StageBar';
 import { StageChangeDialog } from './StageChangeDialog';
 import { StageHistoryList } from './StageHistoryList';
+import { EmailDraftDialog, EmailsTab } from './EmailsTab';
+import { EngagementsTab } from './EngagementsTab';
+import { MaterialsPanel } from './MaterialsPanel';
+import { ProposalsTab } from './ProposalsTab';
+import { useActivityActions } from './useActivityActions';
 
-type TabKey = 'riepilogo' | 'attivita' | 'storico';
-const TABS: TabKey[] = ['riepilogo', 'attivita', 'storico'];
+type TabKey = OpportunityTab;
+const TABS: TabKey[] = ['riepilogo', 'attivita', 'proposte', 'date', 'email', 'storico'];
 
 /** Montato una volta nel layout Distribuzione: la scheda si apre da qualsiasi pagina con `?opp=<id>`. */
 export function OpportunityDrawerHost() {
@@ -107,9 +110,10 @@ function OpportunityDrawer({ id, tab, onTabChange, onClose }: DrawerProps) {
   const [editing, setEditing] = useState(false);
   const [contactDialog, setContactDialog] = useState<{ contact?: Contact } | null>(null);
   const [newActivity, setNewActivity] = useState(false);
-  const [nextDialog, setNextDialog] = useState<'complete' | 'reschedule' | null>(null);
+  const [draftOpen, setDraftOpen] = useState(false);
 
   const refresh = () => { q.reload(); invalidate(); };
+  const actions = useActivityActions(() => refresh());
   const opp = detail?.opportunity;
   const stageLabel = (k: StageKey) => labelOf(meta.stages, k);
 
@@ -121,6 +125,7 @@ function OpportunityDrawer({ id, tab, onTabChange, onClose }: DrawerProps) {
 
   const openCount = detail?.activities.filter(a => a.status === 'DaFare' || a.status === 'InCorso').length ?? 0;
   const lastEntered = detail ? [...detail.stageHistory].reverse().find(h => h.toStage === detail.opportunity.stage)?.changedAt : undefined;
+  const nextActivity = detail?.activities.find(a => a.isNextAction && (a.status === 'DaFare' || a.status === 'InCorso'));
   const contacts = detail?.contacts.map(c => c.contact).filter((c): c is Contact => !!c) ?? [];
 
   const body = () => {
@@ -145,6 +150,9 @@ function OpportunityDrawer({ id, tab, onTabChange, onClose }: DrawerProps) {
             items={[
               { value: 'riepilogo', label: 'Riepilogo' },
               { value: 'attivita', label: 'Attività', count: openCount },
+              { value: 'proposte', label: 'Proposte' },
+              { value: 'date', label: 'Date' },
+              { value: 'email', label: 'Email' },
               { value: 'storico', label: 'Storico fasi', count: detail.stageHistory.length },
             ]}
           >
@@ -159,10 +167,12 @@ function OpportunityDrawer({ id, tab, onTabChange, onClose }: DrawerProps) {
                         <DueBadge dueAt={opp.nextActionDate} />
                         {opp.nextActionDate && <time dateTime={opp.nextActionDate}>{formatDate(opp.nextActionDate)}</time>}
                       </p>
-                      <div className="flex flex-wrap gap-2">
-                        <Button size="sm" variant="secondary" leadingIcon={Check} onClick={() => setNextDialog('complete')}>Completa</Button>
-                        <Button size="sm" variant="ghost" leadingIcon={CalendarClock} onClick={() => setNextDialog('reschedule')}>Riprogramma</Button>
-                      </div>
+                      {nextActivity && (
+                        <div className="flex flex-wrap gap-2">
+                          <Button size="sm" variant="secondary" leadingIcon={Check} onClick={() => actions.complete(nextActivity)}>Completa</Button>
+                          <Button size="sm" variant="ghost" leadingIcon={CalendarClock} onClick={() => actions.reschedule(nextActivity)}>Riprogramma</Button>
+                        </div>
+                      )}
                     </div>
                   ) : (
                     <Alert tone="warn" title="Nessuna prossima azione pianificata" action={{ label: 'Pianifica azione', onClick: () => setEditing(true) }}>
@@ -193,6 +203,11 @@ function OpportunityDrawer({ id, tab, onTabChange, onClose }: DrawerProps) {
                   <ContactsList contacts={contacts} onAdd={() => setContactDialog({})} onEdit={c => setContactDialog({ contact: c })} />
                 </Card>
 
+                <Card as="section" aria-labelledby="sum-mat" className="@2xl:col-span-2">
+                  <CardHeader><CardTitle id="sum-mat" as="h3">Materiali</CardTitle></CardHeader>
+                  <MaterialsPanel scope="opportunities" id={opp.id} nested emptyHint="Aggiungi i link a dossier, trailer e foto da inviare a questa organizzazione." />
+                </Card>
+
                 <Card as="section" aria-labelledby="sum-det" className="@2xl:col-span-2">
                   <CardHeader><CardTitle id="sum-det" as="h3">Dettagli</CardTitle></CardHeader>
                   <dl className="grid grid-cols-1 gap-x-6 @2xl:grid-cols-2">
@@ -209,6 +224,15 @@ function OpportunityDrawer({ id, tab, onTabChange, onClose }: DrawerProps) {
             </TabsContent>
             <TabsContent value="attivita">
               <ActivityTimeline opportunityId={opp.id} items={detail.activities} onChanged={refresh} />
+            </TabsContent>
+            <TabsContent value="proposte">
+              <ProposalsTab opportunityId={opp.id} onChanged={invalidate} />
+            </TabsContent>
+            <TabsContent value="date">
+              <EngagementsTab opportunityId={opp.id} onChanged={invalidate} />
+            </TabsContent>
+            <TabsContent value="email">
+              <EmailsTab opportunityId={opp.id} contacts={contacts} onWrite={() => setDraftOpen(true)} />
             </TabsContent>
             <TabsContent value="storico">
               <StageHistoryList history={detail.stageHistory} />
@@ -259,32 +283,8 @@ function OpportunityDrawer({ id, tab, onTabChange, onClose }: DrawerProps) {
             onSaved={() => { setNewActivity(false); refresh(); toast({ tone: 'ok', title: 'Attività aggiunta' }); }}
           />
         )}
-        {nextDialog === 'complete' && opp.nextAction && (
-          <CompleteActivityDialog
-            title={opp.nextAction}
-            onClose={() => setNextDialog(null)}
-            onSubmit={async r => {
-              await crmApi.createActivity(opp.id, {
-                type: 'Altro', title: opp.nextAction!, status: 'Completata', activityAt: new Date().toISOString(),
-                dueAt: opp.nextActionDate, outcome: r.outcome,
-              });
-              await saveOpp(opp, { nextAction: r.followUp?.title ?? null, nextActionDate: r.followUp?.dueAt ?? null });
-              setNextDialog(null);
-              toast({ tone: 'ok', title: 'Azione completata' });
-            }}
-          />
-        )}
-        {nextDialog === 'reschedule' && opp.nextAction && (
-          <RescheduleActivityDialog
-            title={opp.nextAction} currentDue={opp.nextActionDate}
-            onClose={() => setNextDialog(null)}
-            onSubmit={async iso => {
-              await saveOpp(opp, { nextActionDate: iso });
-              setNextDialog(null);
-              toast({ tone: 'ok', title: 'Azione riprogrammata' });
-            }}
-          />
-        )}
+        {actions.dialogs}
+        {draftOpen && <EmailDraftDialog opportunityId={opp.id} contacts={contacts} onClose={() => setDraftOpen(false)} />}
       </>
     );
   };

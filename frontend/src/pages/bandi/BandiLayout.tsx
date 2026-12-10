@@ -20,6 +20,7 @@ const TITLES: Record<string, { title: string; description?: string }> = {
   '/bandi': { title: 'Bandi', description: 'Archivio dei bandi raccolti dalle fonti.' },
   '/bandi/internazionali': { title: 'Bandi internazionali' },
   '/bandi/contatti': { title: 'Contatti teatri' },
+  '/bandi/call-ricorrenti': { title: 'Call ricorrenti', description: 'Registro delle call che si ripetono. Le aperture sono stime: verifica sempre sul sito ufficiale.' },
   '/bandi/impostazioni': { title: 'Impostazioni bandi' },
 };
 

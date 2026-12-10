@@ -54,6 +54,11 @@ public class CrmOrganizationRepository(CastingRadarDbContext db) : ICrmOrganizat
             var r = f.Region.Trim().ToLower();
             q = q.Where(o => o.Region != null && o.Region.ToLower() == r);
         }
+        if (!string.IsNullOrWhiteSpace(f.Province))
+        {
+            var pr = f.Province.Trim().ToLower();
+            q = q.Where(o => o.Province != null && o.Province.ToLower() == pr);
+        }
         if (!string.IsNullOrWhiteSpace(f.Text))
         {
             var t = f.Text.Trim().ToLower();
@@ -61,7 +66,18 @@ public class CrmOrganizationRepository(CastingRadarDbContext db) : ICrmOrganizat
                 || (o.City != null && o.City.ToLower().Contains(t))
                 || (o.Notes != null && o.Notes.ToLower().Contains(t)));
         }
-        q = q.OrderBy(o => o.Name);
+        // sort: name (default) | city | province | region | reliability | updated. Parita' risolte per nome.
+        var desc = f.Descending;
+        IOrderedQueryable<CrmOrganization> ordered = (f.Sort?.Trim().ToLowerInvariant()) switch
+        {
+            "city" => desc ? q.OrderByDescending(o => o.City) : q.OrderBy(o => o.City),
+            "province" => desc ? q.OrderByDescending(o => o.Province) : q.OrderBy(o => o.Province),
+            "region" => desc ? q.OrderByDescending(o => o.Region) : q.OrderBy(o => o.Region),
+            "reliability" => desc ? q.OrderByDescending(o => o.Reliability) : q.OrderBy(o => o.Reliability),
+            "updated" => desc ? q.OrderByDescending(o => o.UpdatedAt) : q.OrderBy(o => o.UpdatedAt),
+            _ => desc ? q.OrderByDescending(o => o.Name) : q.OrderBy(o => o.Name),
+        };
+        q = ordered.ThenBy(o => o.Name);
 
         if (!string.IsNullOrWhiteSpace(f.Category))
         {
@@ -86,6 +102,21 @@ public class CrmOrganizationRepository(CastingRadarDbContext db) : ICrmOrganizat
 
     public Task<bool> CodiceFiscaleInUseAsync(string codiceFiscale, Guid? exceptId, CancellationToken ct = default) =>
         db.CrmOrganizations.AnyAsync(o => o.CodiceFiscale == codiceFiscale && (exceptId == null || o.Id != exceptId), ct);
+
+    public async Task<IReadOnlyList<CrmOrganization>> GetAllAsync(CancellationToken ct = default) =>
+        await db.CrmOrganizations.AsNoTracking().Include(o => o.CampaignLinks).OrderBy(o => o.Name).ToListAsync(ct);
+
+    public async Task<IReadOnlyList<CrmOrganization>> FindByEmailsAsync(IEnumerable<string> emailsLower, CancellationToken ct = default)
+    {
+        var list = emailsLower.Where(e => !string.IsNullOrWhiteSpace(e)).Distinct().ToList();
+        if (list.Count == 0) return [];
+        return await db.CrmOrganizations.AsNoTracking()
+            .Where(o => o.Email != null && list.Contains(o.Email.ToLower())).ToListAsync(ct);
+    }
+
+    public async Task<Guid?> FindIdByCodiceFiscaleAsync(string codiceFiscale, Guid? exceptId, CancellationToken ct = default) =>
+        await db.CrmOrganizations.Where(o => o.CodiceFiscale == codiceFiscale && (exceptId == null || o.Id != exceptId))
+            .Select(o => (Guid?)o.Id).FirstOrDefaultAsync(ct);
 
     public Task<bool> ExistsAsync(Guid id, CancellationToken ct = default) =>
         db.CrmOrganizations.AnyAsync(o => o.Id == id, ct);
@@ -114,6 +145,17 @@ public class CrmContactRepository(CastingRadarDbContext db) : ICrmContactReposit
     public Task<CrmContact?> GetByIdAsync(Guid id, CancellationToken ct = default) =>
         db.CrmContacts.FirstOrDefaultAsync(c => c.Id == id, ct);
 
+    public async Task<IReadOnlyList<CrmContact>> GetAllAsync(CancellationToken ct = default) =>
+        await db.CrmContacts.AsNoTracking().OrderBy(c => c.LastName).ThenBy(c => c.FirstName).ToListAsync(ct);
+
+    public async Task<IReadOnlyList<CrmContact>> FindByEmailsAsync(IEnumerable<string> emailsLower, CancellationToken ct = default)
+    {
+        var list = emailsLower.Where(e => !string.IsNullOrWhiteSpace(e)).Distinct().ToList();
+        if (list.Count == 0) return [];
+        return await db.CrmContacts.AsNoTracking()
+            .Where(c => c.Email != null && list.Contains(c.Email.ToLower())).ToListAsync(ct);
+    }
+
     public async Task AddAsync(CrmContact contact, CancellationToken ct = default)
     {
         db.CrmContacts.Add(contact);
@@ -139,12 +181,15 @@ public class OpportunityRepository(CastingRadarDbContext db) : IOpportunityRepos
         if (f.Priority is { } p) q = q.Where(o => o.Priority == p);
         if (f.OrganizationId is { } org) q = q.Where(o => o.OrganizationId == org);
 
+        var orgs = db.CrmOrganizations.AsNoTracking().AsQueryable();
+        if (f.OrganizationReliability is { } rel) orgs = orgs.Where(x => x.Reliability == rel);
+
         var rows = await (from o in q
                           join camp in db.Campaigns on o.CampaignId equals camp.Id
-                          join og in db.CrmOrganizations on o.OrganizationId equals og.Id
+                          join og in orgs on o.OrganizationId equals og.Id
                           orderby o.UpdatedAt descending
-                          select new { o, Campaign = camp.Name, Org = og.Name }).ToListAsync(ct);
-        return rows.Select(r => new OpportunityOverview(r.o, r.Campaign, r.Org)).ToList();
+                          select new { o, Campaign = camp.Name, Org = og.Name, og.Reliability }).ToListAsync(ct);
+        return rows.Select(r => new OpportunityOverview(r.o, r.Campaign, r.Org, r.Reliability)).ToList();
     }
 
     public Task<Opportunity?> GetDetailAsync(Guid id, CancellationToken ct = default) =>
@@ -155,17 +200,23 @@ public class OpportunityRepository(CastingRadarDbContext db) : IOpportunityRepos
             .AsSplitQuery()
             .FirstOrDefaultAsync(o => o.Id == id, ct);
 
+    public Task<bool> ExistsAsync(Guid id, CancellationToken ct = default) =>
+        db.Opportunities.AnyAsync(o => o.Id == id, ct);
+
+    public async Task<Guid?> FindIdForAsync(Guid campaignId, Guid organizationId, CancellationToken ct = default) =>
+        await db.Opportunities.Where(o => o.CampaignId == campaignId && o.OrganizationId == organizationId)
+            .Select(o => (Guid?)o.Id).FirstOrDefaultAsync(ct);
+
     public Task<bool> ExistsForAsync(Guid campaignId, Guid organizationId, CancellationToken ct = default) =>
         db.Opportunities.AnyAsync(o => o.CampaignId == campaignId && o.OrganizationId == organizationId, ct);
 
-    public async Task<IReadOnlyList<ActivityOverview>> GetActivitiesDueAsync(string due, DateTime nowUtc, CancellationToken ct = default)
+    public async Task<IReadOnlyList<ActivityOverview>> GetActivitiesInRangeAsync(DateTime? fromUtc, DateTime? toUtc, CancellationToken ct = default)
     {
         var open = db.OpportunityActivities.AsNoTracking()
             .Where(a => a.DueAt != null && (a.Status == ActivityStatus.DaFare || a.Status == ActivityStatus.InCorso));
 
-        open = string.Equals(due, "overdue", StringComparison.OrdinalIgnoreCase)
-            ? open.Where(a => a.DueAt < nowUtc)
-            : open.Where(a => a.DueAt >= nowUtc && a.DueAt <= nowUtc.AddDays(7));
+        if (fromUtc is { } from) open = open.Where(a => a.DueAt >= from);
+        if (toUtc is { } to) open = open.Where(a => a.DueAt < to);
 
         var rows = await (from a in open
                           join o in db.Opportunities on a.OpportunityId equals o.Id
@@ -174,6 +225,32 @@ public class OpportunityRepository(CastingRadarDbContext db) : IOpportunityRepos
                           orderby a.DueAt
                           select new { a, o.CampaignId, Campaign = camp.Name, o.OrganizationId, Org = og.Name }).ToListAsync(ct);
         return rows.Select(r => new ActivityOverview(r.a, r.CampaignId, r.Campaign, r.OrganizationId, r.Org)).ToList();
+    }
+
+    public async Task<IReadOnlyList<Opportunity>> GetAllWithHistoryAsync(Guid? campaignId = null, CancellationToken ct = default)
+    {
+        var q = db.Opportunities.AsNoTracking().Include(o => o.StageChanges).AsSplitQuery().AsQueryable();
+        if (campaignId is { } c) q = q.Where(o => o.CampaignId == c);
+        return await q.ToListAsync(ct);
+    }
+
+    public async Task<IReadOnlyList<Opportunity>> GetOpenForRulesAsync(CancellationToken ct = default) =>
+        await db.Opportunities
+            .Where(o => o.Stage != OpportunityStage.Confermato && o.Stage != OpportunityStage.Perso)
+            .Include(o => o.StageChanges)
+            .Include(o => o.Activities)
+            .AsSplitQuery()
+            .ToListAsync(ct);
+
+    public async Task<IReadOnlyList<Opportunity>> FindForEmailLinkAsync(IEnumerable<Guid> contactIds,
+        IEnumerable<Guid> organizationIds, CancellationToken ct = default)
+    {
+        var cs = contactIds.Distinct().ToList();
+        var os = organizationIds.Distinct().ToList();
+        if (cs.Count == 0 && os.Count == 0) return [];
+        return await db.Opportunities.AsNoTracking().Include(o => o.Contacts)
+            .Where(o => os.Contains(o.OrganizationId) || o.Contacts.Any(x => cs.Contains(x.ContactId)))
+            .ToListAsync(ct);
     }
 
     public async Task AddAsync(Opportunity opportunity, CancellationToken ct = default)
