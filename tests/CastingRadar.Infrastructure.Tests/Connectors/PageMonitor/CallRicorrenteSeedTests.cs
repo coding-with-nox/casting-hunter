@@ -139,7 +139,7 @@ public class CallRicorrenteSeederTests
     {
         await using var db = s.NewDb();
         return await CallRicorrenteSeeder.SeedAsync(
-            new DataSourceRepository(db), new CastingRadar.Infrastructure.Connectors.PageMonitor.CallRicorrenteRepository(db), DateTime.UtcNow);
+            new DataSourceRepository(db), new CallRicorrenteRepository(db), DateTime.UtcNow);
     }
 
     [Fact]
@@ -196,7 +196,7 @@ public class CallRicorrenteSeederTests
         db.PageChangeEvents.Add(PageChangeEvent.Create(src.Id, "https://www.tofringe.it/", "a", "b", DateTime.UtcNow));
         await db.SaveChangesAsync();
 
-        var ids = await new CastingRadar.Infrastructure.Connectors.PageMonitor.CallRicorrenteRepository(db).GetDataSourceIdsWithUnreviewedChangesAsync();
+        var ids = await new CallRicorrenteRepository(db).GetDataSourceIdsWithUnreviewedChangesAsync();
 
         Assert.Equal([src.Id], ids);
     }

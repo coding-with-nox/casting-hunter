@@ -173,5 +173,6 @@ public sealed class RuntimeTestHost : IAsyncDisposable
     private sealed class NoopNotificationService : INotificationService
     {
         public Task SendAsync(CastingCall call, CancellationToken ct = default) => Task.CompletedTask;
+        public Task SendPageChangeAsync(string callName, string url, CancellationToken ct = default) => Task.CompletedTask;
     }
 }
