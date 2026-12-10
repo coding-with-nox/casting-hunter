@@ -43,13 +43,25 @@ public static class CrmEndpoints
             .Select(n => new CrmLabel(n, configured.FirstOrDefault(c => c.Key == n)?.Label is { Length: > 0 } l ? l : n))
             .ToList();
 
+    /// <summary>Tipo di una fase (open|won|lost): da configurazione, con valore di riserva sul dominio.</summary>
+    public static string StageKind(CrmOptions o, OpportunityStage stage)
+    {
+        var k = o.Stages.FirstOrDefault(c => c.Key == stage.ToString())?.Kind?.Trim().ToLowerInvariant();
+        if (k is "open" or "won" or "lost") return k;
+        return stage switch { OpportunityStage.Confermato => "won", OpportunityStage.Perso => "lost", _ => "open" };
+    }
+
     private static void MapMeta(RouteGroupBuilder g) =>
         g.MapGet("/meta", (IOptions<CrmOptions> opt) =>
         {
             var o = opt.Value;
             return Results.Ok(new
             {
-                stages = Labels<OpportunityStage>(o.Stages),
+                stages = Enum.GetValues<OpportunityStage>().Select(s =>
+                {
+                    var l = Labels<OpportunityStage>(o.Stages).First(x => x.Key == s.ToString());
+                    return new { key = l.Key, label = l.Label, kind = StageKind(o, s) };
+                }).ToList(),
                 priorities = Labels<OpportunityPriority>(o.Priorities),
                 activityTypes = Labels<ActivityType>(o.ActivityTypes),
                 activityStatuses = Labels<ActivityStatus>(o.ActivityStatuses),
@@ -165,12 +177,14 @@ public static class CrmEndpoints
     {
         var o = g.MapGroup("/organizations");
 
-        // Filtri: campaignId, category, region, reliability, q (testo), page, pageSize.
+        // Filtri: campaignId, category, region, province, reliability, q (testo), page, pageSize.
+        // Ordinamento: sort = name|city|province|region|reliability|updated, dir = asc|desc.
         o.MapGet("", async (ICrmOrganizationRepository repo, Guid? campaignId, string? category, string? region,
-            Reliability? reliability, string? q, int? page, int? pageSize, CancellationToken ct) =>
+            string? province, Reliability? reliability, string? q, string? sort, string? dir, int? page, int? pageSize,
+            CancellationToken ct) =>
         {
             var res = await repo.SearchAsync(new OrganizationFilter(campaignId, category, region, reliability, q,
-                page ?? 1, pageSize ?? 25), ct);
+                page ?? 1, pageSize ?? 25, province, sort, string.Equals(dir, "desc", StringComparison.OrdinalIgnoreCase)), ct);
             return Results.Ok(new PagedResult<OrganizationSummaryDto>(
                 res.Items.Select(OrganizationSummaryDto.From).ToList(), res.Total, res.Page, res.PageSize));
         });
@@ -191,8 +205,8 @@ public static class CrmEndpoints
         {
             if (!await AllCampaignsExist(campaigns, r.CampaignIds, ct)) return Results.BadRequest(new { error = "Campagna non trovata." });
             var cf = r.CodiceFiscale?.Trim().ToUpperInvariant();
-            if (!string.IsNullOrEmpty(cf) && await repo.CodiceFiscaleInUseAsync(cf, null, ct))
-                return Results.Conflict(new { error = "Codice fiscale gia' presente." });
+            if (!string.IsNullOrEmpty(cf) && await repo.FindIdByCodiceFiscaleAsync(cf, null, ct) is { } dup)
+                return Results.Conflict(new { error = "Codice fiscale gia' presente.", organizationId = dup });
             var org = CrmOrganization.Create(r.Name, ownerId: CurrentUser(http));
             ApplyOrganization(org, r);
             await repo.AddAsync(org, ct);
@@ -206,8 +220,8 @@ public static class CrmEndpoints
             if (org is null) return Results.NotFound();
             if (!await AllCampaignsExist(campaigns, r.CampaignIds, ct)) return Results.BadRequest(new { error = "Campagna non trovata." });
             var cf = r.CodiceFiscale?.Trim().ToUpperInvariant();
-            if (!string.IsNullOrEmpty(cf) && await repo.CodiceFiscaleInUseAsync(cf, id, ct))
-                return Results.Conflict(new { error = "Codice fiscale gia' presente." });
+            if (!string.IsNullOrEmpty(cf) && await repo.FindIdByCodiceFiscaleAsync(cf, id, ct) is { } dup)
+                return Results.Conflict(new { error = "Codice fiscale gia' presente.", organizationId = dup });
             ApplyOrganization(org, r);
             await repo.UpdateAsync(org, ct);
             return Results.Ok(OrganizationDto.From(org));
@@ -329,8 +343,12 @@ public static class CrmEndpoints
         {
             if (await campaigns.GetByIdAsync(r.CampaignId, ct) is null) return Results.BadRequest(new { error = "Campagna non trovata." });
             if (!await orgs.ExistsAsync(r.OrganizationId, ct)) return Results.BadRequest(new { error = "Organizzazione non trovata." });
-            if (await repo.ExistsForAsync(r.CampaignId, r.OrganizationId, ct))
-                return Results.Conflict(new { error = "Esiste gia' un'opportunita' per questa organizzazione nella campagna." });
+            if (await repo.FindIdForAsync(r.CampaignId, r.OrganizationId, ct) is { } existingOpp)
+                return Results.Conflict(new
+                {
+                    error = "Esiste gia' un'opportunita' per questa organizzazione nella campagna.",
+                    opportunityId = existingOpp,
+                });
             if (await ValidateContacts(r.Contacts, r.OrganizationId, contacts, ct) is { } err) return Results.BadRequest(new { error = err });
 
             var x = Opportunity.Create(r.CampaignId, r.OrganizationId, r.Priority ?? OpportunityPriority.Media,
@@ -393,7 +411,19 @@ public static class CrmEndpoints
             return Results.Created($"/api/crm/opportunities/{id}/activities/{a.Id}", ActivityDto.From(a));
         });
 
-        o.MapPut("/{id:guid}/activities/{activityId:guid}", async (Guid id, Guid activityId,
+        // Accetta un'attivita' suggerita dalle regole di follow-up (non e' un invio: toglie solo il flag "suggerita").
+        o.MapPost("/{id:guid}/activities/{activityId:guid}/accept", async (Guid id, Guid activityId,
+            IOpportunityRepository repo, CancellationToken ct) =>
+        {
+            var x = await repo.GetDetailAsync(id, ct);
+            var a = x?.Activities.FirstOrDefault(v => v.Id == activityId);
+            if (x is null || a is null) return Results.NotFound();
+            x.AcceptSuggestion(activityId);
+            await repo.SaveAsync(ct);
+            return Results.Ok(ActivityDto.From(a));
+        });
+
+        o.MapPut("/{id:guid}/activities/{activityId:guid}",async (Guid id, Guid activityId,
             [FromBody] ActivityRequest r, IOpportunityRepository repo, CancellationToken ct) =>
         {
             var x = await repo.GetDetailAsync(id, ct);
@@ -407,13 +437,44 @@ public static class CrmEndpoints
 
     // -- Attivita' trasversali -------------------------------------------------
 
-    private static void MapActivities(RouteGroupBuilder g) =>
-        // due=overdue (scadute, non chiuse) | due=week (scadenza nei prossimi 7 giorni).
-        g.MapGet("/activities", async (string? due, IOpportunityRepository repo, CancellationToken ct) =>
+    private static (DateTime? From, DateTime? To)? DueRange(string? due, DateTime nowUtc, TimeZoneInfo tz)
+    {
+        var today = CrmTime.StartOfLocalDayUtc(nowUtc, tz);
+        return due?.ToLowerInvariant() switch
         {
-            if (!string.Equals(due, "overdue", StringComparison.OrdinalIgnoreCase)
-                && !string.Equals(due, "week", StringComparison.OrdinalIgnoreCase))
-                return Results.BadRequest(new { error = "due deve essere 'overdue' o 'week'." });
-            return Results.Ok((await repo.GetActivitiesDueAsync(due, DateTime.UtcNow, ct)).Select(ActivityOverviewDto.From));
+            "overdue" => (null, nowUtc),                                   // scadute e non chiuse
+            "today" => (today, CrmTime.StartOfLocalDayUtc(nowUtc, tz, 1)), // oggi (anche gia' trascorse nella giornata)
+            "week" => (nowUtc, nowUtc.AddDays(7)),                         // prossimi 7 giorni
+            _ => null,
+        };
+    }
+
+    private static void MapActivities(RouteGroupBuilder g)
+    {
+        // due=overdue | today | week.
+        g.MapGet("/activities", async (string? due, IOpportunityRepository repo, IOptions<CrmOptions> opt, CancellationToken ct) =>
+        {
+            var range = DueRange(due, DateTime.UtcNow, CrmTime.Resolve(opt.Value.TimeZone));
+            if (range is null) return Results.BadRequest(new { error = "due deve essere 'overdue', 'today' o 'week'." });
+            return Results.Ok((await repo.GetActivitiesInRangeAsync(range.Value.From, range.Value.To, ct))
+                .Select(ActivityOverviewDto.From));
         });
+
+        // "Da fare": scadute, oggi, resto della settimana (7 giorni), in una sola chiamata.
+        g.MapGet("/todo", async (IOpportunityRepository repo, IOptions<CrmOptions> opt, CancellationToken ct) =>
+        {
+            var now = DateTime.UtcNow;
+            var tz = CrmTime.Resolve(opt.Value.TimeZone);
+            var todayStart = CrmTime.StartOfLocalDayUtc(now, tz);
+            var tomorrow = CrmTime.StartOfLocalDayUtc(now, tz, 1);
+            var weekEnd = CrmTime.StartOfLocalDayUtc(now, tz, 7);
+            var overdue = await repo.GetActivitiesInRangeAsync(null, todayStart, ct);
+            var today = await repo.GetActivitiesInRangeAsync(todayStart, tomorrow, ct);
+            var week = await repo.GetActivitiesInRangeAsync(tomorrow, weekEnd, ct);
+            return Results.Ok(new TodoDto(
+                overdue.Select(ActivityOverviewDto.From).ToList(),
+                today.Select(ActivityOverviewDto.From).ToList(),
+                week.Select(ActivityOverviewDto.From).ToList()));
+        });
+    }
 }

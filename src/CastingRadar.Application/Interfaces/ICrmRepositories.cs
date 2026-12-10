@@ -7,13 +7,15 @@ public record PagedResult<T>(IReadOnlyList<T> Items, int Total, int Page, int Pa
 
 public record OrganizationFilter(
     Guid? CampaignId = null, string? Category = null, string? Region = null,
-    Reliability? Reliability = null, string? Text = null, int Page = 1, int PageSize = 25);
+    Reliability? Reliability = null, string? Text = null, int Page = 1, int PageSize = 25,
+    string? Province = null, string? Sort = null, bool Descending = false);
 
 public record OpportunityFilter(
     Guid? CampaignId = null, OpportunityStage? Stage = null, OpportunityPriority? Priority = null,
     Guid? OrganizationId = null);
 
-public record OpportunityOverview(Opportunity Opportunity, string CampaignName, string OrganizationName);
+public record OpportunityOverview(
+    Opportunity Opportunity, string CampaignName, string OrganizationName, Reliability OrganizationReliability = Reliability.DaVerificare);
 
 public record ActivityOverview(
     OpportunityActivity Activity, Guid CampaignId, string CampaignName, Guid OrganizationId, string OrganizationName);
@@ -41,6 +43,8 @@ public interface ICrmOrganizationRepository
     Task<CrmOrganization?> GetByIdAsync(Guid id, CancellationToken ct = default);
     Task<CrmOrganization?> GetByTeatroContactNameAsync(string teatroName, CancellationToken ct = default);
     Task<bool> CodiceFiscaleInUseAsync(string codiceFiscale, Guid? exceptId, CancellationToken ct = default);
+    /// <summary>Id dell'organizzazione con questo codice fiscale (per il 409 con l'id esistente).</summary>
+    Task<Guid?> FindIdByCodiceFiscaleAsync(string codiceFiscale, Guid? exceptId, CancellationToken ct = default);
     Task<bool> ExistsAsync(Guid id, CancellationToken ct = default);
     Task AddAsync(CrmOrganization organization, CancellationToken ct = default);
     Task UpdateAsync(CrmOrganization organization, CancellationToken ct = default);
@@ -62,7 +66,8 @@ public interface IOpportunityRepository
     /// <summary>Carica l'opportunita' con storico fasi, referenti e attivita' (tracciata).</summary>
     Task<Opportunity?> GetDetailAsync(Guid id, CancellationToken ct = default);
     Task<bool> ExistsForAsync(Guid campaignId, Guid organizationId, CancellationToken ct = default);
-    Task<IReadOnlyList<ActivityOverview>> GetActivitiesDueAsync(string due, DateTime nowUtc, CancellationToken ct = default);
+    Task<Guid?> FindIdForAsync(Guid campaignId, Guid organizationId, CancellationToken ct = default);
+    Task<IReadOnlyList<ActivityOverview>> GetActivitiesInRangeAsync(DateTime? fromUtc, DateTime? toUtc, CancellationToken ct = default);
     Task AddAsync(Opportunity opportunity, CancellationToken ct = default);
     /// <summary>Persiste le modifiche dell'aggregato tracciato (fasi, referenti, attivita' incluse).</summary>
     Task SaveAsync(CancellationToken ct = default);
