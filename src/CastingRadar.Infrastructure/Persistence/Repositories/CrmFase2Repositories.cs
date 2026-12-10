@@ -39,16 +39,21 @@ public class EngagementRepository(CastingRadarDbContext db) : IEngagementReposit
     public Task<Engagement?> GetAsync(Guid id, CancellationToken ct = default) =>
         db.Engagements.Include(e => e.Replicas).FirstOrDefaultAsync(e => e.Id == id, ct);
 
-    private IQueryable<ReplicaOverview> Overview(IQueryable<Replica> replicas) =>
-        from r in replicas
-        join e in db.Engagements on r.EngagementId equals e.Id
-        join o in db.Opportunities on e.OpportunityId equals o.Id
-        join c in db.Campaigns on o.CampaignId equals c.Id
-        join g in db.CrmOrganizations on o.OrganizationId equals g.Id
-        select new ReplicaOverview(r, e.Id, e.Title, e.Venue, o.Id, c.Name, g.Name);
+    private async Task<List<ReplicaOverview>> LoadOverview(IQueryable<Replica> replicas, CancellationToken ct)
+    {
+        var rows = await (from r in replicas
+                          join e in db.Engagements on r.EngagementId equals e.Id
+                          join o in db.Opportunities on e.OpportunityId equals o.Id
+                          join c in db.Campaigns on o.CampaignId equals c.Id
+                          join g in db.CrmOrganizations on o.OrganizationId equals g.Id
+                          select new { r, EngId = e.Id, e.Title, e.Venue, OppId = o.Id, Campaign = c.Name, Org = g.Name })
+            .ToListAsync(ct);
+        return rows.Select(x => new ReplicaOverview(x.r, x.EngId, x.Title, x.Venue, x.OppId, x.Campaign, x.Org))
+            .OrderBy(x => x.Replica.StartsAt).ToList();
+    }
 
-    public Task<ReplicaOverview?> GetReplicaAsync(Guid replicaId, CancellationToken ct = default) =>
-        Overview(db.Replicas.AsNoTracking().Where(r => r.Id == replicaId)).FirstOrDefaultAsync(ct);
+    public async Task<ReplicaOverview?> GetReplicaAsync(Guid replicaId, CancellationToken ct = default) =>
+        (await LoadOverview(db.Replicas.AsNoTracking().Where(r => r.Id == replicaId), ct)).FirstOrDefault();
 
     public async Task<IReadOnlyList<ReplicaOverview>> GetReplicasInRangeAsync(DateTime? fromUtc, DateTime? toUtc,
         bool includeCancelled, CancellationToken ct = default)
@@ -57,7 +62,7 @@ public class EngagementRepository(CastingRadarDbContext db) : IEngagementReposit
         if (fromUtc is { } f) q = q.Where(r => r.StartsAt >= f);
         if (toUtc is { } t) q = q.Where(r => r.StartsAt < t);
         if (!includeCancelled) q = q.Where(r => r.Status != EngagementStatus.Annullata);
-        return await Overview(q).OrderBy(x => x.Replica.StartsAt).ToListAsync(ct);
+        return await LoadOverview(q, ct);
     }
 
     public async Task<ISet<string>> GetExistingIcsUidsAsync(IEnumerable<string> uids, CancellationToken ct = default)
@@ -66,7 +71,20 @@ public class EngagementRepository(CastingRadarDbContext db) : IEngagementReposit
         if (list.Count == 0) return new HashSet<string>();
         var found = await db.Replicas.AsNoTracking().Where(r => r.IcsUid != null && list.Contains(r.IcsUid))
             .Select(r => r.IcsUid!).ToListAsync(ct);
-        return found.ToHashSet();
+        var result = found.ToHashSet();
+
+        // UID generati da noi in export ("{id}@castingradar"): reimportare il proprio file non deve duplicare le repliche.
+        const string suffix = "@castingradar";
+        var own = list.Where(u => u.EndsWith(suffix, StringComparison.OrdinalIgnoreCase)
+                && Guid.TryParse(u[..^suffix.Length], out _))
+            .ToDictionary(u => Guid.Parse(u[..^suffix.Length]), u => u);
+        if (own.Count > 0)
+        {
+            var ids = own.Keys.ToList();
+            foreach (var id in await db.Replicas.AsNoTracking().Where(r => ids.Contains(r.Id)).Select(r => r.Id).ToListAsync(ct))
+                result.Add(own[id]);
+        }
+        return result;
     }
 
     public async Task AddAsync(Engagement engagement, CancellationToken ct = default)
