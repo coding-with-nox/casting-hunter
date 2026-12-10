@@ -58,3 +58,6 @@ TestResults/
 coverage/
 *.coveragexml
 *.trx
+
+# Claude agent worktrees
+.claude/worktrees/

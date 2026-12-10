@@ -17,7 +17,7 @@ public class InpaBandoScraper(IHttpClientFactory httpClientFactory, ILogger<Inpa
 
     public override string SourceName => "inPA - bandi e avvisi";
 
-    protected override async Task<IEnumerable<ScrapedBandoItem>> ScrapeInternalAsync(BandoSource source, CancellationToken ct)
+    protected override async Task<IEnumerable<ScrapedBandoItem>> ScrapeInternalAsync(DataSource source, CancellationToken ct)
     {
         var results = new List<ScrapedBandoItem>();
         results.AddRange(await TryScrapeApiAsync(source, ct));
@@ -30,12 +30,12 @@ public class InpaBandoScraper(IHttpClientFactory httpClientFactory, ILogger<Inpa
                 .ToList();
         }
 
-        var doc = await LoadDocumentAsync(source.BaseUrl, ct);
+        var doc = await LoadDocumentAsync(source.BaseUrl!, ct);
         var links = doc.QuerySelectorAll("a[href]")
             .Select(link => new
             {
                 Title = CleanText(link.TextContent),
-                Url = TryAbsoluteUrl(source.BaseUrl, link.GetAttribute("href"))
+                Url = TryAbsoluteUrl(source.BaseUrl!, link.GetAttribute("href"))
             })
             .Where(item => !string.IsNullOrWhiteSpace(item.Title) && !string.IsNullOrWhiteSpace(item.Url))
             .Where(item => item.Title.Contains("concor", StringComparison.OrdinalIgnoreCase)
@@ -58,9 +58,9 @@ public class InpaBandoScraper(IHttpClientFactory httpClientFactory, ILogger<Inpa
         return results;
     }
 
-    private async Task<IEnumerable<ScrapedBandoItem>> TryScrapeApiAsync(BandoSource source, CancellationToken ct)
+    private async Task<IEnumerable<ScrapedBandoItem>> TryScrapeApiAsync(DataSource source, CancellationToken ct)
     {
-        var apiBaseUrl = await DiscoverApiBaseUrlAsync(source.BaseUrl, ct);
+        var apiBaseUrl = await DiscoverApiBaseUrlAsync(source.BaseUrl!, ct);
         if (apiBaseUrl is null)
         {
             return [];

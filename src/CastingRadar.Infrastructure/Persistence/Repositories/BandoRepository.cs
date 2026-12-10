@@ -18,6 +18,9 @@ public class BandoRepository(CastingRadarDbContext db) : IBandoRepository
     public async Task<bool> ExistsByHashAsync(string contentHash, CancellationToken ct = default) =>
         await db.Bandi.AnyAsync(b => b.ContentHash == contentHash, ct);
 
+    public async Task<bool> ExistsByExternalIdAsync(int dataSourceId, string externalId, CancellationToken ct = default) =>
+        await db.Bandi.AnyAsync(b => b.DataSourceId == dataSourceId && b.ExternalId == externalId, ct);
+
     public async Task AddAsync(Bando bando, CancellationToken ct = default)
     {
         db.Bandi.Add(bando);

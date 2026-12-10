@@ -1,0 +1,17 @@
+{
+ "apiVersion": "2.161",
+ "terms": "***",
+ "responseTime": 9,
+ "totalResults": 26,
+ "pageNumber": 3,
+ "pageSize": 3,
+ "sort": "relevance",
+ "groupByField": "sortStatus",
+ "queryLanguage": {
+  "language": "en",
+  "probability": 0.0
+ },
+ "bestBets": [],
+ "results": [],
+ "warnings": []
+}

@@ -1,46 +1,51 @@
 using CastingRadar.Application.Interfaces;
 using CastingRadar.Domain.Entities;
+using CastingRadar.Domain.Enums;
 using Microsoft.EntityFrameworkCore;
 
 namespace CastingRadar.Infrastructure.Persistence.Repositories;
 
+/// <summary>Vista legacy casting di DataSources (Kind=Casting, ConnectorType=legacy-casting).</summary>
 public class SourceRepository(CastingRadarDbContext db) : ISourceRepository
 {
-    public async Task<IEnumerable<Source>> GetAllAsync(CancellationToken ct = default) =>
-        await db.Sources.ToListAsync(ct);
+    private IQueryable<DataSource> Casting =>
+        db.DataSources.Where(s => s.Kind == DataSourceKind.Casting && s.ConnectorType == LegacyConnectorTypes.Casting);
 
-    public async Task<Source?> GetByNameAsync(string name, CancellationToken ct = default) =>
-        await db.Sources.FirstOrDefaultAsync(s => s.Name == name, ct);
+    public async Task<IEnumerable<DataSource>> GetAllAsync(CancellationToken ct = default) =>
+        await Casting.ToListAsync(ct);
 
-    public async Task AddAsync(Source source, CancellationToken ct = default)
+    public async Task<DataSource?> GetByNameAsync(string name, CancellationToken ct = default) =>
+        await Casting.FirstOrDefaultAsync(s => s.Name == name, ct);
+
+    public async Task AddAsync(DataSource source, CancellationToken ct = default)
     {
-        db.Sources.Add(source);
+        db.DataSources.Add(source);
         await db.SaveChangesAsync(ct);
     }
 
     public async Task DeleteAsync(string name, CancellationToken ct = default)
     {
-        var source = await db.Sources.FirstOrDefaultAsync(s => s.Name == name, ct);
+        var source = await Casting.FirstOrDefaultAsync(s => s.Name == name, ct);
         if (source is not null)
         {
-            db.Sources.Remove(source);
+            db.DataSources.Remove(source);
             await db.SaveChangesAsync(ct);
         }
     }
 
-    public async Task UpdateAsync(Source source, CancellationToken ct = default)
+    public async Task UpdateAsync(DataSource source, CancellationToken ct = default)
     {
-        db.Sources.Update(source);
+        db.DataSources.Update(source);
         await db.SaveChangesAsync(ct);
     }
 
-    public async Task UpsertAsync(Source source, CancellationToken ct = default)
+    public async Task UpsertAsync(DataSource source, CancellationToken ct = default)
     {
-        var existing = await db.Sources.FirstOrDefaultAsync(s => s.Name == source.Name, ct);
-        if (existing is null)
-            db.Sources.Add(source);
+        var existing = await Casting.AsNoTracking().AnyAsync(s => s.Name == source.Name, ct);
+        if (!existing)
+            db.DataSources.Add(source);
         else
-            db.Sources.Update(source);
+            db.DataSources.Update(source);
         await db.SaveChangesAsync(ct);
     }
 }

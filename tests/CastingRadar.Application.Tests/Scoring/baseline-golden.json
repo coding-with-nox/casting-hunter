@@ -1,0 +1,5062 @@
+{
+  "note": "Generated once from the pre-refactor ScrapeBandiPhaseOneHandler (WP-T0). Immutable. Deadline offsets are days from today (UTC).",
+  "cases": [
+    {
+      "input": {
+        "id": "001-high",
+        "title": "Avviso: audizione",
+        "body": "",
+        "isOfficial": true,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "audizione",
+        "discipline": "Spettacolo",
+        "confidence": 0.71,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "002-high",
+        "title": "Avviso: audizioni",
+        "body": "",
+        "isOfficial": true,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "audizioni",
+        "discipline": "Spettacolo",
+        "confidence": 0.71,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "003-high",
+        "title": "Avviso: casting",
+        "body": "",
+        "isOfficial": true,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "casting",
+        "discipline": "Spettacolo",
+        "confidence": 0.71,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "004-high",
+        "title": "Avviso: attore",
+        "body": "",
+        "isOfficial": true,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "attore",
+        "discipline": "Teatro",
+        "confidence": 0.75,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "005-high",
+        "title": "Avviso: attrice",
+        "body": "",
+        "isOfficial": true,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "attrice",
+        "discipline": "Teatro",
+        "confidence": 0.75,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "006-high",
+        "title": "Avviso: artista del coro",
+        "body": "",
+        "isOfficial": true,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "artista del coro",
+        "discipline": "Musica",
+        "confidence": 0.86,
+        "status": "Pubblicato"
+      }
+    },
+    {
+      "input": {
+        "id": "007-high",
+        "title": "Avviso: orchestra",
+        "body": "",
+        "isOfficial": true,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "orchestra",
+        "discipline": "Musica",
+        "confidence": 0.75,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "008-high",
+        "title": "Avviso: cantante",
+        "body": "",
+        "isOfficial": true,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "cantante",
+        "discipline": "Spettacolo",
+        "confidence": 0.69,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "009-high",
+        "title": "Avviso: danzatore",
+        "body": "",
+        "isOfficial": true,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "danzatore",
+        "discipline": "Danza",
+        "confidence": 0.83,
+        "status": "Pubblicato"
+      }
+    },
+    {
+      "input": {
+        "id": "010-high",
+        "title": "Avviso: danzatrice",
+        "body": "",
+        "isOfficial": true,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "danzatrice",
+        "discipline": "Danza",
+        "confidence": 0.83,
+        "status": "Pubblicato"
+      }
+    },
+    {
+      "input": {
+        "id": "011-high",
+        "title": "Avviso: ballerino",
+        "body": "",
+        "isOfficial": true,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "ballerino",
+        "discipline": "Spettacolo",
+        "confidence": 0.69,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "012-high",
+        "title": "Avviso: ballerina",
+        "body": "",
+        "isOfficial": true,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "ballerina",
+        "discipline": "Spettacolo",
+        "confidence": 0.69,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "013-high",
+        "title": "Avviso: performer",
+        "body": "",
+        "isOfficial": true,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "performer",
+        "discipline": "Spettacolo",
+        "confidence": 0.69,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "014-high",
+        "title": "Avviso: maestro collaboratore",
+        "body": "",
+        "isOfficial": true,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "maestro collaboratore",
+        "discipline": "Spettacolo",
+        "confidence": 0.71,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "015-high",
+        "title": "Avviso: strumentista",
+        "body": "",
+        "isOfficial": true,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "strumentista",
+        "discipline": "Spettacolo",
+        "confidence": 0.69,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "016-high",
+        "title": "Avviso: actor",
+        "body": "",
+        "isOfficial": true,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "actor",
+        "discipline": "Spettacolo",
+        "confidence": 0.71,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "017-high",
+        "title": "Avviso: actress",
+        "body": "",
+        "isOfficial": true,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "actress",
+        "discipline": "Spettacolo",
+        "confidence": 0.71,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "018-high",
+        "title": "Avviso: dancer",
+        "body": "",
+        "isOfficial": true,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "dancer",
+        "discipline": "Spettacolo",
+        "confidence": 0.71,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "019-high-nonofficial",
+        "title": "Avviso audizione",
+        "body": "Informazioni generali",
+        "isOfficial": false,
+        "deadlineOffsetDays": 30,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "audizione",
+        "discipline": "Spettacolo",
+        "confidence": 0.56,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "020-high-nonofficial",
+        "title": "Avviso audizioni",
+        "body": "Informazioni generali",
+        "isOfficial": false,
+        "deadlineOffsetDays": 30,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "audizioni",
+        "discipline": "Spettacolo",
+        "confidence": 0.56,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "021-high-nonofficial",
+        "title": "Avviso casting",
+        "body": "Informazioni generali",
+        "isOfficial": false,
+        "deadlineOffsetDays": 30,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "casting",
+        "discipline": "Spettacolo",
+        "confidence": 0.56,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "022-high-nonofficial",
+        "title": "Avviso attore",
+        "body": "Informazioni generali",
+        "isOfficial": false,
+        "deadlineOffsetDays": 30,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "attore",
+        "discipline": "Teatro",
+        "confidence": 0.60,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "023-high-nonofficial",
+        "title": "Avviso attrice",
+        "body": "Informazioni generali",
+        "isOfficial": false,
+        "deadlineOffsetDays": 30,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "attrice",
+        "discipline": "Teatro",
+        "confidence": 0.60,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "024-high-nonofficial",
+        "title": "Avviso artista del coro",
+        "body": "Informazioni generali",
+        "isOfficial": false,
+        "deadlineOffsetDays": 30,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "artista del coro",
+        "discipline": "Musica",
+        "confidence": 0.71,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "025-high-nonofficial",
+        "title": "Avviso orchestra",
+        "body": "Informazioni generali",
+        "isOfficial": false,
+        "deadlineOffsetDays": 30,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "orchestra",
+        "discipline": "Musica",
+        "confidence": 0.60,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "026-high-nonofficial",
+        "title": "Avviso cantante",
+        "body": "Informazioni generali",
+        "isOfficial": false,
+        "deadlineOffsetDays": 30,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "cantante",
+        "discipline": "Spettacolo",
+        "confidence": 0.54,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "027-high-nonofficial",
+        "title": "Avviso danzatore",
+        "body": "Informazioni generali",
+        "isOfficial": false,
+        "deadlineOffsetDays": 30,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "danzatore",
+        "discipline": "Danza",
+        "confidence": 0.68,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "028-high-nonofficial",
+        "title": "Avviso danzatrice",
+        "body": "Informazioni generali",
+        "isOfficial": false,
+        "deadlineOffsetDays": 30,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "danzatrice",
+        "discipline": "Danza",
+        "confidence": 0.68,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "029-high-nonofficial",
+        "title": "Avviso ballerino",
+        "body": "Informazioni generali",
+        "isOfficial": false,
+        "deadlineOffsetDays": 30,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "ballerino",
+        "discipline": "Spettacolo",
+        "confidence": 0.54,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "030-high-nonofficial",
+        "title": "Avviso ballerina",
+        "body": "Informazioni generali",
+        "isOfficial": false,
+        "deadlineOffsetDays": 30,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "ballerina",
+        "discipline": "Spettacolo",
+        "confidence": 0.54,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "031-high-nonofficial",
+        "title": "Avviso performer",
+        "body": "Informazioni generali",
+        "isOfficial": false,
+        "deadlineOffsetDays": 30,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "performer",
+        "discipline": "Spettacolo",
+        "confidence": 0.54,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "032-high-nonofficial",
+        "title": "Avviso maestro collaboratore",
+        "body": "Informazioni generali",
+        "isOfficial": false,
+        "deadlineOffsetDays": 30,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "maestro collaboratore",
+        "discipline": "Spettacolo",
+        "confidence": 0.56,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "033-high-nonofficial",
+        "title": "Avviso strumentista",
+        "body": "Informazioni generali",
+        "isOfficial": false,
+        "deadlineOffsetDays": 30,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "strumentista",
+        "discipline": "Spettacolo",
+        "confidence": 0.54,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "034-high-nonofficial",
+        "title": "Avviso actor",
+        "body": "Informazioni generali",
+        "isOfficial": false,
+        "deadlineOffsetDays": 30,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "actor",
+        "discipline": "Spettacolo",
+        "confidence": 0.56,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "035-high-nonofficial",
+        "title": "Avviso actress",
+        "body": "Informazioni generali",
+        "isOfficial": false,
+        "deadlineOffsetDays": 30,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "actress",
+        "discipline": "Spettacolo",
+        "confidence": 0.56,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "036-high-nonofficial",
+        "title": "Avviso dancer",
+        "body": "Informazioni generali",
+        "isOfficial": false,
+        "deadlineOffsetDays": 30,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "dancer",
+        "discipline": "Spettacolo",
+        "confidence": 0.56,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "037-medium",
+        "title": "Comunicazione coro",
+        "body": "",
+        "isOfficial": true,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": false,
+        "role": "coro",
+        "discipline": "Musica",
+        "confidence": 0.66,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "038-medium",
+        "title": "Comunicazione musicista",
+        "body": "",
+        "isOfficial": true,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": false,
+        "role": "musicista",
+        "discipline": "Musica",
+        "confidence": 0.65,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "039-medium",
+        "title": "Comunicazione soprano",
+        "body": "",
+        "isOfficial": true,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": false,
+        "role": "soprano",
+        "discipline": "Spettacolo",
+        "confidence": 0.61,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "040-medium",
+        "title": "Comunicazione tenore",
+        "body": "",
+        "isOfficial": true,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": false,
+        "role": "tenore",
+        "discipline": "Spettacolo",
+        "confidence": 0.61,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "041-medium",
+        "title": "Comunicazione baritono",
+        "body": "",
+        "isOfficial": true,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": false,
+        "role": "baritono",
+        "discipline": "Spettacolo",
+        "confidence": 0.61,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "042-medium",
+        "title": "Comunicazione danza",
+        "body": "",
+        "isOfficial": true,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": false,
+        "role": "danza",
+        "discipline": "Danza",
+        "confidence": 0.65,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "043-medium",
+        "title": "Comunicazione mimo",
+        "body": "",
+        "isOfficial": true,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": false,
+        "role": "mimo",
+        "discipline": "Spettacolo",
+        "confidence": 0.61,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "044-medium",
+        "title": "Comunicazione regista",
+        "body": "",
+        "isOfficial": true,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": false,
+        "role": "regista",
+        "discipline": "Spettacolo",
+        "confidence": 0.61,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "045-medium",
+        "title": "Comunicazione scuola per attori",
+        "body": "",
+        "isOfficial": true,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": false,
+        "role": "scuola per attori",
+        "discipline": "Spettacolo",
+        "confidence": 0.61,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "046-medium",
+        "title": "Comunicazione selezione artistica",
+        "body": "",
+        "isOfficial": true,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": false,
+        "role": "selezione artistica",
+        "discipline": "Spettacolo",
+        "confidence": 0.71,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "047-medium",
+        "title": "Comunicazione violino",
+        "body": "",
+        "isOfficial": true,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": false,
+        "role": "violino",
+        "discipline": "Spettacolo",
+        "confidence": 0.59,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "048-medium",
+        "title": "Comunicazione viola",
+        "body": "",
+        "isOfficial": true,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": false,
+        "role": "viola",
+        "discipline": "Spettacolo",
+        "confidence": 0.59,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "049-medium",
+        "title": "Comunicazione violoncello",
+        "body": "",
+        "isOfficial": true,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": false,
+        "role": "violoncello",
+        "discipline": "Spettacolo",
+        "confidence": 0.59,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "050-medium",
+        "title": "Comunicazione contrabbasso",
+        "body": "",
+        "isOfficial": true,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": false,
+        "role": "contrabbasso",
+        "discipline": "Spettacolo",
+        "confidence": 0.59,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "051-medium",
+        "title": "Comunicazione flauto",
+        "body": "",
+        "isOfficial": true,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": false,
+        "role": "flauto",
+        "discipline": "Spettacolo",
+        "confidence": 0.59,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "052-medium",
+        "title": "Comunicazione oboe",
+        "body": "",
+        "isOfficial": true,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": false,
+        "role": "oboe",
+        "discipline": "Spettacolo",
+        "confidence": 0.59,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "053-medium",
+        "title": "Comunicazione clarinetto",
+        "body": "",
+        "isOfficial": true,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": false,
+        "role": "clarinetto",
+        "discipline": "Spettacolo",
+        "confidence": 0.59,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "054-medium",
+        "title": "Comunicazione fagotto",
+        "body": "",
+        "isOfficial": true,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": false,
+        "role": "fagotto",
+        "discipline": "Spettacolo",
+        "confidence": 0.59,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "055-medium",
+        "title": "Comunicazione corno",
+        "body": "",
+        "isOfficial": true,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": false,
+        "role": "corno",
+        "discipline": "Spettacolo",
+        "confidence": 0.59,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "056-medium",
+        "title": "Comunicazione tromba",
+        "body": "",
+        "isOfficial": true,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": false,
+        "role": "tromba",
+        "discipline": "Spettacolo",
+        "confidence": 0.59,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "057-medium",
+        "title": "Comunicazione trombone",
+        "body": "",
+        "isOfficial": true,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": false,
+        "role": "trombone",
+        "discipline": "Spettacolo",
+        "confidence": 0.59,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "058-medium",
+        "title": "Comunicazione arpa",
+        "body": "",
+        "isOfficial": true,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": false,
+        "role": "arpa",
+        "discipline": "Spettacolo",
+        "confidence": 0.59,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "059-medium",
+        "title": "Comunicazione percussioni",
+        "body": "",
+        "isOfficial": true,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": false,
+        "role": "percussioni",
+        "discipline": "Spettacolo",
+        "confidence": 0.59,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "060-medium",
+        "title": "Comunicazione teatro",
+        "body": "",
+        "isOfficial": true,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": false,
+        "role": "teatro",
+        "discipline": "Teatro",
+        "confidence": 0.63,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "061-medium",
+        "title": "Comunicazione singer",
+        "body": "",
+        "isOfficial": true,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": false,
+        "role": "singer",
+        "discipline": "Spettacolo",
+        "confidence": 0.61,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "062-medium",
+        "title": "Comunicazione musician",
+        "body": "",
+        "isOfficial": true,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": false,
+        "role": "musician",
+        "discipline": "Musica",
+        "confidence": 0.65,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "063-medium",
+        "title": "Comunicazione choir",
+        "body": "",
+        "isOfficial": true,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": false,
+        "role": "choir",
+        "discipline": "Spettacolo",
+        "confidence": 0.61,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "064-penalty-alone",
+        "title": "Avviso amministrativo",
+        "body": "",
+        "isOfficial": true,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": false,
+        "role": null,
+        "discipline": "Spettacolo",
+        "confidence": 0.26,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "065-penalty-alone",
+        "title": "Avviso amministrativa",
+        "body": "",
+        "isOfficial": true,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": false,
+        "role": null,
+        "discipline": "Spettacolo",
+        "confidence": 0.26,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "066-penalty-alone",
+        "title": "Avviso contabile",
+        "body": "",
+        "isOfficial": true,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": false,
+        "role": null,
+        "discipline": "Spettacolo",
+        "confidence": 0.28,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "067-penalty-alone",
+        "title": "Avviso ragioneria",
+        "body": "",
+        "isOfficial": true,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": false,
+        "role": null,
+        "discipline": "Spettacolo",
+        "confidence": 0.26,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "068-penalty-alone",
+        "title": "Avviso biglietteria",
+        "body": "",
+        "isOfficial": true,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": false,
+        "role": null,
+        "discipline": "Spettacolo",
+        "confidence": 0.26,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "069-penalty-alone",
+        "title": "Avviso segreteria",
+        "body": "",
+        "isOfficial": true,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": false,
+        "role": null,
+        "discipline": "Spettacolo",
+        "confidence": 0.30,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "070-penalty-alone",
+        "title": "Avviso portierato",
+        "body": "",
+        "isOfficial": true,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": false,
+        "role": null,
+        "discipline": "Spettacolo",
+        "confidence": 0.30,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "071-penalty-alone",
+        "title": "Avviso custode",
+        "body": "",
+        "isOfficial": true,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": false,
+        "role": null,
+        "discipline": "Spettacolo",
+        "confidence": 0.30,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "072-penalty-alone",
+        "title": "Avviso manutenzione",
+        "body": "",
+        "isOfficial": true,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": false,
+        "role": null,
+        "discipline": "Spettacolo",
+        "confidence": 0.30,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "073-penalty-alone",
+        "title": "Avviso fonico",
+        "body": "",
+        "isOfficial": true,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": false,
+        "role": null,
+        "discipline": "Spettacolo",
+        "confidence": 0.33,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "074-penalty-alone",
+        "title": "Avviso tecnico luci",
+        "body": "",
+        "isOfficial": true,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": false,
+        "role": null,
+        "discipline": "Spettacolo",
+        "confidence": 0.30,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "075-penalty-alone",
+        "title": "Avviso macchinista",
+        "body": "",
+        "isOfficial": true,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": false,
+        "role": null,
+        "discipline": "Spettacolo",
+        "confidence": 0.30,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "076-penalty-alone",
+        "title": "Avviso sarta",
+        "body": "",
+        "isOfficial": true,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": false,
+        "role": null,
+        "discipline": "Spettacolo",
+        "confidence": 0.34,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "077-penalty-alone",
+        "title": "Avviso truccatore",
+        "body": "",
+        "isOfficial": true,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": false,
+        "role": null,
+        "discipline": "Spettacolo",
+        "confidence": 0.34,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "078-penalty-alone",
+        "title": "Avviso parrucchiere",
+        "body": "",
+        "isOfficial": true,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": false,
+        "role": null,
+        "discipline": "Spettacolo",
+        "confidence": 0.34,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "079-penalty-with-high",
+        "title": "Audizione attore amministrativo",
+        "body": "",
+        "isOfficial": true,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "audizione",
+        "discipline": "Teatro",
+        "confidence": 0.71,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "080-penalty-with-high",
+        "title": "Audizione attore amministrativa",
+        "body": "",
+        "isOfficial": true,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "audizione",
+        "discipline": "Teatro",
+        "confidence": 0.71,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "081-penalty-with-high",
+        "title": "Audizione attore contabile",
+        "body": "",
+        "isOfficial": true,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "audizione",
+        "discipline": "Teatro",
+        "confidence": 0.73,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "082-penalty-with-high",
+        "title": "Audizione attore ragioneria",
+        "body": "",
+        "isOfficial": true,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "audizione",
+        "discipline": "Teatro",
+        "confidence": 0.71,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "083-penalty-with-high",
+        "title": "Audizione attore biglietteria",
+        "body": "",
+        "isOfficial": true,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "audizione",
+        "discipline": "Teatro",
+        "confidence": 0.71,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "084-penalty-with-high",
+        "title": "Audizione attore segreteria",
+        "body": "",
+        "isOfficial": true,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "audizione",
+        "discipline": "Teatro",
+        "confidence": 0.75,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "085-penalty-with-high",
+        "title": "Audizione attore portierato",
+        "body": "",
+        "isOfficial": true,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "audizione",
+        "discipline": "Teatro",
+        "confidence": 0.75,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "086-penalty-with-high",
+        "title": "Audizione attore custode",
+        "body": "",
+        "isOfficial": true,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "audizione",
+        "discipline": "Teatro",
+        "confidence": 0.75,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "087-penalty-with-high",
+        "title": "Audizione attore manutenzione",
+        "body": "",
+        "isOfficial": true,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "audizione",
+        "discipline": "Teatro",
+        "confidence": 0.75,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "088-penalty-with-high",
+        "title": "Audizione attore fonico",
+        "body": "",
+        "isOfficial": true,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "audizione",
+        "discipline": "Teatro",
+        "confidence": 0.78,
+        "status": "Pubblicato"
+      }
+    },
+    {
+      "input": {
+        "id": "089-penalty-with-high",
+        "title": "Audizione attore tecnico luci",
+        "body": "",
+        "isOfficial": true,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "audizione",
+        "discipline": "Teatro",
+        "confidence": 0.75,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "090-penalty-with-high",
+        "title": "Audizione attore macchinista",
+        "body": "",
+        "isOfficial": true,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "audizione",
+        "discipline": "Teatro",
+        "confidence": 0.75,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "091-penalty-with-high",
+        "title": "Audizione attore sarta",
+        "body": "",
+        "isOfficial": true,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "audizione",
+        "discipline": "Teatro",
+        "confidence": 0.79,
+        "status": "Pubblicato"
+      }
+    },
+    {
+      "input": {
+        "id": "092-penalty-with-high",
+        "title": "Audizione attore truccatore",
+        "body": "",
+        "isOfficial": true,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "audizione",
+        "discipline": "Teatro",
+        "confidence": 0.79,
+        "status": "Pubblicato"
+      }
+    },
+    {
+      "input": {
+        "id": "093-penalty-with-high",
+        "title": "Audizione attore parrucchiere",
+        "body": "",
+        "isOfficial": true,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "audizione",
+        "discipline": "Teatro",
+        "confidence": 0.79,
+        "status": "Pubblicato"
+      }
+    },
+    {
+      "input": {
+        "id": "094-hard",
+        "title": "Audizione attore orchestra fornitura",
+        "body": "Concorso per il teatro",
+        "isOfficial": true,
+        "deadlineOffsetDays": 20,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": false,
+        "role": "audizione",
+        "discipline": "Musica",
+        "confidence": 0.70,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "095-hard",
+        "title": "Audizione attore orchestra forniture",
+        "body": "Concorso per il teatro",
+        "isOfficial": true,
+        "deadlineOffsetDays": 20,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": false,
+        "role": "audizione",
+        "discipline": "Musica",
+        "confidence": 0.70,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "096-hard",
+        "title": "Audizione attore orchestra appalto",
+        "body": "Concorso per il teatro",
+        "isOfficial": true,
+        "deadlineOffsetDays": 20,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": false,
+        "role": "audizione",
+        "discipline": "Musica",
+        "confidence": 0.70,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "097-hard",
+        "title": "Audizione attore orchestra appalti",
+        "body": "Concorso per il teatro",
+        "isOfficial": true,
+        "deadlineOffsetDays": 20,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": false,
+        "role": "audizione",
+        "discipline": "Musica",
+        "confidence": 0.70,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "098-hard",
+        "title": "Audizione attore orchestra gara",
+        "body": "Concorso per il teatro",
+        "isOfficial": true,
+        "deadlineOffsetDays": 20,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": false,
+        "role": "audizione",
+        "discipline": "Musica",
+        "confidence": 0.70,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "099-hard",
+        "title": "Audizione attore orchestra gare",
+        "body": "Concorso per il teatro",
+        "isOfficial": true,
+        "deadlineOffsetDays": 20,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": false,
+        "role": "audizione",
+        "discipline": "Musica",
+        "confidence": 0.70,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "100-hard",
+        "title": "Audizione attore orchestra ict",
+        "body": "Concorso per il teatro",
+        "isOfficial": true,
+        "deadlineOffsetDays": 20,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": false,
+        "role": "audizione",
+        "discipline": "Musica",
+        "confidence": 0.70,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "101-hard",
+        "title": "Audizione attore orchestra informatico",
+        "body": "Concorso per il teatro",
+        "isOfficial": true,
+        "deadlineOffsetDays": 20,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": false,
+        "role": "audizione",
+        "discipline": "Musica",
+        "confidence": 0.70,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "102-hard",
+        "title": "Audizione attore orchestra developer",
+        "body": "Concorso per il teatro",
+        "isOfficial": true,
+        "deadlineOffsetDays": 20,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": false,
+        "role": "audizione",
+        "discipline": "Musica",
+        "confidence": 0.70,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "103-hard",
+        "title": "Audizione attore orchestra hr",
+        "body": "Concorso per il teatro",
+        "isOfficial": true,
+        "deadlineOffsetDays": 20,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": false,
+        "role": "audizione",
+        "discipline": "Musica",
+        "confidence": 0.70,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "104-hard",
+        "title": "Audizione attore orchestra risorse umane",
+        "body": "Concorso per il teatro",
+        "isOfficial": true,
+        "deadlineOffsetDays": 20,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": false,
+        "role": "audizione",
+        "discipline": "Musica",
+        "confidence": 0.70,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "105-hard",
+        "title": "Audizione attore orchestra software",
+        "body": "Concorso per il teatro",
+        "isOfficial": true,
+        "deadlineOffsetDays": 20,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": false,
+        "role": "audizione",
+        "discipline": "Musica",
+        "confidence": 0.70,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "106-hard",
+        "title": "Audizione attore orchestra sistemista",
+        "body": "Concorso per il teatro",
+        "isOfficial": true,
+        "deadlineOffsetDays": 20,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": false,
+        "role": "audizione",
+        "discipline": "Musica",
+        "confidence": 0.70,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "107-substring",
+        "title": "garanzia giovani per attori",
+        "body": "",
+        "isOfficial": true,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": false,
+        "role": null,
+        "discipline": "Spettacolo",
+        "confidence": 0.05,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "108-substring",
+        "title": "predictions of the casting",
+        "body": "",
+        "isOfficial": true,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": false,
+        "role": "casting",
+        "discipline": "Spettacolo",
+        "confidence": 0.11,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "109-substring",
+        "title": "dictionary for actor",
+        "body": "",
+        "isOfficial": true,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": false,
+        "role": "actor",
+        "discipline": "Spettacolo",
+        "confidence": 0.11,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "110-substring",
+        "title": "strict audition",
+        "body": "",
+        "isOfficial": true,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": false,
+        "role": null,
+        "discipline": "Spettacolo",
+        "confidence": 0.05,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "111-substring",
+        "title": "chrono selezione cantante",
+        "body": "",
+        "isOfficial": true,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": false,
+        "role": "cantante",
+        "discipline": "Spettacolo",
+        "confidence": 0.19,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "112-substring",
+        "title": "three actors wanted",
+        "body": "",
+        "isOfficial": true,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": false,
+        "role": "actor",
+        "discipline": "Spettacolo",
+        "confidence": 0.11,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "113-substring",
+        "title": "through the choir",
+        "body": "",
+        "isOfficial": true,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": false,
+        "role": "choir",
+        "discipline": "Spettacolo",
+        "confidence": 0.05,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "114-substring",
+        "title": "gareggiare orchestra",
+        "body": "",
+        "isOfficial": true,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": false,
+        "role": "orchestra",
+        "discipline": "Musica",
+        "confidence": 0.15,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "115-substring",
+        "title": "ictus teatro attore",
+        "body": "",
+        "isOfficial": true,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": false,
+        "role": "attore",
+        "discipline": "Teatro",
+        "confidence": 0.21,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "116-substring",
+        "title": "hrdcom casting",
+        "body": "",
+        "isOfficial": true,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": false,
+        "role": "casting",
+        "discipline": "Spettacolo",
+        "confidence": 0.11,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "117-substring",
+        "title": "coroner and actor",
+        "body": "",
+        "isOfficial": true,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "actor",
+        "discipline": "Musica",
+        "confidence": 0.84,
+        "status": "Pubblicato"
+      }
+    },
+    {
+      "input": {
+        "id": "118-substring",
+        "title": "decoro del teatro attore",
+        "body": "",
+        "isOfficial": true,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "attore",
+        "discipline": "Musica",
+        "confidence": 0.90,
+        "status": "Pubblicato"
+      }
+    },
+    {
+      "input": {
+        "id": "119-substring",
+        "title": "scorrere audizione",
+        "body": "",
+        "isOfficial": true,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "audizione",
+        "discipline": "Spettacolo",
+        "confidence": 0.71,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "120-substring",
+        "title": "violation of rules actor",
+        "body": "",
+        "isOfficial": true,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "actor",
+        "discipline": "Spettacolo",
+        "confidence": 0.77,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "121-substring",
+        "title": "violino viola",
+        "body": "",
+        "isOfficial": true,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "violino",
+        "discipline": "Spettacolo",
+        "confidence": 0.65,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "122-substring",
+        "title": "mimosa festival casting",
+        "body": "",
+        "isOfficial": true,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "casting",
+        "discipline": "Spettacolo",
+        "confidence": 0.79,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "123-substring",
+        "title": "cornovaglia tour casting",
+        "body": "",
+        "isOfficial": true,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "casting",
+        "discipline": "Spettacolo",
+        "confidence": 0.77,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "124-substring",
+        "title": "ARPA Lombardia casting",
+        "body": "",
+        "isOfficial": true,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "casting",
+        "discipline": "Spettacolo",
+        "confidence": 0.77,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "125-substring",
+        "title": "ballottaggio casting",
+        "body": "",
+        "isOfficial": true,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "casting",
+        "discipline": "Danza",
+        "confidence": 0.75,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "126-substring",
+        "title": "musical con attore",
+        "body": "",
+        "isOfficial": true,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "attore",
+        "discipline": "Musica",
+        "confidence": 0.75,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "127-substring",
+        "title": "orchestrale audizione",
+        "body": "",
+        "isOfficial": true,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "audizione",
+        "discipline": "Musica",
+        "confidence": 0.93,
+        "status": "Pubblicato"
+      }
+    },
+    {
+      "input": {
+        "id": "128-substring",
+        "title": "danzatore danzatrice",
+        "body": "",
+        "isOfficial": true,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "danzatore",
+        "discipline": "Danza",
+        "confidence": 0.99,
+        "status": "Pubblicato"
+      }
+    },
+    {
+      "input": {
+        "id": "129-substring",
+        "title": "teatrino attrice",
+        "body": "",
+        "isOfficial": true,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "attrice",
+        "discipline": "Teatro",
+        "confidence": 0.75,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "130-substring",
+        "title": "tromboncino tromba",
+        "body": "",
+        "isOfficial": true,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": false,
+        "role": "tromba",
+        "discipline": "Spettacolo",
+        "confidence": 0.59,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "131-substring",
+        "title": "softwareless attore",
+        "body": "",
+        "isOfficial": true,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": false,
+        "role": "attore",
+        "discipline": "Teatro",
+        "confidence": 0.15,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "132-substring",
+        "title": "sistemistico actor",
+        "body": "",
+        "isOfficial": true,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "actor",
+        "discipline": "Spettacolo",
+        "confidence": 0.71,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "133-substring",
+        "title": "forniture di scena per attore",
+        "body": "",
+        "isOfficial": true,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": false,
+        "role": "attore",
+        "discipline": "Teatro",
+        "confidence": 0.15,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "134-substring",
+        "title": "informatica per attore",
+        "body": "",
+        "isOfficial": true,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "attore",
+        "discipline": "Teatro",
+        "confidence": 0.75,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "135-substring",
+        "title": "risorse umane e artistiche attore",
+        "body": "",
+        "isOfficial": true,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": false,
+        "role": "attore",
+        "discipline": "Teatro",
+        "confidence": 0.15,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "136-substring",
+        "title": "appaltatore attore",
+        "body": "",
+        "isOfficial": true,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "attore",
+        "discipline": "Teatro",
+        "confidence": 0.75,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "137-role-order",
+        "title": "coro audizione",
+        "body": "",
+        "isOfficial": true,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "audizione",
+        "discipline": "Musica",
+        "confidence": 0.84,
+        "status": "Pubblicato"
+      }
+    },
+    {
+      "input": {
+        "id": "138-role-order-rev",
+        "title": "audizione coro",
+        "body": "",
+        "isOfficial": true,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "audizione",
+        "discipline": "Musica",
+        "confidence": 0.84,
+        "status": "Pubblicato"
+      }
+    },
+    {
+      "input": {
+        "id": "139-role-order",
+        "title": "teatro viola",
+        "body": "",
+        "isOfficial": true,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "viola",
+        "discipline": "Teatro",
+        "confidence": 0.69,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "140-role-order-rev",
+        "title": "viola teatro",
+        "body": "",
+        "isOfficial": true,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "viola",
+        "discipline": "Teatro",
+        "confidence": 0.69,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "141-role-order",
+        "title": "viola violino",
+        "body": "",
+        "isOfficial": true,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "violino",
+        "discipline": "Spettacolo",
+        "confidence": 0.65,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "142-role-order-rev",
+        "title": "violino viola",
+        "body": "",
+        "isOfficial": true,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "violino",
+        "discipline": "Spettacolo",
+        "confidence": 0.65,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "143-role-order",
+        "title": "actor casting",
+        "body": "",
+        "isOfficial": true,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "casting",
+        "discipline": "Spettacolo",
+        "confidence": 0.89,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "144-role-order-rev",
+        "title": "casting actor",
+        "body": "",
+        "isOfficial": true,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "casting",
+        "discipline": "Spettacolo",
+        "confidence": 0.89,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "145-role-order",
+        "title": "danza orchestra",
+        "body": "",
+        "isOfficial": true,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "orchestra",
+        "discipline": "Danza",
+        "confidence": 0.83,
+        "status": "Pubblicato"
+      }
+    },
+    {
+      "input": {
+        "id": "146-role-order-rev",
+        "title": "orchestra danza",
+        "body": "",
+        "isOfficial": true,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "orchestra",
+        "discipline": "Danza",
+        "confidence": 0.83,
+        "status": "Pubblicato"
+      }
+    },
+    {
+      "input": {
+        "id": "147-role-order",
+        "title": "regista cantante",
+        "body": "",
+        "isOfficial": true,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "cantante",
+        "discipline": "Spettacolo",
+        "confidence": 0.77,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "148-role-order-rev",
+        "title": "cantante regista",
+        "body": "",
+        "isOfficial": true,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "cantante",
+        "discipline": "Spettacolo",
+        "confidence": 0.77,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "149-role-order",
+        "title": "arpa tromba",
+        "body": "",
+        "isOfficial": true,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "tromba",
+        "discipline": "Spettacolo",
+        "confidence": 0.65,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "150-role-order-rev",
+        "title": "tromba arpa",
+        "body": "",
+        "isOfficial": true,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "tromba",
+        "discipline": "Spettacolo",
+        "confidence": 0.65,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "151-role-order",
+        "title": "trombone tromba",
+        "body": "",
+        "isOfficial": true,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "tromba",
+        "discipline": "Spettacolo",
+        "confidence": 0.65,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "152-role-order-rev",
+        "title": "tromba trombone",
+        "body": "",
+        "isOfficial": true,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "tromba",
+        "discipline": "Spettacolo",
+        "confidence": 0.65,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "153-role-order",
+        "title": "artista del coro coro",
+        "body": "",
+        "isOfficial": true,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "artista del coro",
+        "discipline": "Musica",
+        "confidence": 0.86,
+        "status": "Pubblicato"
+      }
+    },
+    {
+      "input": {
+        "id": "154-role-order-rev",
+        "title": "coro artista del coro",
+        "body": "",
+        "isOfficial": true,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "artista del coro",
+        "discipline": "Musica",
+        "confidence": 0.86,
+        "status": "Pubblicato"
+      }
+    },
+    {
+      "input": {
+        "id": "155-role-order",
+        "title": "choir singer",
+        "body": "",
+        "isOfficial": true,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "singer",
+        "discipline": "Spettacolo",
+        "confidence": 0.69,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "156-role-order-rev",
+        "title": "singer choir",
+        "body": "",
+        "isOfficial": true,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "singer",
+        "discipline": "Spettacolo",
+        "confidence": 0.69,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "157-role-order",
+        "title": "selezione artistica teatro",
+        "body": "",
+        "isOfficial": true,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "selezione artistica",
+        "discipline": "Teatro",
+        "confidence": 0.81,
+        "status": "Pubblicato"
+      }
+    },
+    {
+      "input": {
+        "id": "158-role-order-rev",
+        "title": "teatro selezione artistica",
+        "body": "",
+        "isOfficial": true,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "selezione artistica",
+        "discipline": "Teatro",
+        "confidence": 0.81,
+        "status": "Pubblicato"
+      }
+    },
+    {
+      "input": {
+        "id": "159-role-order",
+        "title": "mimo performer",
+        "body": "",
+        "isOfficial": true,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "performer",
+        "discipline": "Spettacolo",
+        "confidence": 0.77,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "160-role-order-rev",
+        "title": "performer mimo",
+        "body": "",
+        "isOfficial": true,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "performer",
+        "discipline": "Spettacolo",
+        "confidence": 0.77,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "161-threshold",
+        "title": "coro",
+        "body": "",
+        "isOfficial": true,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": false,
+        "role": "coro",
+        "discipline": "Musica",
+        "confidence": 0.66,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "162-threshold",
+        "title": "coro e teatro",
+        "body": "",
+        "isOfficial": true,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "coro",
+        "discipline": "Musica",
+        "confidence": 0.72,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "163-threshold",
+        "title": "arpa",
+        "body": "",
+        "isOfficial": true,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": false,
+        "role": "arpa",
+        "discipline": "Spettacolo",
+        "confidence": 0.59,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "164-threshold",
+        "title": "arpa tromba",
+        "body": "",
+        "isOfficial": true,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "tromba",
+        "discipline": "Spettacolo",
+        "confidence": 0.65,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "165-threshold",
+        "title": "attore teatro sarta",
+        "body": "",
+        "isOfficial": true,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "attore",
+        "discipline": "Teatro",
+        "confidence": 0.67,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "166-threshold",
+        "title": "attore sarta",
+        "body": "",
+        "isOfficial": true,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": false,
+        "role": "attore",
+        "discipline": "Teatro",
+        "confidence": 0.61,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "167-threshold",
+        "title": "audizione segreteria",
+        "body": "",
+        "isOfficial": true,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": false,
+        "role": "audizione",
+        "discipline": "Spettacolo",
+        "confidence": 0.53,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "168-threshold",
+        "title": "cantante teatro truccatore",
+        "body": "",
+        "isOfficial": true,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": false,
+        "role": "cantante",
+        "discipline": "Teatro",
+        "confidence": 0.65,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "169-threshold",
+        "title": "orchestra contabile",
+        "body": "",
+        "isOfficial": true,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": false,
+        "role": "orchestra",
+        "discipline": "Musica",
+        "confidence": 0.55,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "170-threshold",
+        "title": "attore audizione casting ragioneria",
+        "body": "",
+        "isOfficial": true,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "audizione",
+        "discipline": "Teatro",
+        "confidence": 0.89,
+        "status": "Pubblicato"
+      }
+    },
+    {
+      "input": {
+        "id": "171-concorso",
+        "title": "concorso attore",
+        "body": "",
+        "isOfficial": true,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "attore",
+        "discipline": "Teatro",
+        "confidence": 0.85,
+        "status": "Pubblicato"
+      }
+    },
+    {
+      "input": {
+        "id": "172-concorso",
+        "title": "selezione attore",
+        "body": "",
+        "isOfficial": true,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "attore",
+        "discipline": "Teatro",
+        "confidence": 0.85,
+        "status": "Pubblicato"
+      }
+    },
+    {
+      "input": {
+        "id": "173-concorso",
+        "title": "selezione artistica",
+        "body": "",
+        "isOfficial": true,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": false,
+        "role": "selezione artistica",
+        "discipline": "Spettacolo",
+        "confidence": 0.71,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "174-concorso",
+        "title": "Concorso pubblico",
+        "body": "per esami",
+        "isOfficial": true,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": false,
+        "role": null,
+        "discipline": "Spettacolo",
+        "confidence": 0.58,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "175-concorso",
+        "title": "concorso",
+        "body": "",
+        "isOfficial": false,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": false,
+        "role": null,
+        "discipline": "Spettacolo",
+        "confidence": 0.40,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "176-concorso",
+        "title": "selezionare attore",
+        "body": "",
+        "isOfficial": true,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "attore",
+        "discipline": "Teatro",
+        "confidence": 0.75,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "177-deadline",
+        "title": "Concorso attore teatro",
+        "body": "Selezione per orchestra",
+        "isOfficial": true,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "attore",
+        "discipline": "Musica",
+        "confidence": 0.99,
+        "status": "Pubblicato"
+      }
+    },
+    {
+      "input": {
+        "id": "178-deadline",
+        "title": "Concorso attore teatro",
+        "body": "Selezione per orchestra",
+        "isOfficial": true,
+        "deadlineOffsetDays": -400,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "attore",
+        "discipline": "Musica",
+        "confidence": 0.99,
+        "status": "Scaduto"
+      }
+    },
+    {
+      "input": {
+        "id": "179-deadline",
+        "title": "Concorso attore teatro",
+        "body": "Selezione per orchestra",
+        "isOfficial": true,
+        "deadlineOffsetDays": -1,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "attore",
+        "discipline": "Musica",
+        "confidence": 0.99,
+        "status": "Scaduto"
+      }
+    },
+    {
+      "input": {
+        "id": "180-deadline",
+        "title": "Concorso attore teatro",
+        "body": "Selezione per orchestra",
+        "isOfficial": true,
+        "deadlineOffsetDays": 0,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "attore",
+        "discipline": "Musica",
+        "confidence": 0.99,
+        "status": "Pubblicato"
+      }
+    },
+    {
+      "input": {
+        "id": "181-deadline",
+        "title": "Concorso attore teatro",
+        "body": "Selezione per orchestra",
+        "isOfficial": true,
+        "deadlineOffsetDays": 1,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "attore",
+        "discipline": "Musica",
+        "confidence": 0.99,
+        "status": "Pubblicato"
+      }
+    },
+    {
+      "input": {
+        "id": "182-deadline",
+        "title": "Concorso attore teatro",
+        "body": "Selezione per orchestra",
+        "isOfficial": true,
+        "deadlineOffsetDays": 30,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "attore",
+        "discipline": "Musica",
+        "confidence": 0.99,
+        "status": "Pubblicato"
+      }
+    },
+    {
+      "input": {
+        "id": "183-deadline",
+        "title": "Concorso attore teatro",
+        "body": "Selezione per orchestra",
+        "isOfficial": true,
+        "deadlineOffsetDays": 4000,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "attore",
+        "discipline": "Musica",
+        "confidence": 0.99,
+        "status": "Pubblicato"
+      }
+    },
+    {
+      "input": {
+        "id": "184-deadline",
+        "title": "Concorso attore teatro",
+        "body": "Selezione per orchestra",
+        "isOfficial": false,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "attore",
+        "discipline": "Musica",
+        "confidence": 0.91,
+        "status": "Pubblicato"
+      }
+    },
+    {
+      "input": {
+        "id": "185-deadline",
+        "title": "Concorso attore teatro",
+        "body": "Selezione per orchestra",
+        "isOfficial": false,
+        "deadlineOffsetDays": -400,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "attore",
+        "discipline": "Musica",
+        "confidence": 0.94,
+        "status": "Scaduto"
+      }
+    },
+    {
+      "input": {
+        "id": "186-deadline",
+        "title": "Concorso attore teatro",
+        "body": "Selezione per orchestra",
+        "isOfficial": false,
+        "deadlineOffsetDays": -1,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "attore",
+        "discipline": "Musica",
+        "confidence": 0.94,
+        "status": "Scaduto"
+      }
+    },
+    {
+      "input": {
+        "id": "187-deadline",
+        "title": "Concorso attore teatro",
+        "body": "Selezione per orchestra",
+        "isOfficial": false,
+        "deadlineOffsetDays": 0,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "attore",
+        "discipline": "Musica",
+        "confidence": 0.94,
+        "status": "Pubblicato"
+      }
+    },
+    {
+      "input": {
+        "id": "188-deadline",
+        "title": "Concorso attore teatro",
+        "body": "Selezione per orchestra",
+        "isOfficial": false,
+        "deadlineOffsetDays": 1,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "attore",
+        "discipline": "Musica",
+        "confidence": 0.94,
+        "status": "Pubblicato"
+      }
+    },
+    {
+      "input": {
+        "id": "189-deadline",
+        "title": "Concorso attore teatro",
+        "body": "Selezione per orchestra",
+        "isOfficial": false,
+        "deadlineOffsetDays": 30,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "attore",
+        "discipline": "Musica",
+        "confidence": 0.94,
+        "status": "Pubblicato"
+      }
+    },
+    {
+      "input": {
+        "id": "190-deadline",
+        "title": "Concorso attore teatro",
+        "body": "Selezione per orchestra",
+        "isOfficial": false,
+        "deadlineOffsetDays": 4000,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "attore",
+        "discipline": "Musica",
+        "confidence": 0.94,
+        "status": "Pubblicato"
+      }
+    },
+    {
+      "input": {
+        "id": "191-clamp-max",
+        "title": "audizione audizioni casting attore attrice artista del coro orchestra cantante danzatore danzatrice ballerino ballerina performer maestro collaboratore strumentista actor actress dancer",
+        "body": "coro musicista soprano tenore baritono danza mimo regista scuola per attori selezione artistica violino viola violoncello contrabbasso flauto oboe clarinetto fagotto corno tromba trombone arpa percussioni teatro singer musician choir concorso selezione",
+        "isOfficial": true,
+        "deadlineOffsetDays": 90,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "audizione",
+        "discipline": "Danza",
+        "confidence": 0.99,
+        "status": "Pubblicato"
+      }
+    },
+    {
+      "input": {
+        "id": "192-clamp-max",
+        "title": "audizione audizioni casting attore attrice artista del coro orchestra cantante",
+        "body": "concorso",
+        "isOfficial": true,
+        "deadlineOffsetDays": 90,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "audizione",
+        "discipline": "Musica",
+        "confidence": 0.99,
+        "status": "Pubblicato"
+      }
+    },
+    {
+      "input": {
+        "id": "193-clamp-min",
+        "title": "amministrativo amministrativa contabile ragioneria biglietteria segreteria portierato custode manutenzione fonico tecnico luci macchinista sarta truccatore parrucchiere",
+        "body": "fornitura forniture appalto appalti gara gare ict informatico developer hr risorse umane software sistemista",
+        "isOfficial": false,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": false,
+        "role": null,
+        "discipline": "Spettacolo",
+        "confidence": 0.05,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "194-clamp-min",
+        "title": "fornitura software",
+        "body": "",
+        "isOfficial": false,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": false,
+        "role": null,
+        "discipline": "Spettacolo",
+        "confidence": 0.05,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "195-exclusion",
+        "title": "Audizione attore stage estivo",
+        "body": "",
+        "isOfficial": true,
+        "deadlineOffsetDays": 10,
+        "userExclusions": [
+          "stage"
+        ]
+      },
+      "expected": {
+        "excluded": true,
+        "isArtistic": false,
+        "role": null,
+        "discipline": null,
+        "confidence": null,
+        "status": null
+      }
+    },
+    {
+      "input": {
+        "id": "196-exclusion",
+        "title": "Audizione attore STAGE estivo",
+        "body": "",
+        "isOfficial": true,
+        "deadlineOffsetDays": 10,
+        "userExclusions": [
+          "stage"
+        ]
+      },
+      "expected": {
+        "excluded": true,
+        "isArtistic": false,
+        "role": null,
+        "discipline": null,
+        "confidence": null,
+        "status": null
+      }
+    },
+    {
+      "input": {
+        "id": "197-exclusion",
+        "title": "Audizione attore",
+        "body": "per volontari",
+        "isOfficial": true,
+        "deadlineOffsetDays": 10,
+        "userExclusions": [
+          "volontari"
+        ]
+      },
+      "expected": {
+        "excluded": true,
+        "isArtistic": false,
+        "role": null,
+        "discipline": null,
+        "confidence": null,
+        "status": null
+      }
+    },
+    {
+      "input": {
+        "id": "198-exclusion",
+        "title": "Audizione attore",
+        "body": "per volontari",
+        "isOfficial": true,
+        "deadlineOffsetDays": 10,
+        "userExclusions": [
+          "tirocinio"
+        ]
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "audizione",
+        "discipline": "Teatro",
+        "confidence": 0.96,
+        "status": "Pubblicato"
+      }
+    },
+    {
+      "input": {
+        "id": "199-exclusion",
+        "title": "Audizione attore",
+        "body": "per volontari",
+        "isOfficial": true,
+        "deadlineOffsetDays": 10,
+        "userExclusions": [
+          "tirocinio",
+          "volon"
+        ]
+      },
+      "expected": {
+        "excluded": true,
+        "isArtistic": false,
+        "role": null,
+        "discipline": null,
+        "confidence": null,
+        "status": null
+      }
+    },
+    {
+      "input": {
+        "id": "200-exclusion",
+        "title": "Casting attrice tirocinante",
+        "body": "",
+        "isOfficial": true,
+        "deadlineOffsetDays": null,
+        "userExclusions": [
+          "tirocin"
+        ]
+      },
+      "expected": {
+        "excluded": true,
+        "isArtistic": false,
+        "role": null,
+        "discipline": null,
+        "confidence": null,
+        "status": null
+      }
+    },
+    {
+      "input": {
+        "id": "201-exclusion",
+        "title": "Fornitura software",
+        "body": "",
+        "isOfficial": true,
+        "deadlineOffsetDays": null,
+        "userExclusions": [
+          "software"
+        ]
+      },
+      "expected": {
+        "excluded": true,
+        "isArtistic": false,
+        "role": null,
+        "discipline": null,
+        "confidence": null,
+        "status": null
+      }
+    },
+    {
+      "input": {
+        "id": "202-exclusion",
+        "title": "Audizione   attore\n\nstage",
+        "body": "",
+        "isOfficial": true,
+        "deadlineOffsetDays": null,
+        "userExclusions": [
+          "attore stage"
+        ]
+      },
+      "expected": {
+        "excluded": true,
+        "isArtistic": false,
+        "role": null,
+        "discipline": null,
+        "confidence": null,
+        "status": null
+      }
+    },
+    {
+      "input": {
+        "id": "203-misc",
+        "title": "AUDIZIONE ATTORE",
+        "body": "",
+        "isOfficial": true,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "audizione",
+        "discipline": "Teatro",
+        "confidence": 0.93,
+        "status": "Pubblicato"
+      }
+    },
+    {
+      "input": {
+        "id": "204-misc",
+        "title": "  Audizione \t\n  Attore  ",
+        "body": "  Teatro   ",
+        "isOfficial": true,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "audizione",
+        "discipline": "Teatro",
+        "confidence": 0.99,
+        "status": "Pubblicato"
+      }
+    },
+    {
+      "input": {
+        "id": "205-misc",
+        "title": "Open call for actors",
+        "body": "Deadline: 12 January 2027",
+        "isOfficial": false,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "actor",
+        "discipline": "Spettacolo",
+        "confidence": 0.53,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "206-misc",
+        "title": "Dancer wanted",
+        "body": "The singer and the musician join the choir",
+        "isOfficial": false,
+        "deadlineOffsetDays": 5,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "dancer",
+        "discipline": "Musica",
+        "confidence": 0.84,
+        "status": "Pubblicato"
+      }
+    },
+    {
+      "input": {
+        "id": "207-misc",
+        "title": "Avviso generico",
+        "body": "",
+        "isOfficial": true,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": false,
+        "role": null,
+        "discipline": "Spettacolo",
+        "confidence": 0.48,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "208-misc",
+        "title": "",
+        "body": "audizione attore",
+        "isOfficial": true,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "audizione",
+        "discipline": "Teatro",
+        "confidence": 0.93,
+        "status": "Pubblicato"
+      }
+    },
+    {
+      "input": {
+        "id": "209-misc",
+        "title": "Mostra fotografica",
+        "body": "Nessun segnale artistico",
+        "isOfficial": true,
+        "deadlineOffsetDays": 10,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": false,
+        "role": null,
+        "discipline": "Spettacolo",
+        "confidence": 0.51,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "210-misc",
+        "title": "Bando",
+        "body": "Ballo liscio e danza",
+        "isOfficial": true,
+        "deadlineOffsetDays": -5,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": false,
+        "role": "danza",
+        "discipline": "Danza",
+        "confidence": 0.68,
+        "status": "Scaduto"
+      }
+    },
+    {
+      "input": {
+        "id": "211-random",
+        "title": "danzatrice trombone",
+        "body": "artista del coro ballerino",
+        "isOfficial": false,
+        "deadlineOffsetDays": -30,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "artista del coro",
+        "discipline": "Danza",
+        "confidence": 0.99,
+        "status": "Scaduto"
+      }
+    },
+    {
+      "input": {
+        "id": "212-random",
+        "title": "actress musician",
+        "body": "casting clarinetto manutenzione",
+        "isOfficial": false,
+        "deadlineOffsetDays": 15,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "casting",
+        "discipline": "Musica",
+        "confidence": 0.74,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "213-random",
+        "title": "tromba",
+        "body": "performer ict concorso",
+        "isOfficial": false,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": false,
+        "role": "performer",
+        "discipline": "Spettacolo",
+        "confidence": 0.07,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "214-random",
+        "title": "strumentista arpa",
+        "body": "coro trombone artista del coro",
+        "isOfficial": true,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "artista del coro",
+        "discipline": "Musica",
+        "confidence": 0.99,
+        "status": "Pubblicato"
+      }
+    },
+    {
+      "input": {
+        "id": "215-random",
+        "title": "casting",
+        "body": "choir concorso",
+        "isOfficial": false,
+        "deadlineOffsetDays": 365,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "casting",
+        "discipline": "Spettacolo",
+        "confidence": 0.74,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "216-random",
+        "title": "violoncello audizione",
+        "body": "performer mimo",
+        "isOfficial": true,
+        "deadlineOffsetDays": 15,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "audizione",
+        "discipline": "Spettacolo",
+        "confidence": 0.99,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "217-random",
+        "title": "dancer",
+        "body": "ragioneria",
+        "isOfficial": true,
+        "deadlineOffsetDays": 365,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": false,
+        "role": "dancer",
+        "discipline": "Spettacolo",
+        "confidence": 0.52,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "218-random",
+        "title": "attrice",
+        "body": " concorso",
+        "isOfficial": false,
+        "deadlineOffsetDays": -30,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "attrice",
+        "discipline": "Teatro",
+        "confidence": 0.70,
+        "status": "Scaduto"
+      }
+    },
+    {
+      "input": {
+        "id": "219-random",
+        "title": "orchestra",
+        "body": "tenore truccatore concorso",
+        "isOfficial": true,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "orchestra",
+        "discipline": "Musica",
+        "confidence": 0.79,
+        "status": "Pubblicato"
+      }
+    },
+    {
+      "input": {
+        "id": "220-random",
+        "title": "dancer",
+        "body": "choir",
+        "isOfficial": true,
+        "deadlineOffsetDays": 365,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "dancer",
+        "discipline": "Spettacolo",
+        "confidence": 0.82,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "221-random",
+        "title": "musician",
+        "body": " concorso",
+        "isOfficial": true,
+        "deadlineOffsetDays": -30,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": false,
+        "role": "musician",
+        "discipline": "Musica",
+        "confidence": 0.78,
+        "status": "Scaduto"
+      }
+    },
+    {
+      "input": {
+        "id": "222-random",
+        "title": "actor",
+        "body": "violoncello singer",
+        "isOfficial": false,
+        "deadlineOffsetDays": 365,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "actor",
+        "discipline": "Spettacolo",
+        "confidence": 0.70,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "223-random",
+        "title": "corno",
+        "body": "",
+        "isOfficial": true,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": false,
+        "role": "corno",
+        "discipline": "Spettacolo",
+        "confidence": 0.59,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "224-random",
+        "title": "teatro",
+        "body": "viola concorso",
+        "isOfficial": true,
+        "deadlineOffsetDays": 15,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "viola",
+        "discipline": "Teatro",
+        "confidence": 0.82,
+        "status": "Pubblicato"
+      }
+    },
+    {
+      "input": {
+        "id": "225-random",
+        "title": "artista del coro choir",
+        "body": "attrice percussioni concorso",
+        "isOfficial": false,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "attrice",
+        "discipline": "Musica",
+        "confidence": 0.99,
+        "status": "Pubblicato"
+      }
+    },
+    {
+      "input": {
+        "id": "226-random",
+        "title": "clarinetto",
+        "body": "scuola per attori casting",
+        "isOfficial": false,
+        "deadlineOffsetDays": -30,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "casting",
+        "discipline": "Spettacolo",
+        "confidence": 0.70,
+        "status": "Scaduto"
+      }
+    },
+    {
+      "input": {
+        "id": "227-random",
+        "title": "soprano",
+        "body": "portierato",
+        "isOfficial": false,
+        "deadlineOffsetDays": 15,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": false,
+        "role": "soprano",
+        "discipline": "Spettacolo",
+        "confidence": 0.28,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "228-random",
+        "title": "viola",
+        "body": "selezione artistica concorso",
+        "isOfficial": true,
+        "deadlineOffsetDays": 15,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "selezione artistica",
+        "discipline": "Spettacolo",
+        "confidence": 0.80,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "229-random",
+        "title": "actress",
+        "body": "attrice violino",
+        "isOfficial": false,
+        "deadlineOffsetDays": -30,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "attrice",
+        "discipline": "Teatro",
+        "confidence": 0.84,
+        "status": "Scaduto"
+      }
+    },
+    {
+      "input": {
+        "id": "230-random",
+        "title": "violino dancer",
+        "body": "flauto coro",
+        "isOfficial": false,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "dancer",
+        "discipline": "Musica",
+        "confidence": 0.78,
+        "status": "Pubblicato"
+      }
+    },
+    {
+      "input": {
+        "id": "231-random",
+        "title": "artista del coro manutenzione",
+        "body": "custode ragioneria fagotto concorso",
+        "isOfficial": false,
+        "deadlineOffsetDays": 15,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": false,
+        "role": "artista del coro",
+        "discipline": "Musica",
+        "confidence": 0.29,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "232-random",
+        "title": "soprano",
+        "body": "tecnico luci",
+        "isOfficial": false,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": false,
+        "role": "soprano",
+        "discipline": "Spettacolo",
+        "confidence": 0.25,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "233-random",
+        "title": "tromba tromba",
+        "body": "performer strumentista baritono",
+        "isOfficial": true,
+        "deadlineOffsetDays": 365,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "performer",
+        "discipline": "Spettacolo",
+        "confidence": 0.99,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "234-random",
+        "title": "musicista",
+        "body": "trombone concorso",
+        "isOfficial": true,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "musicista",
+        "discipline": "Musica",
+        "confidence": 0.81,
+        "status": "Pubblicato"
+      }
+    },
+    {
+      "input": {
+        "id": "235-random",
+        "title": "artista del coro",
+        "body": "baritono strumentista",
+        "isOfficial": true,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "artista del coro",
+        "discipline": "Musica",
+        "confidence": 0.99,
+        "status": "Pubblicato"
+      }
+    },
+    {
+      "input": {
+        "id": "236-random",
+        "title": "mimo",
+        "body": "trombone",
+        "isOfficial": false,
+        "deadlineOffsetDays": -30,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "mimo",
+        "discipline": "Spettacolo",
+        "confidence": 0.52,
+        "status": "Scaduto"
+      }
+    },
+    {
+      "input": {
+        "id": "237-random",
+        "title": "ballerina",
+        "body": "corno",
+        "isOfficial": true,
+        "deadlineOffsetDays": 15,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "ballerina",
+        "discipline": "Spettacolo",
+        "confidence": 0.78,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "238-random",
+        "title": "soprano",
+        "body": "corno concorso",
+        "isOfficial": true,
+        "deadlineOffsetDays": -30,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "soprano",
+        "discipline": "Spettacolo",
+        "confidence": 0.80,
+        "status": "Scaduto"
+      }
+    },
+    {
+      "input": {
+        "id": "239-random",
+        "title": "dancer",
+        "body": "",
+        "isOfficial": false,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "dancer",
+        "discipline": "Spettacolo",
+        "confidence": 0.53,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "240-random",
+        "title": "ballerino",
+        "body": "",
+        "isOfficial": true,
+        "deadlineOffsetDays": -30,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "ballerino",
+        "discipline": "Spettacolo",
+        "confidence": 0.72,
+        "status": "Scaduto"
+      }
+    },
+    {
+      "input": {
+        "id": "241-random",
+        "title": "mimo",
+        "body": "mimo",
+        "isOfficial": false,
+        "deadlineOffsetDays": -30,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": false,
+        "role": "mimo",
+        "discipline": "Spettacolo",
+        "confidence": 0.46,
+        "status": "Scaduto"
+      }
+    },
+    {
+      "input": {
+        "id": "242-random",
+        "title": "actress musician",
+        "body": "scuola per attori viola",
+        "isOfficial": false,
+        "deadlineOffsetDays": 15,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "actress",
+        "discipline": "Musica",
+        "confidence": 0.82,
+        "status": "Pubblicato"
+      }
+    },
+    {
+      "input": {
+        "id": "243-random",
+        "title": "violino",
+        "body": "mimo concorso",
+        "isOfficial": true,
+        "deadlineOffsetDays": -30,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "mimo",
+        "discipline": "Spettacolo",
+        "confidence": 0.80,
+        "status": "Scaduto"
+      }
+    },
+    {
+      "input": {
+        "id": "244-random",
+        "title": "attore",
+        "body": "dancer",
+        "isOfficial": false,
+        "deadlineOffsetDays": 15,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "attore",
+        "discipline": "Teatro",
+        "confidence": 0.78,
+        "status": "Pubblicato"
+      }
+    },
+    {
+      "input": {
+        "id": "245-random",
+        "title": "teatro",
+        "body": "percussioni",
+        "isOfficial": true,
+        "deadlineOffsetDays": 365,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "percussioni",
+        "discipline": "Teatro",
+        "confidence": 0.72,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "246-random",
+        "title": "clarinetto",
+        "body": "danza forniture",
+        "isOfficial": false,
+        "deadlineOffsetDays": -30,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": false,
+        "role": "danza",
+        "discipline": "Danza",
+        "confidence": 0.05,
+        "status": "Scaduto"
+      }
+    },
+    {
+      "input": {
+        "id": "247-random",
+        "title": "amministrativa",
+        "body": " concorso",
+        "isOfficial": true,
+        "deadlineOffsetDays": 15,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": false,
+        "role": null,
+        "discipline": "Spettacolo",
+        "confidence": 0.39,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "248-random",
+        "title": "casting",
+        "body": "",
+        "isOfficial": false,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "casting",
+        "discipline": "Spettacolo",
+        "confidence": 0.53,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "249-random",
+        "title": "soprano",
+        "body": "strumentista soprano",
+        "isOfficial": false,
+        "deadlineOffsetDays": 15,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "strumentista",
+        "discipline": "Spettacolo",
+        "confidence": 0.62,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "250-random",
+        "title": "clarinetto",
+        "body": "",
+        "isOfficial": true,
+        "deadlineOffsetDays": -30,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": false,
+        "role": "clarinetto",
+        "discipline": "Spettacolo",
+        "confidence": 0.62,
+        "status": "Scaduto"
+      }
+    },
+    {
+      "input": {
+        "id": "251-random",
+        "title": "ballerina coro",
+        "body": "coro ballerina danzatrice",
+        "isOfficial": false,
+        "deadlineOffsetDays": 15,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "danzatrice",
+        "discipline": "Danza",
+        "confidence": 0.93,
+        "status": "Pubblicato"
+      }
+    },
+    {
+      "input": {
+        "id": "252-random",
+        "title": "performer",
+        "body": "actor actress",
+        "isOfficial": false,
+        "deadlineOffsetDays": 15,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "performer",
+        "discipline": "Spettacolo",
+        "confidence": 0.90,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "253-random",
+        "title": "cantante",
+        "body": "tenore coro",
+        "isOfficial": false,
+        "deadlineOffsetDays": 365,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "cantante",
+        "discipline": "Musica",
+        "confidence": 0.75,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "254-random",
+        "title": "oboe",
+        "body": "",
+        "isOfficial": true,
+        "deadlineOffsetDays": 15,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": false,
+        "role": "oboe",
+        "discipline": "Spettacolo",
+        "confidence": 0.62,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "255-random",
+        "title": "contabile",
+        "body": " concorso",
+        "isOfficial": true,
+        "deadlineOffsetDays": 15,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": false,
+        "role": null,
+        "discipline": "Spettacolo",
+        "confidence": 0.41,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "256-random",
+        "title": "ballerina",
+        "body": "",
+        "isOfficial": false,
+        "deadlineOffsetDays": 365,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "ballerina",
+        "discipline": "Spettacolo",
+        "confidence": 0.54,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "257-random",
+        "title": "cantante",
+        "body": "",
+        "isOfficial": true,
+        "deadlineOffsetDays": -30,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "cantante",
+        "discipline": "Spettacolo",
+        "confidence": 0.72,
+        "status": "Scaduto"
+      }
+    },
+    {
+      "input": {
+        "id": "258-random",
+        "title": "baritono audizioni",
+        "body": "attore actor oboe",
+        "isOfficial": true,
+        "deadlineOffsetDays": 15,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "audizioni",
+        "discipline": "Teatro",
+        "confidence": 0.99,
+        "status": "Pubblicato"
+      }
+    },
+    {
+      "input": {
+        "id": "259-random",
+        "title": "amministrativo",
+        "body": "casting choir",
+        "isOfficial": true,
+        "deadlineOffsetDays": -30,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": false,
+        "role": "casting",
+        "discipline": "Spettacolo",
+        "confidence": 0.60,
+        "status": "Scaduto"
+      }
+    },
+    {
+      "input": {
+        "id": "260-random",
+        "title": "danzatrice",
+        "body": "",
+        "isOfficial": false,
+        "deadlineOffsetDays": -30,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "danzatrice",
+        "discipline": "Danza",
+        "confidence": 0.68,
+        "status": "Scaduto"
+      }
+    },
+    {
+      "input": {
+        "id": "261-random",
+        "title": "scuola per attori",
+        "body": "flauto tromba",
+        "isOfficial": true,
+        "deadlineOffsetDays": 365,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "scuola per attori",
+        "discipline": "Spettacolo",
+        "confidence": 0.76,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "262-random",
+        "title": "cantante",
+        "body": "arpa concorso",
+        "isOfficial": true,
+        "deadlineOffsetDays": 15,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "cantante",
+        "discipline": "Spettacolo",
+        "confidence": 0.88,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "263-random",
+        "title": "orchestra",
+        "body": "",
+        "isOfficial": true,
+        "deadlineOffsetDays": 365,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "orchestra",
+        "discipline": "Musica",
+        "confidence": 0.78,
+        "status": "Pubblicato"
+      }
+    },
+    {
+      "input": {
+        "id": "264-random",
+        "title": "strumentista ballerina",
+        "body": "trombone forniture concorso",
+        "isOfficial": true,
+        "deadlineOffsetDays": 15,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": false,
+        "role": "ballerina",
+        "discipline": "Spettacolo",
+        "confidence": 0.44,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "265-random",
+        "title": "musician attore",
+        "body": "danzatore musician",
+        "isOfficial": true,
+        "deadlineOffsetDays": 365,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "attore",
+        "discipline": "Danza",
+        "confidence": 0.99,
+        "status": "Pubblicato"
+      }
+    },
+    {
+      "input": {
+        "id": "266-random",
+        "title": "biglietteria",
+        "body": "ballerino concorso",
+        "isOfficial": true,
+        "deadlineOffsetDays": 365,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": false,
+        "role": "ballerino",
+        "discipline": "Spettacolo",
+        "confidence": 0.60,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "267-random",
+        "title": "macchinista",
+        "body": "cantante concorso",
+        "isOfficial": true,
+        "deadlineOffsetDays": -30,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": false,
+        "role": "cantante",
+        "discipline": "Spettacolo",
+        "confidence": 0.64,
+        "status": "Scaduto"
+      }
+    },
+    {
+      "input": {
+        "id": "268-random",
+        "title": "artista del coro",
+        "body": "attrice",
+        "isOfficial": false,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "attrice",
+        "discipline": "Musica",
+        "confidence": 0.86,
+        "status": "Pubblicato"
+      }
+    },
+    {
+      "input": {
+        "id": "269-random",
+        "title": "contabile",
+        "body": "selezione artistica",
+        "isOfficial": true,
+        "deadlineOffsetDays": 15,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": false,
+        "role": "selezione artistica",
+        "discipline": "Spettacolo",
+        "confidence": 0.54,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "270-random",
+        "title": "artista del coro portierato",
+        "body": "choir audizioni trombone",
+        "isOfficial": true,
+        "deadlineOffsetDays": 365,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "audizioni",
+        "discipline": "Musica",
+        "confidence": 0.99,
+        "status": "Pubblicato"
+      }
+    },
+    {
+      "input": {
+        "id": "271-random",
+        "title": "artista del coro fagotto",
+        "body": "choir percussioni",
+        "isOfficial": false,
+        "deadlineOffsetDays": 365,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "artista del coro",
+        "discipline": "Musica",
+        "confidence": 0.91,
+        "status": "Pubblicato"
+      }
+    },
+    {
+      "input": {
+        "id": "272-random",
+        "title": "soprano contabile",
+        "body": "baritono actor percussioni",
+        "isOfficial": true,
+        "deadlineOffsetDays": 15,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "actor",
+        "discipline": "Spettacolo",
+        "confidence": 0.76,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "273-random",
+        "title": "strumentista",
+        "body": "actress",
+        "isOfficial": true,
+        "deadlineOffsetDays": 365,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "strumentista",
+        "discipline": "Spettacolo",
+        "confidence": 0.90,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "274-random",
+        "title": "casting violino",
+        "body": "performer soprano",
+        "isOfficial": false,
+        "deadlineOffsetDays": null,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "casting",
+        "discipline": "Spettacolo",
+        "confidence": 0.83,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "275-random",
+        "title": "ballerina maestro collaboratore",
+        "body": "baritono orchestra gara concorso",
+        "isOfficial": false,
+        "deadlineOffsetDays": 365,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": false,
+        "role": "orchestra",
+        "discipline": "Musica",
+        "confidence": 0.52,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "276-random",
+        "title": "contrabbasso",
+        "body": "sarta fagotto concorso",
+        "isOfficial": false,
+        "deadlineOffsetDays": 365,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": false,
+        "role": "contrabbasso",
+        "discipline": "Spettacolo",
+        "confidence": 0.46,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "277-random",
+        "title": "ballerino",
+        "body": " concorso",
+        "isOfficial": false,
+        "deadlineOffsetDays": -30,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "ballerino",
+        "discipline": "Spettacolo",
+        "confidence": 0.64,
+        "status": "Scaduto"
+      }
+    },
+    {
+      "input": {
+        "id": "278-random",
+        "title": "baritono",
+        "body": "clarinetto",
+        "isOfficial": true,
+        "deadlineOffsetDays": 15,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "baritono",
+        "discipline": "Spettacolo",
+        "confidence": 0.70,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "279-random",
+        "title": "strumentista maestro collaboratore",
+        "body": "casting actress dancer",
+        "isOfficial": true,
+        "deadlineOffsetDays": 365,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "casting",
+        "discipline": "Spettacolo",
+        "confidence": 0.99,
+        "status": "Da rivedere"
+      }
+    },
+    {
+      "input": {
+        "id": "280-random",
+        "title": "danzatrice",
+        "body": "viola coro",
+        "isOfficial": false,
+        "deadlineOffsetDays": -30,
+        "userExclusions": []
+      },
+      "expected": {
+        "excluded": false,
+        "isArtistic": true,
+        "role": "danzatrice",
+        "discipline": "Danza",
+        "confidence": 0.83,
+        "status": "Scaduto"
+      }
+    }
+  ]
+}

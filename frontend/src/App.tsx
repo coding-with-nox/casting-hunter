@@ -1,93 +1,59 @@
-import { useState } from 'react';
-import { Dashboard } from './pages/Dashboard';
-import { BandiPhase3 } from './pages/BandiPhase3';
-import { Favorites } from './pages/Favorites';
-import { Settings } from './pages/Settings';
-import { NotificationBadge } from './components/NotificationBadge';
-import { TimerButton } from './components/TimerButton';
-import { useCastingCalls } from './hooks/useCastingCalls';
-import { useAutoRefresh } from './hooks/useAutoRefresh';
-import { castingApi } from './api/castingApi';
+import { lazy, Suspense } from 'react';
+import { Navigate, Route, Routes } from 'react-router';
+import { AppShell } from './components/shell/AppShell';
 
-type Tab = 'dashboard' | 'bandi' | 'favorites' | 'settings';
-
-const TABS = [
-  { id: 'bandi' as Tab, label: 'Bandi', icon: 'B' },
-  { id: 'dashboard' as Tab, label: 'Dashboard', icon: '🎬' },
-  { id: 'favorites' as Tab, label: 'Preferiti', icon: '⭐' },
-  { id: 'settings' as Tab, label: 'Impostazioni', icon: '⚙️' },
-] as const;
+const AccessPage = lazy(() => import('./pages/AccessPage').then((m) => ({ default: m.AccessPage })));
+const BandiArchivePage = lazy(() => import('./pages/bandi/BandiArchivePage').then((m) => ({ default: m.BandiArchivePage })));
+const BandiRecurringCallsPage = lazy(() => import('./pages/bandi/BandiRecurringCallsPage').then((m) => ({ default: m.BandiRecurringCallsPage })));
+const BandiContactsPage = lazy(() => import('./pages/bandi/BandiContactsPage').then((m) => ({ default: m.BandiContactsPage })));
+const BandiInternationalPage = lazy(() => import('./pages/bandi/BandiInternationalPage').then((m) => ({ default: m.BandiInternationalPage })));
+const BandiLayout = lazy(() => import('./pages/bandi/BandiLayout').then((m) => ({ default: m.BandiLayout })));
+const BandiSettingsPage = lazy(() => import('./pages/bandi/BandiSettingsPage').then((m) => ({ default: m.BandiSettingsPage })));
+const Dashboard = lazy(() => import('./pages/Dashboard').then((m) => ({ default: m.Dashboard })));
+const CalendarPage = lazy(() => import('./pages/distribuzione/CalendarPage').then((m) => ({ default: m.CalendarPage })));
+const MaterialsPage = lazy(() => import('./pages/distribuzione/MaterialsPage').then((m) => ({ default: m.MaterialsPage })));
+const ReportPage = lazy(() => import('./pages/distribuzione/ReportPage').then((m) => ({ default: m.ReportPage })));
+const ActivitiesPage = lazy(() => import('./pages/distribuzione/ActivitiesPage').then((m) => ({ default: m.ActivitiesPage })));
+const DistribuzioneLayout = lazy(() => import('./pages/distribuzione/DistribuzioneLayout').then((m) => ({ default: m.DistribuzioneLayout })));
+const OrganizationsPage = lazy(() => import('./pages/distribuzione/OrganizationsPage').then((m) => ({ default: m.OrganizationsPage })));
+const PipelinePage = lazy(() => import('./pages/distribuzione/PipelinePage').then((m) => ({ default: m.PipelinePage })));
+const Favorites = lazy(() => import('./pages/Favorites').then((m) => ({ default: m.Favorites })));
+const NotFoundPage = lazy(() => import('./pages/NotFoundPage').then((m) => ({ default: m.NotFoundPage })));
+const Settings = lazy(() => import('./pages/Settings').then((m) => ({ default: m.Settings })));
+const SourcesPage = lazy(() => import('./pages/SourcesPage').then((m) => ({ default: m.SourcesPage })));
 
 function App() {
-  const [tab, setTab] = useState<Tab>('dashboard');
-  const { calls, refetch } = useCastingCalls();
-
-  const newCount = calls.filter(c => {
-    const scraped = new Date(c.scrapedAt);
-    const oneDayAgo = new Date(Date.now() - 24 * 60 * 60 * 1000);
-    return scraped > oneDayAgo;
-  }).length;
-  const favoriteCount = calls.filter(c => c.isFavorite).length;
-
-  const badges: Record<Tab, number> = {
-    bandi: 0,
-    dashboard: newCount,
-    favorites: favoriteCount,
-    settings: 0,
-  };
-
-  const handleRefresh = async () => {
-    await castingApi.scrapeAll();
-    await refetch();
-  };
-
-  const { secondsLeft, interval, refreshing, triggerNow } = useAutoRefresh(handleRefresh);
-
   return (
-    <div className="h-screen bg-[#0f0f0f] flex flex-col overflow-hidden">
-      {/* Header */}
-      <header className="border-b border-[#1a1a1a] flex-shrink-0 bg-[#0a0a0a]">
-        <div className="px-5 py-2.5 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <span className="text-xl">🎬</span>
-            <span className="text-base font-bold text-[#f5f5f5] tracking-tight">CastingRadar</span>
-          </div>
-
-          <nav className="flex gap-0.5">
-            {TABS.map(({ id, label, icon }) => (
-              <button
-                key={id}
-                onClick={() => setTab(id)}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
-                  tab === id
-                    ? 'bg-[#1e1e1e] text-[#d4af37]'
-                    : 'text-[#555] hover:text-[#999] hover:bg-[#151515]'
-                }`}
-              >
-                <span className="text-base leading-none">{icon}</span>
-                <span>{label}</span>
-                <NotificationBadge count={badges[id]} />
-              </button>
-            ))}
-          </nav>
-
-          <TimerButton
-            secondsLeft={secondsLeft}
-            totalSeconds={interval}
-            refreshing={refreshing}
-            onClick={triggerNow}
-          />
-        </div>
-      </header>
-
-      {/* Body */}
-      <div className="flex-1 min-h-0">
-        {tab === 'bandi' && <BandiPhase3 />}
-        {tab === 'dashboard' && <Dashboard />}
-        {tab === 'favorites' && <Favorites />}
-        {tab === 'settings' && <Settings />}
-      </div>
-    </div>
+    <Routes>
+      <Route path="accesso" element={<Suspense fallback={null}><AccessPage /></Suspense>} />
+      <Route element={<AppShell />}>
+        <Route index element={<Navigate to="/casting" replace />} />
+        <Route path="dashboard" element={<Navigate to="/casting" replace />} />
+        <Route path="casting" element={<Dashboard />} />
+        <Route path="casting/preferiti" element={<Favorites />} />
+        <Route path="bandi" element={<BandiLayout />}>
+          <Route index element={<BandiArchivePage />} />
+          <Route path="internazionali" element={<BandiInternationalPage />} />
+          <Route path="contatti" element={<BandiContactsPage />} />
+          <Route path="call-ricorrenti" element={<BandiRecurringCallsPage />} />
+          <Route path="impostazioni" element={<BandiSettingsPage />} />
+        </Route>
+        <Route path="distribuzione">
+          <Route index element={<Navigate to="pipeline" replace />} />
+          <Route element={<DistribuzioneLayout />}>
+            <Route path="pipeline" element={<PipelinePage />} />
+            <Route path="organizzazioni" element={<OrganizationsPage />} />
+            <Route path="attivita" element={<ActivitiesPage />} />
+            <Route path="calendario" element={<CalendarPage />} />
+            <Route path="materiali" element={<MaterialsPage />} />
+            <Route path="report" element={<ReportPage />} />
+          </Route>
+        </Route>
+        <Route path="fonti" element={<SourcesPage />} />
+        <Route path="impostazioni" element={<Settings />} />
+        <Route path="*" element={<NotFoundPage />} />
+      </Route>
+    </Routes>
   );
 }
 

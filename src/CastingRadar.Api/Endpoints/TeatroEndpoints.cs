@@ -1,3 +1,4 @@
+using CastingRadar.Api.Auth;
 using CastingRadar.Application.Interfaces;
 using CastingRadar.Domain.Entities;
 using Microsoft.AspNetCore.Mvc;
@@ -8,7 +9,7 @@ public static class TeatroEndpoints
 {
     public static IEndpointRouteBuilder MapTeatroEndpoints(this IEndpointRouteBuilder app)
     {
-        var group = app.MapGroup("/api/teatri");
+        var group = app.MapGroup("/api/teatri").RequireWriterOnWrites();
 
         // ── Contacts ────────────────────────────────────────────────────────────
 
@@ -76,16 +77,16 @@ public static class TeatroEndpoints
             // Only P2/P3 teatro sources (not P1 national/comuni)
             var sources = allSources
                 .Where(s => s.IsEnabled
-                    && (s.Category.Contains("P2", StringComparison.OrdinalIgnoreCase)
-                        || s.Category.Contains("P3", StringComparison.OrdinalIgnoreCase))
-                    && !s.Category.Contains("comunali", StringComparison.OrdinalIgnoreCase))
+                    && ((s.Category ?? string.Empty).Contains("P2", StringComparison.OrdinalIgnoreCase)
+                        || (s.Category ?? string.Empty).Contains("P3", StringComparison.OrdinalIgnoreCase))
+                    && !(s.Category ?? string.Empty).Contains("comunali", StringComparison.OrdinalIgnoreCase))
                 .ToList();
 
             if (!string.IsNullOrWhiteSpace(regione))
                 sources = sources.Where(s => string.Equals(s.Regione, regione, StringComparison.OrdinalIgnoreCase)).ToList();
 
             if (!string.IsNullOrWhiteSpace(category))
-                sources = sources.Where(s => s.Category.Contains(category, StringComparison.OrdinalIgnoreCase)).ToList();
+                sources = sources.Where(s => (s.Category ?? string.Empty).Contains(category, StringComparison.OrdinalIgnoreCase)).ToList();
 
             var results = new List<object>();
 
@@ -138,8 +139,8 @@ public static class TeatroEndpoints
             var sources = await sourceRepo.GetAllAsync(ct);
             var regioni = sources
                 .Where(s => s.Regione is not null
-                    && (s.Category.Contains("P2") || s.Category.Contains("P3"))
-                    && !s.Category.Contains("comunali"))
+                    && ((s.Category ?? string.Empty).Contains("P2") || (s.Category ?? string.Empty).Contains("P3"))
+                    && !(s.Category ?? string.Empty).Contains("comunali"))
                 .Select(s => s.Regione!)
                 .Distinct()
                 .OrderBy(r => r)

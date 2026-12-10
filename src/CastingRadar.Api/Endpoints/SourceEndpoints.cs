@@ -1,9 +1,9 @@
+using CastingRadar.Api.Auth;
 using CastingRadar.Application.DTOs;
 using CastingRadar.Application.Interfaces;
 using CastingRadar.Application.UseCases.ScrapeAllSources;
 using CastingRadar.Domain.Entities;
 using CastingRadar.Domain.Enums;
-using CastingRadar.Domain.ValueObjects;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 
@@ -13,32 +13,13 @@ public static class SourceEndpoints
 {
     public static IEndpointRouteBuilder MapSourceEndpoints(this IEndpointRouteBuilder app)
     {
-        var group = app.MapGroup("/api/sources");
+        var group = app.MapGroup("/api/sources").RequireWriterOnWrites();
 
-        group.MapGet("/", async (
-            ISourceRepository repo,
-            IEnumerable<ICastingScraperStrategy> scrapers,
-            CancellationToken ct) =>
-        {
-            var dbSources = (await repo.GetAllAsync(ct)).ToDictionary(s => s.Name, StringComparer.OrdinalIgnoreCase);
-
-            // Registered scrapers — use DB record if available (mark as hasCustomScraper=true)
-            var result = scrapers.Select(s => dbSources.TryGetValue(s.SourceName, out var db)
-                ? SourceStatusDto.FromEntity(db, hasCustomScraper: true)
-                : SourceStatusDto.FromScraper(s.SourceName, s.Region)).ToList();
-
-            // Generic DB-only sources (no registered scraper)
-            var registeredNames = scrapers.Select(s => s.SourceName).ToHashSet(StringComparer.OrdinalIgnoreCase);
-            result.AddRange(dbSources.Values
-                .Where(s => !registeredNames.Contains(s.Name))
-                .Select(s => SourceStatusDto.FromEntity(s)));
-
-            return Results.Ok(result);
-        });
+        // GET /api/sources (lista unificata per Kind) e gli endpoint per id sono in DataSourceEndpoints.
 
         group.MapPost("/scrape-all", async (ScrapeAllSourcesHandler handler, CancellationToken ct) =>
         {
-            var result = await handler.HandleAsync(ScraperFilter.Default, ct);
+            var result = await handler.HandleAsync(ct);
             return Results.Ok(new { result.TotalFound, result.TotalNew });
         }).RequireRateLimiting("scrape");
 
@@ -56,7 +37,7 @@ public static class SourceEndpoints
             if (!Enum.TryParse<SourceRegion>(req.Region, true, out var region))
                 return Results.BadRequest("Invalid region. Valid values: Italy, Europe, International");
 
-            var source = Source.Create(req.Name, region, req.Url);
+            var source = DataSource.CreateCasting(req.Name, region, req.Url);
             await repo.AddAsync(source, ct);
             return Results.Created($"/api/sources/{Uri.EscapeDataString(req.Name)}", SourceStatusDto.FromEntity(source));
         });
@@ -86,7 +67,7 @@ public static class SourceEndpoints
                 // Built-in scraper with no DB record yet — create it on first toggle
                 var scraper = scrapers.FirstOrDefault(s => s.SourceName.Equals(name, StringComparison.OrdinalIgnoreCase));
                 if (scraper is null) return Results.NotFound($"Source '{name}' not found");
-                source = Source.Create(scraper.SourceName, scraper.Region, isEnabled: enabled);
+                source = DataSource.CreateCasting(scraper.SourceName, scraper.Region, isEnabled: enabled);
                 await repo.AddAsync(source, ct);
             }
             else
@@ -110,7 +91,7 @@ public static class SourceEndpoints
                 // Built-in with no record yet
                 var scraper = scrapers.FirstOrDefault(s => s.SourceName.Equals(name, StringComparison.OrdinalIgnoreCase));
                 if (scraper is null) return Results.NotFound($"Source '{name}' not found");
-                source = Source.Create(scraper.SourceName, scraper.Region);
+                source = DataSource.CreateCasting(scraper.SourceName, scraper.Region);
                 await repo.AddAsync(source, ct);
             }
             if (req.Url is not null)
@@ -128,22 +109,13 @@ public static class SourceEndpoints
 
         group.MapPost("/{name}/scrape", async (
             string name,
-            IEnumerable<ICastingScraperStrategy> scrapers,
-            ICastingRepository castingRepo,
-            ISourceRepository sourceRepo,
-            INotificationService notifications,
-            ILoggerFactory loggerFactory,
+            ScrapeAllSourcesHandler handler,
             CancellationToken ct) =>
         {
-            var scraper = scrapers.FirstOrDefault(s => s.SourceName.Equals(name, StringComparison.OrdinalIgnoreCase));
-            if (scraper is null) return Results.NotFound($"Source '{name}' not found");
-
-            var handler = new ScrapeAllSourcesHandler(
-                [scraper], castingRepo, sourceRepo, notifications,
-                loggerFactory.CreateLogger<ScrapeAllSourcesHandler>());
-
-            var result = await handler.HandleAsync(ScraperFilter.Default, ct);
-            return Results.Ok(new { result.TotalFound, result.TotalNew });
+            var result = await handler.HandleAsync(name, ct);
+            return result is null
+                ? Results.NotFound($"Source '{name}' not found")
+                : Results.Ok(new { result.TotalFound, result.TotalNew });
         }).RequireRateLimiting("scrape");
 
         return app;

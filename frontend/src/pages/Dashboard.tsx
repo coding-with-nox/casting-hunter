@@ -1,9 +1,21 @@
 import { useMemo, useState } from 'react';
+import { Clapperboard, EyeOff, SearchX, SlidersHorizontal } from 'lucide-react';
+import { castingApi } from '../api/castingApi';
+import type { CastingCall } from '../api/types';
 import { CastingCard } from '../components/CastingCard';
 import { FilterPanel } from '../components/FilterPanel';
-import { useFilters } from '../hooks/useFilters';
+import { PageContainer } from '../components/shell/PageContainer';
+import { PageHeader } from '../components/shell/PageHeader';
+import { Alert } from '../components/ui/Alert';
+import { Button } from '../components/ui/Button';
+import { Drawer } from '../components/ui/Drawer';
+import { EmptyState } from '../components/ui/EmptyState';
+import { SearchField } from '../components/ui/SearchField';
+import { Select } from '../components/ui/Select';
+import { CastingCardSkeleton, LoadingRegion } from '../components/ui/Skeleton';
+import { useToast } from '../components/ui/toast-context';
 import { useCastingCalls } from '../hooks/useCastingCalls';
-import type { CastingCall } from '../api/types';
+import { isDefaultTypes, useFilters } from '../hooks/useFilters';
 
 type SortKey = 'newest' | 'deadline' | 'source' | 'applied_last';
 
@@ -38,93 +50,125 @@ function sortCalls(calls: CastingCall[], sort: SortKey): CastingCall[] {
 
 export function Dashboard() {
   const { filter, setKeywords, toggleType, toggleRegion, toggleShowHidden, reset } = useFilters();
-  const { calls, loading, error, toggleFavorite, markApplied, unmarkApplied, toggleHidden } = useCastingCalls(filter);
+  const { calls, loading, error, refetch, toggleFavorite, markApplied, unmarkApplied, toggleHidden } = useCastingCalls(filter);
   const [sort, setSort] = useState<SortKey>('newest');
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
+  const { toast } = useToast();
 
   const sorted = useMemo(() => sortCalls(calls.filter(c => !c.isFavorite), sort), [calls, sort]);
 
+  const types = filter.types ?? [];
+  const regions = filter.regions ?? [];
+  const activeFilters = (filter.keywords ? 1 : 0) + (isDefaultTypes(types) ? 0 : 1) + regions.length + (filter.showHidden ? 1 : 0);
+  const initialLoading = loading && calls.length === 0;
+
+  const handleRefreshNow = async () => {
+    setRefreshing(true);
+    try {
+      const result = await castingApi.scrapeAll();
+      await refetch();
+      toast({ tone: 'ok', title: 'Fonti aggiornate', description: `${result.totalNew} nuovi casting` });
+    } catch (e) {
+      toast({ tone: 'danger', title: 'Aggiornamento non riuscito', description: e instanceof Error ? e.message : undefined });
+    } finally {
+      setRefreshing(false);
+    }
+  };
+
+  const counter = initialLoading
+    ? 'Caricamento…'
+    : filter.showHidden ? `${sorted.length} nascosti` : `${sorted.length} casting`;
+
+  const filterProps = {
+    keywords: filter.keywords ?? '',
+    selectedTypes: types,
+    selectedRegions: regions,
+    showHidden: filter.showHidden ?? false,
+    onKeywordsChange: setKeywords,
+    onToggleType: toggleType,
+    onToggleRegion: toggleRegion,
+    onToggleShowHidden: toggleShowHidden,
+    onReset: reset,
+  };
+
   return (
-    <div className="flex h-full">
-      {/* Sidebar filtri */}
-      <aside className="w-52 flex-shrink-0 border-r border-[#1a1a1a] p-4 flex flex-col gap-4 overflow-y-auto">
-        <FilterPanel
-          keywords={filter.keywords ?? ''}
-          selectedTypes={filter.types ?? []}
-          selectedRegions={filter.regions ?? []}
-          showHidden={filter.showHidden ?? false}
-          onKeywordsChange={setKeywords}
-          onToggleType={toggleType}
-          onToggleRegion={toggleRegion}
-          onToggleShowHidden={toggleShowHidden}
-          onReset={reset}
-        />
-      </aside>
-
-      {/* Contenuto principale */}
-      <main className="flex-1 flex flex-col min-w-0 overflow-y-auto">
-        {/* Barra superiore: contatore + ordinamento */}
-        <div className="px-5 py-2.5 border-b border-[#1a1a1a] flex items-center justify-between gap-4">
-          <p className="text-xs text-[#555]">
-            {loading
-              ? 'Caricamento...'
-              : filter.showHidden
-              ? `${sorted.length} nascosti`
-              : `${sorted.length} casting`}
-          </p>
-
+    <PageContainer>
+      <PageHeader
+        title="Casting"
+        meta={<span role="status">{counter}</span>}
+        actions={
           <div className="flex items-center gap-2">
-            <span className="text-xs text-[#444]">Ordina:</span>
-            <select
-              value={sort}
-              onChange={e => setSort(e.target.value as SortKey)}
-              className="bg-[#141414] border border-[#222] rounded-lg px-2 py-1 text-xs text-[#999] focus:outline-none focus:border-[#d4af37]/40 cursor-pointer"
-            >
-              {SORT_OPTIONS.map(o => (
-                <option key={o.key} value={o.key}>{o.label}</option>
-              ))}
-            </select>
+            <label htmlFor="casting-sort" className="text-caption text-ink-muted max-sm:sr-only">Ordina per</label>
+            <Select id="casting-sort" value={sort} onChange={e => setSort(e.target.value as SortKey)} wrapperClassName="min-w-44">
+              {SORT_OPTIONS.map(o => <option key={o.key} value={o.key}>{o.label}</option>)}
+            </Select>
           </div>
-        </div>
+        }
+      />
 
-        <div className="p-5 flex-1">
-          {error && (
-            <div className="bg-red-900/20 border border-red-800/50 rounded-lg p-3 text-red-400 text-xs mb-4">
-              {error}
-            </div>
-          )}
+      <div className="mb-4 hidden md:block">
+        <FilterPanel {...filterProps} layout="bar" />
+      </div>
+      <div className="mb-4 flex items-center gap-2 md:hidden">
+        <SearchField value={filter.keywords ?? ''} onChange={setKeywords} label="Parole chiave" placeholder="Parole chiave…" className="flex-1" />
+        <Button variant="secondary" leadingIcon={SlidersHorizontal} onClick={() => setFiltersOpen(true)} aria-label={`Filtri${activeFilters ? `, ${activeFilters} attivi` : ''}`}>
+          Filtri{activeFilters > 0 && <span className="tabular-nums"> ({activeFilters})</span>}
+        </Button>
+      </div>
+      <Drawer
+        open={filtersOpen}
+        onOpenChange={setFiltersOpen}
+        side="bottom"
+        title="Filtri"
+        footer={
+          <>
+            <Button variant="primary" className="flex-1" onClick={() => setFiltersOpen(false)}>Mostra {sorted.length} risultati</Button>
+            <Button variant="secondary" onClick={reset}>Reimposta</Button>
+          </>
+        }
+      >
+        <FilterPanel {...filterProps} layout="stack" />
+      </Drawer>
 
-          {loading ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
-              {[...Array(8)].map((_, i) => (
-                <div key={i} className="bg-[#1e1e1e] border border-[#2a2a2a] rounded-xl p-4 h-44 animate-pulse" />
-              ))}
-            </div>
-          ) : sorted.length === 0 ? (
-            <div className="flex flex-col items-center justify-center py-32 text-[#444]">
-              <span className="text-5xl mb-4">🎭</span>
-              <p className="text-base font-medium text-[#666]">
-                {filter.showHidden ? 'Nessun casting nascosto' : 'Nessun casting trovato'}
-              </p>
-              <p className="text-sm mt-1">
-                {filter.showHidden ? '' : 'Prova ad aggiornare le fonti o cambiare i filtri'}
-              </p>
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
-              {sorted.map(c => (
-                <CastingCard
-                  key={c.id}
-                  casting={c}
-                  onToggleFavorite={toggleFavorite}
-                  onMarkApplied={markApplied}
-                  onUnmarkApplied={unmarkApplied}
-                  onToggleHidden={toggleHidden}
-                />
-              ))}
-            </div>
-          )}
-        </div>
-      </main>
-    </div>
+      {error && (
+        <Alert tone="danger" title="Non riesco a caricare i casting" action={{ label: 'Riprova', onClick: () => { void refetch(); } }} className="mb-4">
+          {error}
+        </Alert>
+      )}
+
+      {initialLoading ? (
+        <LoadingRegion label="Caricamento casting…" className="grid grid-cols-[repeat(auto-fill,minmax(17rem,1fr))] gap-3 lg:gap-4">
+          {Array.from({ length: 8 }).map((_, i) => <CastingCardSkeleton key={i} />)}
+        </LoadingRegion>
+      ) : sorted.length === 0 ? (
+        error ? null : filter.showHidden ? (
+          <EmptyState icon={EyeOff} variant="page" title="Nessun casting nascosto" description="I casting che scarti compaiono qui." />
+        ) : (
+          <EmptyState
+            icon={activeFilters > 0 ? SearchX : Clapperboard}
+            variant="page"
+            title="Nessun casting trovato"
+            description="Aggiorna le fonti o cambia i filtri."
+            primaryAction={refreshing ? undefined : { label: 'Aggiorna ora', onClick: () => { void handleRefreshNow(); } }}
+            secondaryAction={activeFilters > 0 ? { label: 'Reimposta filtri', onClick: reset } : undefined}
+          />
+        )
+      ) : (
+        <ul className="grid grid-cols-[repeat(auto-fill,minmax(17rem,1fr))] gap-3 lg:gap-4">
+          {sorted.map(c => (
+            <li key={c.id} className="min-w-0">
+              <CastingCard
+                casting={c}
+                onToggleFavorite={toggleFavorite}
+                onMarkApplied={markApplied}
+                onUnmarkApplied={unmarkApplied}
+                onToggleHidden={toggleHidden}
+              />
+            </li>
+          ))}
+        </ul>
+      )}
+    </PageContainer>
   );
 }
