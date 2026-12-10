@@ -1,3 +1,4 @@
+using CastingRadar.Api.Auth;
 using CastingRadar.Application.DTOs;
 using CastingRadar.Domain.Entities;
 using CastingRadar.Domain.Enums;
@@ -10,7 +11,7 @@ public static class CallRicorrentiEndpoints
 {
     public static IEndpointRouteBuilder MapCallRicorrentiEndpoints(this IEndpointRouteBuilder app)
     {
-        var group = app.MapGroup("/api/calls-ricorrenti");
+        var group = app.MapGroup("/api/calls-ricorrenti").RequireWriterOnWrites();
 
         group.AddEndpointFilter(async (ctx, next) =>
         {

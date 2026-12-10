@@ -52,10 +52,13 @@ public static class CalendarFeedEndpoints
 
     public static IEndpointRouteBuilder MapCalendarFeedEndpoints(this IEndpointRouteBuilder app)
     {
-        app.MapGet("/api/calendar/feed/{file}", async (string file, ICalendarFeedRepository feed,
+        app.MapGet("/api/calendar/feed/{file}", async (string file, HttpContext http, ICalendarFeedRepository feed,
             IEngagementRepository repo, CancellationToken ct) =>
         {
             if (!file.EndsWith(".ics", StringComparison.OrdinalIgnoreCase)) return Results.NotFound();
+            // Il token e' nell'URL: niente cache condivise ne' Referer verso terzi.
+            http.Response.Headers.CacheControl = "no-store, private";
+            http.Response.Headers["Referrer-Policy"] = "no-referrer";
             var token = file[..^4];
             var setting = await feed.GetAsync(ct);
             if (setting is null || !setting.Matches(token)) return Results.NotFound();

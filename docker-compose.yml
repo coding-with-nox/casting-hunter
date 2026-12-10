@@ -25,6 +25,10 @@ services:
       CastingRadar__Telegram__ChatId: "${TELEGRAM_CHAT_ID:-}"
       Auth__ApiKey: "${CASTINGRADAR_API_KEY:?CASTINGRADAR_API_KEY obbligatoria (es. in .env)}"
       DataProtection__KeysPath: /keys
+      # Dietro reverse proxy: IP del proxy (o CIDR) da cui fidarsi per X-Forwarded-For/Proto.
+      # Senza, il rate limit vede solo l'IP del proxy.
+      # Network__KnownProxies__0: "172.18.0.10"
+      # Network__KnownNetworks__0: "172.18.0.0/16"
     volumes:
       # Chiavi Data Protection condivise con il worker (password IMAP cifrate)
       - dpkeys:/keys

@@ -289,6 +289,38 @@ public class CrmFase2ApiTests : IClassFixture<CrmFase2Factory>
     // -- Email -----------------------------------------------------------------
 
     [Fact]
+    public async Task ImapSettings_ChangingHostOrUser_WithoutPassword_Returns422()
+    {
+        await Send(HttpMethod.Put, "/api/crm/settings/imap", new
+        {
+            host = "imap.example.org", port = 993, security = "SslOnConnect", username = "me@example.org", password = "pw-1",
+        });
+        foreach (var body in new object[]
+        {
+            new { host = "altro.example.org", port = 993, security = "SslOnConnect", username = "me@example.org" },
+            new { host = "imap.example.org", port = 143, security = "StartTls", username = "me@example.org" },
+            new { host = "imap.example.org", port = 993, security = "SslOnConnect", username = "altro@example.org" },
+        })
+        {
+            var (code, res) = await Send(HttpMethod.Put, "/api/crm/settings/imap", body);
+            Assert.Equal(HttpStatusCode.UnprocessableEntity, code);
+            Assert.Equal("Reinserisci la password quando cambi server o utente",
+                res.GetProperty("errors").GetProperty("password")[0].GetString());
+        }
+        // Stessi host/porta/utente senza password: ok. Con password nuova: ok anche se cambia l'host.
+        var (same, _) = await Send(HttpMethod.Put, "/api/crm/settings/imap", new
+        {
+            host = "imap.example.org", port = 993, security = "SslOnConnect", username = "me@example.org", folder = "Altra",
+        });
+        Assert.Equal(HttpStatusCode.OK, same);
+        var (changed, _) = await Send(HttpMethod.Put, "/api/crm/settings/imap", new
+        {
+            host = "altro.example.org", port = 993, security = "SslOnConnect", username = "me@example.org", password = "pw-2",
+        });
+        Assert.Equal(HttpStatusCode.OK, changed);
+    }
+
+    [Fact]
     public async Task ImapSettings_PasswordIsEncrypted_NeverReturned()
     {
         const string secret = "segretissima-pw-123";

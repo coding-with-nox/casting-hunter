@@ -318,6 +318,18 @@ public static class CrmFase2Endpoints
                 return Results.BadRequest(new { error = ImapRejected });
             var settings = await repo.GetSettingsAsync(ct);
             var isNew = settings is null;
+            // Cambiare server o utente senza reinserire la password riusherebbe le credenziali salvate verso un altro host.
+            if (settings is not null && r.Password is null
+                && (!string.Equals(settings.Host, (r.Host ?? "").Trim(), StringComparison.OrdinalIgnoreCase)
+                    || settings.Port != (r.Port ?? 993)
+                    || !string.Equals(settings.Username, (r.Username ?? "").Trim(), StringComparison.OrdinalIgnoreCase)))
+                return Results.Json(new
+                {
+                    errors = new Dictionary<string, string[]>
+                    {
+                        ["password"] = ["Reinserisci la password quando cambi server o utente"],
+                    },
+                }, statusCode: StatusCodes.Status422UnprocessableEntity);
             settings ??= ImapSettings.CreateEmpty(CurrentUser(http));
             // La password e' cifrata qui e non viene mai restituita ne' registrata nei log.
             var protectedPwd = r.Password is null ? null : r.Password.Length == 0 ? "" : protector.Protect(r.Password);

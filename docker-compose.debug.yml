@@ -65,6 +65,7 @@ services:
       ConnectionStrings__DefaultConnection: "Host=db;Database=castingradar;Username=castingradar;Password=${POSTGRES_PASSWORD:-castingradar_secret}"
       CastingRadar__Telegram__BotToken: "${TELEGRAM_BOT_TOKEN:-}"
       CastingRadar__Telegram__ChatId: "${TELEGRAM_CHAT_ID:-}"
+      # ATTENZIONE: senza CASTINGRADAR_API_KEY l'API e' APERTA (nessuna autenticazione). Solo per sviluppo locale.
       Auth__ApiKey: "${CASTINGRADAR_API_KEY:-}"
       CastingRadar__ScrapingIntervalHours: "0"
       Logging__LogLevel__Default: Debug

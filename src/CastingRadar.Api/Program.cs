@@ -2,6 +2,7 @@ using CastingRadar.Api.Auth;
 using CastingRadar.Api.Endpoints;
 using Microsoft.AspNetCore.Authorization;
 using CastingRadar.Infrastructure;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.RateLimiting;
 using Serilog;
@@ -108,6 +109,22 @@ var authSettings = app.Services.GetRequiredService<AuthSettings>();
 await app.Services.MigrateAsync();
 // Righe DataSource mancanti (connettori e scraper casting legacy)
 await app.Services.SeedDataSourcesAsync();
+
+// Reverse proxy: X-Forwarded-* accettati solo da proxy/reti configurati (altrimenti nessun cambio).
+var knownProxies = app.Configuration.GetSection("Network:KnownProxies").Get<string[]>() ?? [];
+var knownNetworks = app.Configuration.GetSection("Network:KnownNetworks").Get<string[]>() ?? [];
+if (knownProxies.Length > 0 || knownNetworks.Length > 0)
+{
+    var fwd = new ForwardedHeadersOptions
+    {
+        ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto,
+    };
+    fwd.KnownProxies.Clear();
+    fwd.KnownIPNetworks.Clear();
+    foreach (var ip in knownProxies) fwd.KnownProxies.Add(System.Net.IPAddress.Parse(ip.Trim()));
+    foreach (var cidr in knownNetworks) fwd.KnownIPNetworks.Add(System.Net.IPNetwork.Parse(cidr.Trim()));
+    app.UseForwardedHeaders(fwd);
+}
 
 // Security headers middleware
 app.Use(async (context, next) =>

@@ -1,3 +1,4 @@
+using CastingRadar.Api.Auth;
 using CastingRadar.Application.DTOs;
 using CastingRadar.Application.Interfaces;
 using CastingRadar.Application.UseCases.GetCastingCalls;
@@ -14,7 +15,7 @@ public static class CastingEndpoints
 {
     public static IEndpointRouteBuilder MapCastingEndpoints(this IEndpointRouteBuilder app)
     {
-        var group = app.MapGroup("/api/castings");
+        var group = app.MapGroup("/api/castings").RequireWriterOnWrites();
 
         group.MapGet("/", async (
             [FromQuery] string? keywords,
