@@ -133,6 +133,13 @@ rifiutate, rimandate, come annullarle).
 - Q17: v1 niente Importo/CPV strutturati né provenienza su CastingCall.
 - Q18: run manuale asincrono eseguito dal Worker.
 
+### Decisioni 2026-12-10
+- Auth provvisoria con chiave API (`X-Api-Key`, `CASTINGRADAR_API_KEY`); **Keycloak da attivare** (ruolo `castingradar-admin`, policy `Writer`).
+- Feed `.ics` via link segreto (token hash SHA-256, rigenerabile).
+- Frequenze legacy bandi confermate: P1 giornaliera, P2/P3 settimanale.
+- Follow-up CRM: job settimanale lunedì 08:00 Europe/Rome; promemoria a 7 e 14 giorni senza risposta; configurabile da Impostazioni › Distribuzione.
+- Backup: non previsti per ora.
+
 ### Convenzioni
 [TODO]
 ### Comandi specifici del progetto
