@@ -33,6 +33,7 @@ public static class CrmEndpoints
         MapContacts(group);
         MapOpportunities(group);
         MapActivities(group);
+        group.MapCrmFase2();
         return app;
     }
 

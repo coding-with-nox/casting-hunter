@@ -29,6 +29,13 @@ public class CastingRadarDbContext(DbContextOptions<CastingRadarDbContext> optio
     public DbSet<OpportunityContact> OpportunityContacts => Set<OpportunityContact>();
     public DbSet<OpportunityActivity> OpportunityActivities => Set<OpportunityActivity>();
     public DbSet<OpportunityStageChange> OpportunityStageChanges => Set<OpportunityStageChange>();
+    public DbSet<EconomicProposal> EconomicProposals => Set<EconomicProposal>();
+    public DbSet<Engagement> Engagements => Set<Engagement>();
+    public DbSet<Replica> Replicas => Set<Replica>();
+    public DbSet<Material> Materials => Set<Material>();
+    public DbSet<ImapSettings> ImapSettings => Set<ImapSettings>();
+    public DbSet<EmailMessage> EmailMessages => Set<EmailMessage>();
+    public DbSet<EmailTemplate> EmailTemplates => Set<EmailTemplate>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -257,6 +264,92 @@ public class CastingRadarDbContext(DbContextOptions<CastingRadarDbContext> optio
             e.HasIndex(x => x.OpportunityId);
             e.HasIndex(x => x.DueAt);
             e.HasIndex(x => x.OwnerId);
+            e.HasIndex(x => x.SuggestionKey);
+        });
+
+        // -- CRM Fase 2 (OwnerId nullable ovunque) --
+        mb.Entity<EconomicProposal>(e =>
+        {
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Id).ValueGeneratedNever();
+            e.Property(x => x.Status).HasConversion<string>();
+            e.Property(x => x.Amount).HasPrecision(12, 2);
+            e.Property(x => x.Currency).IsRequired().HasMaxLength(3);
+            e.HasOne<Opportunity>().WithMany().HasForeignKey(x => x.OpportunityId).OnDelete(DeleteBehavior.Cascade);
+            e.HasIndex(x => new { x.OpportunityId, x.Version }).IsUnique();
+            e.HasIndex(x => x.OwnerId);
+        });
+
+        mb.Entity<Engagement>(e =>
+        {
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Id).ValueGeneratedNever();
+            e.Property(x => x.Status).HasConversion<string>();
+            e.Property(x => x.Title).IsRequired();
+            e.HasOne<Opportunity>().WithMany().HasForeignKey(x => x.OpportunityId).OnDelete(DeleteBehavior.Cascade);
+            e.HasMany(x => x.Replicas).WithOne().HasForeignKey(r => r.EngagementId).OnDelete(DeleteBehavior.Cascade);
+            e.Navigation(x => x.Replicas).UsePropertyAccessMode(PropertyAccessMode.Field);
+            e.HasIndex(x => x.OpportunityId);
+            e.HasIndex(x => x.OwnerId);
+        });
+
+        mb.Entity<Replica>(e =>
+        {
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Id).ValueGeneratedNever();
+            e.Property(x => x.Status).HasConversion<string>();
+            e.Ignore(x => x.ExportUid);
+            e.HasIndex(x => x.StartsAt);
+            e.HasIndex(x => x.IcsUid).IsUnique().HasFilter("\"IcsUid\" IS NOT NULL");
+            e.HasIndex(x => x.OwnerId);
+        });
+
+        mb.Entity<Material>(e =>
+        {
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Id).ValueGeneratedNever();
+            e.Property(x => x.Kind).HasConversion<string>();
+            e.Property(x => x.Title).IsRequired();
+            e.Property(x => x.Url).IsRequired();
+            e.HasOne<Production>().WithMany().HasForeignKey(x => x.ProductionId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne<Opportunity>().WithMany().HasForeignKey(x => x.OpportunityId).OnDelete(DeleteBehavior.Cascade);
+            e.HasIndex(x => x.ProductionId);
+            e.HasIndex(x => x.OpportunityId);
+            e.HasIndex(x => x.OwnerId);
+        });
+
+        mb.Entity<ImapSettings>(e =>
+        {
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Id).ValueGeneratedNever();
+            e.Ignore(x => x.HasPassword);
+            e.HasIndex(x => x.OwnerId);
+        });
+
+        mb.Entity<EmailMessage>(e =>
+        {
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Id).ValueGeneratedNever();
+            e.Property(x => x.Direction).HasConversion<string>();
+            e.Property(x => x.MessageId).IsRequired();
+            e.HasIndex(x => x.MessageId).IsUnique();
+            e.HasIndex(x => x.ThreadKey);
+            e.HasIndex(x => x.OpportunityId);
+            e.HasIndex(x => x.ContactId);
+            e.HasIndex(x => x.FromAddress);
+            e.HasIndex(x => x.SentAt);
+            e.HasIndex(x => x.OwnerId);
+            e.HasOne<Opportunity>().WithMany().HasForeignKey(x => x.OpportunityId).OnDelete(DeleteBehavior.SetNull);
+            e.HasOne<CrmContact>().WithMany().HasForeignKey(x => x.ContactId).OnDelete(DeleteBehavior.SetNull);
+        });
+
+        mb.Entity<EmailTemplate>(e =>
+        {
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Id).ValueGeneratedNever();
+            e.Property(x => x.Stage).HasConversion<string>();
+            e.Property(x => x.Name).IsRequired();
+            e.HasIndex(x => x.OwnerId);
         });
     }
 
@@ -267,6 +360,8 @@ public class CastingRadarDbContext(DbContextOptions<CastingRadarDbContext> optio
         var utcN = new ValueConverter<DateTime?, DateTime?>(v => v, v => v.HasValue ? DateTime.SpecifyKind(v.Value, DateTimeKind.Utc) : v);
         Type[] crm = [typeof(Production), typeof(Campaign), typeof(CrmOrganization), typeof(CrmContact),
             typeof(Opportunity), typeof(OpportunityActivity), typeof(OpportunityStageChange),
+            typeof(EconomicProposal), typeof(Engagement), typeof(Replica), typeof(Material),
+            typeof(ImapSettings), typeof(EmailMessage), typeof(EmailTemplate),
             typeof(DataSource), typeof(DataSourceRun), typeof(PageChangeEvent), typeof(CallRicorrente)];
         foreach (var et in mb.Model.GetEntityTypes().Where(t => crm.Contains(t.ClrType)))
             foreach (var p in et.GetProperties())

@@ -19,6 +19,7 @@ using CastingRadar.Infrastructure.Scrapers;
 using CastingRadar.Infrastructure.Scrapers.Bandi;
 using CastingRadar.Infrastructure.Scrapers.InternationalSources;
 using CastingRadar.Infrastructure.Scrapers.ItalianSources;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.Configuration;
@@ -78,6 +79,26 @@ public static class DependencyInjection
         services.AddScoped<ICrmOrganizationRepository, CrmOrganizationRepository>();
         services.AddScoped<ICrmContactRepository, CrmContactRepository>();
         services.AddScoped<IOpportunityRepository, OpportunityRepository>();
+        services.AddScoped<IProposalRepository, ProposalRepository>();
+        services.AddScoped<IEngagementRepository, EngagementRepository>();
+        services.AddScoped<IMaterialRepository, MaterialRepository>();
+        services.AddScoped<IEmailRepository, EmailRepository>();
+
+        // CRM Fase 2: configurazione, follow-up, email (IMAP in sola lettura), report
+        services.Configure<CastingRadar.Application.Crm.CrmOptions>(
+            configuration.GetSection(CastingRadar.Application.Crm.CrmOptions.SectionName));
+        var keysPath = configuration["DataProtection:KeysPath"]
+            ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "CastingRadar", "keys");
+        Directory.CreateDirectory(keysPath);
+        services.AddDataProtection()
+            .SetApplicationName("CastingRadar") // stesso nome in Api e Worker: le chiavi sono condivise
+            .PersistKeysToFileSystem(new DirectoryInfo(keysPath));
+        services.AddScoped<CastingRadar.Application.Crm.IPasswordProtector, Email.DataProtectionPasswordProtector>();
+        services.AddSingleton<CastingRadar.Application.Crm.IMailboxReader, Email.MailKitMailboxReader>();
+        services.AddScoped<CastingRadar.Application.Crm.EmailLinker>();
+        services.AddScoped<CastingRadar.Application.Crm.EmailSyncService>();
+        services.AddScoped<CastingRadar.Application.Crm.FollowUpEngine>();
+        services.AddScoped<CastingRadar.Application.Crm.CrmReportService>();
 
         // Notifications
         services.AddScoped<INotificationService, TelegramNotificationService>();

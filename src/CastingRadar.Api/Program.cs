@@ -14,7 +14,6 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Host.UseSerilog();
 
 builder.Services.AddEndpointsApiExplorer();
-builder.Services.Configure<CastingRadar.Application.Crm.CrmOptions>(builder.Configuration.GetSection(CastingRadar.Application.Crm.CrmOptions.SectionName));
 
 var usePostgres = builder.Configuration.GetValue<bool>("UsePostgres");
 builder.Services.AddInfrastructure(builder.Configuration, usePostgres);

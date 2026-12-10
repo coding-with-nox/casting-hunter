@@ -15,6 +15,7 @@ var usePostgres = builder.Configuration.GetValue<bool>("UsePostgres");
 builder.Services.AddInfrastructure(builder.Configuration, usePostgres);
 builder.Services.AddSingleton<DataSourceScheduler>();
 builder.Services.AddHostedService<DataSourceSchedulerService>();
+builder.Services.AddHostedService<CrmJobsService>();
 
 var host = builder.Build();
 
