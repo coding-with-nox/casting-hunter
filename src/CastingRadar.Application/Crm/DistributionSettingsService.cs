@@ -13,6 +13,7 @@ namespace CastingRadar.Application.Crm;
 public class DistributionSettingsService(IDistributionSettingsRepository repo, IOptions<CrmOptions> options)
 {
     public const int MaxReasonLength = 200;
+    public const int MaxLossReasons = 50;
 
     public async Task<DistributionSettingsDto> GetAsync(CancellationToken ct = default)
     {
@@ -45,6 +46,7 @@ public class DistributionSettingsService(IDistributionSettingsRepository repo, I
         if (f.SecondReminderDays <= 0) return "I giorni del secondo promemoria devono essere maggiori di zero.";
         if (f.SecondReminderDays <= f.FirstReminderDays)
             return "Il secondo promemoria deve venire dopo il primo (giorni maggiori).";
+        if (r.LossReasons.Count > MaxLossReasons) return $"Al massimo {MaxLossReasons} motivi di perdita.";
         var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach (var reason in r.LossReasons)
         {

@@ -148,6 +148,8 @@ public class CrmFase3ApiTests : IClassFixture<CrmFase2Factory>
         var two = await Get("/api/crm/next-step?step=followup2&from=2026-12-21");
         Assert.Equal("FollowUp2", two.GetProperty("step").GetString());
         await Get("/api/crm/next-step?step=boh", HttpStatusCode.BadRequest);
+        await Get("/api/crm/next-step?step=FollowUp1&from=1999-01-01", HttpStatusCode.BadRequest);
+        await Get("/api/crm/next-step?step=FollowUp1&from=2099-01-01", HttpStatusCode.BadRequest);
         await Get("/api/crm/next-step", HttpStatusCode.BadRequest);
     }
 
@@ -172,6 +174,15 @@ public class CrmFase3ApiTests : IClassFixture<CrmFase2Factory>
         Assert.Equal(HttpStatusCode.BadRequest, early);
         var (neg, _) = await Send(HttpMethod.Post, $"/api/crm/engagements/{engId}/replicas/{rep1}/complete", new { attendance = -1 });
         Assert.Equal(HttpStatusCode.BadRequest, neg);
+        foreach (var big in new object[]
+        {
+            new { attendance = 10_000_001 }, new { revenue = 10_000_000_000_000_000m }, new { notes = new string('x', 2001) },
+        })
+        {
+            var (bc, bb) = await Send(HttpMethod.Post, $"/api/crm/engagements/{engId}/replicas/{rep1}/complete", big);
+            Assert.Equal(HttpStatusCode.BadRequest, bc);
+            Assert.True(bb.TryGetProperty("error", out _));
+        }
 
         // Chiusura senza alcun dato: Svolta, consuntivo vuoto (nessun default).
         var (c1, done1) = await Send(HttpMethod.Post, $"/api/crm/engagements/{engId}/replicas/{rep1}/complete");

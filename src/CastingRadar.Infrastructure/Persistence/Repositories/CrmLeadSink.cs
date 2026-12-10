@@ -70,7 +70,7 @@ public sealed class CrmLeadSink(CastingRadarDbContext db) : ILeadSink
             if (match is not null)
             {
                 var org = await Load(match.Id);
-                org.MergeLead(c.Comune, c.Provincia, c.Regione, c.Website, cf, c.SourceUrl ?? sub.Provenance.SourceUrl, sourceText);
+                org.MergeLead(c.Comune, c.Provincia, c.Regione, HttpUrl(c.Website), cf, HttpUrl(c.SourceUrl) ?? HttpUrl(sub.Provenance.SourceUrl), sourceText);
                 if (cf is not null) byCf.TryAdd(cf, match with { Cf = cf });
                 results.Add(new LeadUpsertResult(LeadOutcome.Merged, org.Id.ToString(), null));
                 continue;
@@ -79,7 +79,7 @@ public sealed class CrmLeadSink(CastingRadarDbContext db) : ILeadSink
             var created = CrmOrganization.Create(
                 c.Denominazione, string.IsNullOrWhiteSpace(c.Tipologia) ? null : [c.Tipologia], c.Comune, c.Regione,
                 Reliability.DaVerificare, sourceText);
-            created.MergeLead(null, c.Provincia, null, c.Website, cf, c.SourceUrl ?? sub.Provenance.SourceUrl, null);
+            created.MergeLead(null, c.Provincia, null, HttpUrl(c.Website), cf, HttpUrl(c.SourceUrl) ?? HttpUrl(sub.Provenance.SourceUrl), null);
             db.CrmOrganizations.Add(created);
             tracked[created.Id] = created;
             var known = new Known(created.Id, created.Name, created.City, cf);
@@ -91,6 +91,10 @@ public sealed class CrmLeadSink(CastingRadarDbContext db) : ILeadSink
         await db.SaveChangesAsync(ct);
         return results;
     }
+
+    internal static string? HttpUrl(string? v) =>
+        Uri.TryCreate(v?.Trim(), UriKind.Absolute, out var u) && (u.Scheme == Uri.UriSchemeHttp || u.Scheme == Uri.UriSchemeHttps)
+            ? v!.Trim() : null;
 
     private static string BuildSourceText(LeadSubmission sub, LeadCandidate c)
     {

@@ -33,7 +33,10 @@ public static class CrmFase3Endpoints
             if (string.IsNullOrWhiteSpace(step) || !steps.TryGetValue(step.Trim(), out var w))
                 return Results.BadRequest(new { error = $"step non valido. Valori ammessi: {string.Join(", ", steps.Keys)}." });
             var tz = CrmTime.Resolve(opt.Value.TimeZone);
-            var start = from ?? DateOnly.FromDateTime(TimeZoneInfo.ConvertTimeFromUtc(clock.GetUtcNow().UtcDateTime, tz));
+            var today = DateOnly.FromDateTime(TimeZoneInfo.ConvertTimeFromUtc(clock.GetUtcNow().UtcDateTime, tz));
+            if (from is { } f && (f < today.AddYears(-5) || f > today.AddYears(5)))
+                return Results.BadRequest(new { error = "from deve essere compreso tra 5 anni fa e 5 anni da oggi." });
+            var start = from ?? today;
             var min = Math.Max(0, w.Min);
             var max = Math.Max(min, w.Max);
             var key = steps.Keys.First(k => string.Equals(k, step.Trim(), StringComparison.OrdinalIgnoreCase));

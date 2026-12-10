@@ -122,6 +122,10 @@ public class Replica
     /// <summary>True se almeno un dato del consuntivo e' stato inserito.</summary>
     public bool HasActuals => Attendance is not null || Revenue is not null || ActualsNotes is not null;
 
+    public const int MaxAttendance = 10_000_000;
+    public const decimal MaxRevenue = 9_999_999_999_999_999.99m;
+    public const int MaxActualsNotesLength = 2000;
+
     /// <summary>Registra il consuntivo. Ammesso solo per repliche svolte; tutti i campi sono facoltativi.</summary>
     internal void SetActuals(int? attendance, decimal? revenue, string? notes)
     {
@@ -129,6 +133,10 @@ public class Replica
             throw new DomainValidationException("Il consuntivo si compila dopo che la replica e' stata svolta.");
         if (attendance is < 0) throw new DomainValidationException("Gli spettatori non possono essere negativi.");
         if (revenue is < 0) throw new DomainValidationException("L'incasso non puo' essere negativo.");
+        if (attendance is > MaxAttendance) throw new DomainValidationException($"Gli spettatori non possono superare {MaxAttendance}.");
+        if (revenue is > MaxRevenue) throw new DomainValidationException("L'incasso supera il valore massimo ammesso.");
+        if (notes is not null && notes.Trim().Length > MaxActualsNotesLength)
+            throw new DomainValidationException($"Le note del consuntivo non possono superare {MaxActualsNotesLength} caratteri.");
         Attendance = attendance;
         Revenue = revenue is null ? null : decimal.Round(revenue.Value, 2);
         ActualsNotes = CrmText.Norm(notes);
