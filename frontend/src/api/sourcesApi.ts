@@ -1,4 +1,5 @@
 import { getAuthToken, refreshAuthToken } from '../auth/keycloak';
+import { apiKeyHeaders, handleUnauthorized } from '../auth/apiKey';
 import type {
   CallRicorrente, DataSource, DataSourceHealth, DataSourceRun, PageChangeEvent, RunRequested, SourcesQuery, UpdateCallRicorrenteRequest, UpdateDataSourceRequest,
 } from './sourcesTypes';
@@ -23,9 +24,11 @@ async function call<T>(url: string, options?: RequestInit): Promise<T> {
     headers: {
       'Content-Type': 'application/json',
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      ...apiKeyHeaders(),
     },
     ...options,
   });
+  if (res.status === 401) handleUnauthorized();
   const text = await res.text();
   const isJson = (res.headers.get('content-type') ?? '').includes('json');
   let body: unknown = null;

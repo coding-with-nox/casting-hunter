@@ -1,6 +1,7 @@
 import { getAuthToken, refreshAuthToken } from '../auth/keycloak';
+import { apiKeyHeaders, handleUnauthorized } from '../auth/apiKey';
 import type {
-  Activity, ActivityOverview, ActivityRequest, CalendarEvent, Campaign, ChangeStageRequest, Contact, ContactRequest,
+  CalendarFeed, Activity, ActivityOverview, ActivityRequest, CalendarEvent, Campaign, ChangeStageRequest, Contact, ContactRequest,
   ConversionReport, CrmMeta, Email, EmailDraft, EmailQuery, EmailTemplate, EmailTemplateRequest, Engagement,
   EngagementRequest, IcsImportResult, ImapSettings, ImapSettingsRequest, ImapTestResult, Material, MaterialRequest,
   OpportunityDetail, OpportunityRequest, OpportunitySummary, Organization, OrganizationDetail, OrganizationQuery,
@@ -30,9 +31,11 @@ async function call<T>(url: string, options?: RequestInit): Promise<T> {
     headers: {
       'Content-Type': 'application/json',
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      ...apiKeyHeaders(),
     },
     ...options,
   });
+  if (res.status === 401) handleUnauthorized();
   const text = await res.text();
   const isJson = (res.headers.get('content-type') ?? '').includes('json');
   let body: unknown = null;
@@ -53,7 +56,8 @@ async function call<T>(url: string, options?: RequestInit): Promise<T> {
 async function downloadFile(path: string, fallbackName: string): Promise<void> {
   await refreshAuthToken();
   const token = getAuthToken();
-  const res = await fetch(`${BASE}${path}`, { headers: token ? { Authorization: `Bearer ${token}` } : {} });
+  const res = await fetch(`${BASE}${path}`, { headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}), ...apiKeyHeaders() } });
+  if (res.status === 401) handleUnauthorized();
   if (!res.ok) throw new CrmApiError(res.status, `Download non riuscito (${res.status})`, null);
   const blob = await res.blob();
   const cd = res.headers.get('content-disposition') ?? '';
@@ -73,7 +77,8 @@ async function uploadFile<T>(path: string, file: File): Promise<T> {
   const token = getAuthToken();
   const form = new FormData();
   form.append('file', file);
-  const res = await fetch(`${BASE}${path}`, { method: 'POST', body: form, headers: token ? { Authorization: `Bearer ${token}` } : {} });
+  const res = await fetch(`${BASE}${path}`, { method: 'POST', body: form, headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}), ...apiKeyHeaders() } });
+  if (res.status === 401) handleUnauthorized();
   const text = await res.text();
   let body: Record<string, unknown> | null = null;
   try { body = text ? JSON.parse(text) as Record<string, unknown> : null; } catch { body = null; }
@@ -150,6 +155,9 @@ export const crmApi = {
   getImapSettings: () => request<ImapSettings>('/settings/imap'),
   saveImapSettings: (r: ImapSettingsRequest) => request<ImapSettings>('/settings/imap', json('PUT', r)),
   testImap: (r: ImapSettingsRequest) => request<ImapTestResult>('/settings/imap/test', json('POST', r)),
+  getCalendarFeed: () => request<CalendarFeed>('/settings/calendar-feed'),
+  rotateCalendarFeed: () => request<CalendarFeed>('/settings/calendar-feed/rotate', { method: 'POST' }),
+  disableCalendarFeed: () => request<void>('/settings/calendar-feed', { method: 'DELETE' }),
   syncEmails: () => request<ImapSettings>('/emails/sync', { method: 'POST' }),
   getEmails: (q: EmailQuery) => request<Paged<Email>>(`/emails${qs({ ...q })}`),
   getEmail: (id: string) => request<Email>(`/emails/${id}`),
