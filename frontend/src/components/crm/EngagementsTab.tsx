@@ -1,12 +1,12 @@
 import { useRef, useState } from 'react';
-import { CalendarCheck, CalendarClock, CalendarDays, CalendarX, CircleCheckBig, Download, MoreHorizontal, Pencil, Plus, Trash2, Upload } from 'lucide-react';
+import { CalendarCheck, CalendarClock, CalendarDays, CalendarX, CircleCheckBig, ClipboardList, Download, MoreHorizontal, Pencil, Plus, Trash2, Upload } from 'lucide-react';
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu';
 import { crmApi } from '../../api/crmApi';
 import type { Engagement, EngagementStatusKey, IcsImportResult, Replica } from '../../api/crmTypes';
 import { useCrmQuery } from '../../hooks/useCrmQuery';
 import { errorMessage } from '../../lib/crm-errors';
 import { ENGAGEMENT_STATUSES, isoToLocalInput, localInputToIso } from '../../lib/crm-engagement';
-import { formatDateTime } from '../../lib/crm-format';
+import { formatCurrency, formatDateTime } from '../../lib/crm-format';
 import { Alert } from '../ui/Alert';
 import { Badge } from '../ui/Badge';
 import type { Tone } from '../ui/badge-styles';
@@ -23,6 +23,7 @@ import { Textarea } from '../ui/Textarea';
 import { useToast } from '../ui/toast-context';
 import { CardSkeleton } from './CardSkeleton';
 import { FormErrorSummary, RequiredLegend } from './form-utils';
+import { ReplicaDrawer } from './ReplicaDrawer';
 
 const VISUAL: Record<EngagementStatusKey, { tone: Tone; variant: 'soft' | 'outline'; icon: typeof CalendarCheck }> = {
   Ipotesi: { tone: 'neutral', variant: 'outline', icon: CalendarDays },
@@ -197,6 +198,7 @@ export function EngagementsTab({ opportunityId, onChanged }: { opportunityId: st
   const [dialog, setDialog] = useState<
     | { kind: 'eng'; engagement?: Engagement }
     | { kind: 'rep'; engagement: Engagement; replica?: Replica }
+    | { kind: 'actuals'; engagement: Engagement; replica: Replica }
     | { kind: 'ics' } | null>(null);
   const [del, setDel] = useState<{ engagement: Engagement; replica?: Replica } | null>(null);
 
@@ -257,8 +259,16 @@ export function EngagementsTab({ opportunityId, onChanged }: { opportunityId: st
                           <EngagementStatusBadge status={r.status} />
                         </p>
                         {(r.location || r.notes) && <p className="text-caption text-ink-muted">{[r.location, r.notes].filter(Boolean).join(' · ')}</p>}
+                        {r.status === 'Svolta' && (
+                          <p className="text-caption text-ink-muted-strong">
+                            {r.attendance === null && r.revenue === null
+                              ? 'Consuntivo da registrare'
+                              : [r.attendance !== null ? `${r.attendance} spettatori` : null, r.revenue !== null ? `incasso ${formatCurrency(r.revenue)}` : null].filter(Boolean).join(' · ')}
+                          </p>
+                        )}
                       </div>
                       <div className="flex items-center gap-1">
+                        <IconButton label={`Dettagli e consuntivo: ${formatDateTime(r.startsAt) ?? 'data'}`} icon={ClipboardList} size="sm" onClick={() => setDialog({ kind: 'actuals', engagement: e, replica: r })} />
                         <IconButton label={`Esporta .ics: ${formatDateTime(r.startsAt) ?? 'data'}`} icon={Download} size="sm" onClick={() => { void exportIcs(e, r); }} />
                         <IconButton label={`Modifica la data ${formatDateTime(r.startsAt) ?? ''}`} icon={Pencil} size="sm" onClick={() => setDialog({ kind: 'rep', engagement: e, replica: r })} />
                         <IconButton label={`Elimina la data ${formatDateTime(r.startsAt) ?? ''}`} icon={Trash2} size="sm" variant="danger" onClick={() => setDel({ engagement: e, replica: r })} />
@@ -273,6 +283,12 @@ export function EngagementsTab({ opportunityId, onChanged }: { opportunityId: st
       )}
       {dialog?.kind === 'eng' && <EngagementFormDialog opportunityId={opportunityId} engagement={dialog.engagement} onClose={() => setDialog(null)} onSaved={() => done('Ingaggio salvato')} />}
       {dialog?.kind === 'rep' && <ReplicaFormDialog engagement={dialog.engagement} replica={dialog.replica} onClose={() => setDialog(null)} onSaved={() => done('Data salvata')} />}
+      {dialog?.kind === 'actuals' && (
+        <ReplicaDrawer
+          engagement={dialog.engagement} replica={dialog.replica} statusBadge={<EngagementStatusBadge status={dialog.replica.status} />}
+          onClose={() => setDialog(null)} onSaved={done}
+        />
+      )}
       {dialog?.kind === 'ics' && <IcsImportDialog opportunityId={opportunityId} nested onClose={() => setDialog(null)} onImported={r => { toast({ tone: 'ok', title: `${r.imported} date importate` }); q.reload(); onChanged(); }} />}
       {del && (
         <ConfirmDialog
