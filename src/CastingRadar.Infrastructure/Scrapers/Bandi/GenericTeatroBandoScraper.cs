@@ -1,4 +1,5 @@
 using AngleSharp.Dom;
+using Polly.CircuitBreaker;
 using CastingRadar.Application.Interfaces;
 using CastingRadar.Domain.Entities;
 using Microsoft.Extensions.Logging;
@@ -52,6 +53,7 @@ public class GenericTeatroBandoScraper(IHttpClientFactory httpClientFactory, ILo
 
         var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         var results = new List<ScrapedBandoItem>();
+        var anyPageLoaded = false;
 
         foreach (var url in urlsToTry)
         {
@@ -59,6 +61,7 @@ public class GenericTeatroBandoScraper(IHttpClientFactory httpClientFactory, ILo
             try
             {
                 var doc = await LoadDocumentAsync(url, ct);
+                anyPageLoaded = true;
                 var candidates = doc.QuerySelectorAll("a[href]")
                     .Select(link => new
                     {
@@ -113,6 +116,19 @@ public class GenericTeatroBandoScraper(IHttpClientFactory httpClientFactory, ILo
                         ApplicationUrl: pdfUrl,
                         IssuerName: source.Name));
                 }
+            }
+            catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }
+            catch (Exception ex) when (ex is HttpRequestException { StatusCode: null } or BrokenCircuitException)
+            {
+                // Host non raggiungibile (DNS, TLS, connessione chiusa, circuito aperto): inutile provare gli altri percorsi.
+                // Se non è stata letta nessuna pagina il run va in errore ("Endpoint non raggiungibile").
+                if (!anyPageLoaded)
+                {
+                    if (ex is BrokenCircuitException)
+                        throw new HttpRequestException("Circuito aperto per l'host", ex); // StatusCode null → "Endpoint non raggiungibile"
+                    throw;
+                }
+                break;
             }
             catch { /* try next path */ }
         }

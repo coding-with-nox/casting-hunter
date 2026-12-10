@@ -8,7 +8,7 @@ public class UserProfileRepository(CastingRadarDbContext db) : IUserProfileRepos
 {
     public async Task<UserProfile> GetAsync(CancellationToken ct = default)
     {
-        var profile = await db.UserProfiles.FirstOrDefaultAsync(ct);
+        var profile = await db.UserProfiles.OrderBy(p => p.Id).FirstOrDefaultAsync(ct);
         if (profile is null)
         {
             profile = UserProfile.CreateDefault();
