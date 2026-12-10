@@ -10,6 +10,8 @@ import type { useTeatroContacts } from '../../hooks/useTeatroContacts';
 
 export interface BandiContextValue {
   data: BandiData;
+  showExcluded: boolean;
+  setShowExcluded: (v: boolean) => void;
   filters: BandiFilters;
   detail: ReturnType<typeof useBandoDetail>;
   scrape: ReturnType<typeof useBandiScrape>;

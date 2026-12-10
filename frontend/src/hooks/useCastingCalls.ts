@@ -6,6 +6,7 @@ const CASTING_CALLS_SYNC_EVENT = 'castingradar:calls-sync';
 
 export function useCastingCalls(filter?: FilterState) {
   const [calls, setCalls] = useState<CastingCall[]>([]);
+  const [excludedCount, setExcludedCount] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const filterKey = JSON.stringify(filter ?? {});
@@ -14,8 +15,9 @@ export function useCastingCalls(filter?: FilterState) {
     setLoading(true);
     setError(null);
     try {
-      const data = await castingApi.getCastings(filter);
-      setCalls(data);
+      const data = await castingApi.getCastingsPage(filter);
+      setCalls(data.items);
+      setExcludedCount(data.excludedCount);
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Unknown error');
     } finally {
@@ -61,5 +63,5 @@ export function useCastingCalls(filter?: FilterState) {
     syncCalls();
   }, [fetchCalls, syncCalls]);
 
-  return { calls, loading, error, refetch: fetchCalls, toggleFavorite, markApplied, unmarkApplied, toggleHidden };
+  return { calls, excludedCount, loading, error, refetch: fetchCalls, toggleFavorite, markApplied, unmarkApplied, toggleHidden };
 }

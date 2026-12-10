@@ -40,7 +40,8 @@ public class BandoScoringGoldenReplayTests
     public void Golden_CoversTheRequiredOutcomes()
     {
         var expected = Golden.Value.Cases.Select(c => c.Expected).ToList();
-        Assert.Contains(expected, e => e.Excluded);
+        // Le esclusioni utente sono tag applicati in lettura (vedi Tags/SearchTagMatcherTests): l'ingestione non scarta piu' per parole escluse.
+        Assert.DoesNotContain(expected, e => e.Excluded);
         Assert.Contains(expected, e => !e.Excluded && e.IsArtistic);
         Assert.Contains(expected, e => !e.Excluded && !e.IsArtistic);
         Assert.Contains(expected, e => e.Status == "Pubblicato");

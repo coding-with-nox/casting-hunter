@@ -24,6 +24,8 @@ public static class CastingEndpoints
             [FromQuery] bool? onlyPaid,
             [FromQuery] string? gender,
             [FromQuery] bool? showHidden,
+            [FromQuery] bool? showExcluded,
+            HttpContext http,
             GetCastingCallsHandler handler,
             CancellationToken ct) =>
         {
@@ -55,8 +57,9 @@ public static class CastingEndpoints
                 MaxAge: null,
                 ShowHidden: showHidden ?? false);
 
-            var results = await handler.HandleAsync(filter, ct);
-            return Results.Ok(results);
+            var results = await handler.HandleAsync(filter, showExcluded ?? false, ct);
+            http.Response.Headers["X-Excluded-Count"] = results.ExcludedCount.ToString();
+            return Results.Ok(results.Items);
         });
 
         group.MapGet("/{id:guid}", async (Guid id, ICastingRepository repo, CancellationToken ct) =>

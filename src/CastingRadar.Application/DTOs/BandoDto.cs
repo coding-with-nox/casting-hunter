@@ -28,7 +28,9 @@ public record BandoDto(
     int? DataSourceId = null,
     Reliability? VerificationStatus = null,
     DateTime? VerifiedAt = null,
-    DateTime? FetchedAt = null)
+    DateTime? FetchedAt = null,
+    string? ExcludedReason = null,
+    IReadOnlyList<string>? MatchedTags = null)
 {
     public static BandoDto FromEntity(Bando b) => new(
         b.Id,
@@ -54,7 +56,9 @@ public record BandoDto(
         b.DataSourceId,
         b.VerificationStatus,
         b.VerifiedAt,
-        b.FetchedAt);
+        b.FetchedAt,
+        null,
+        []);
 
     private static IReadOnlyList<string> BuildReviewSignals(Bando b)
     {

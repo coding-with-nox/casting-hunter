@@ -3505,12 +3505,12 @@
         ]
       },
       "expected": {
-        "excluded": true,
-        "isArtistic": false,
-        "role": null,
-        "discipline": null,
-        "confidence": null,
-        "status": null
+        "excluded": false,
+        "isArtistic": true,
+        "role": "audizione",
+        "discipline": "Teatro",
+        "confidence": 0.96,
+        "status": "Pubblicato"
       }
     },
     {
@@ -3525,12 +3525,12 @@
         ]
       },
       "expected": {
-        "excluded": true,
-        "isArtistic": false,
-        "role": null,
-        "discipline": null,
-        "confidence": null,
-        "status": null
+        "excluded": false,
+        "isArtistic": true,
+        "role": "audizione",
+        "discipline": "Teatro",
+        "confidence": 0.96,
+        "status": "Pubblicato"
       }
     },
     {
@@ -3545,12 +3545,12 @@
         ]
       },
       "expected": {
-        "excluded": true,
-        "isArtistic": false,
-        "role": null,
-        "discipline": null,
-        "confidence": null,
-        "status": null
+        "excluded": false,
+        "isArtistic": true,
+        "role": "audizione",
+        "discipline": "Teatro",
+        "confidence": 0.96,
+        "status": "Pubblicato"
       }
     },
     {
@@ -3586,12 +3586,12 @@
         ]
       },
       "expected": {
-        "excluded": true,
-        "isArtistic": false,
-        "role": null,
-        "discipline": null,
-        "confidence": null,
-        "status": null
+        "excluded": false,
+        "isArtistic": true,
+        "role": "audizione",
+        "discipline": "Teatro",
+        "confidence": 0.96,
+        "status": "Pubblicato"
       }
     },
     {
@@ -3606,12 +3606,12 @@
         ]
       },
       "expected": {
-        "excluded": true,
-        "isArtistic": false,
-        "role": null,
-        "discipline": null,
-        "confidence": null,
-        "status": null
+        "excluded": false,
+        "isArtistic": true,
+        "role": "casting",
+        "discipline": "Teatro",
+        "confidence": 0.93,
+        "status": "Pubblicato"
       }
     },
     {
@@ -3626,12 +3626,12 @@
         ]
       },
       "expected": {
-        "excluded": true,
+        "excluded": false,
         "isArtistic": false,
         "role": null,
-        "discipline": null,
-        "confidence": null,
-        "status": null
+        "discipline": "Spettacolo",
+        "confidence": 0.05,
+        "status": "Da rivedere"
       }
     },
     {
@@ -3646,12 +3646,12 @@
         ]
       },
       "expected": {
-        "excluded": true,
-        "isArtistic": false,
-        "role": null,
-        "discipline": null,
-        "confidence": null,
-        "status": null
+        "excluded": false,
+        "isArtistic": true,
+        "role": "audizione",
+        "discipline": "Teatro",
+        "confidence": 0.93,
+        "status": "Pubblicato"
       }
     },
     {

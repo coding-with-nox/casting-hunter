@@ -2,7 +2,10 @@ using CastingRadar.Api.Auth;
 using CastingRadar.Application.DTOs;
 using CastingRadar.Application.Interfaces;
 using CastingRadar.Application.UseCases.ScrapeBandiPhaseOne;
+using System.Security.Claims;
+using CastingRadar.Application.Tags;
 using CastingRadar.Domain.Entities;
+using CastingRadar.Domain.Enums;
 using Microsoft.AspNetCore.Mvc;
 
 namespace CastingRadar.Api.Endpoints;
@@ -15,22 +18,30 @@ public static class BandiEndpoints
 
         group.MapGet("/", async (
             IBandoRepository repo,
-            IBandoKeywordExclusionRepository exclusionRepo,
+            ISearchTagRepository tagRepo,
+            HttpContext http,
             string? userStatus,
-            bool? applyExclusions,
+            bool? applyExclusions, // legacy: i tag si applicano sempre (showExcluded=true per vedere gli esclusi)
+            bool? showExcluded,
             CancellationToken ct) =>
         {
             var bandi = await repo.GetAllAsync(ct);
             if (!string.IsNullOrWhiteSpace(userStatus))
                 bandi = bandi.Where(b => string.Equals(b.UserStatus, userStatus, StringComparison.OrdinalIgnoreCase));
-            if (applyExclusions == true)
+
+            var matcher = new SearchTagMatcher(
+                (await tagRepo.GetAllAsync(TagScope.Bandi, ct)).Select(t => new TagTerm(t.Mode, t.Term)));
+            var items = new List<BandoDto>();
+            var excluded = 0;
+            foreach (var b in bandi)
             {
-                var words = (await exclusionRepo.GetAllAsync(ct)).Select(e => e.Word).ToList();
-                if (words.Count > 0)
-                    bandi = bandi.Where(b =>
-                        !words.Any(w => ($"{b.Title} {b.BodyText}").ToLowerInvariant().Contains(w)));
+                var r = matcher.Evaluate(b.Title, b.BodyText);
+                if (!r.Included) excluded++;
+                if (r.Included || showExcluded == true)
+                    items.Add(BandoDto.FromEntity(b) with { ExcludedReason = r.ExcludedReason, MatchedTags = r.MatchedTags });
             }
-            return Results.Ok(bandi.Select(BandoDto.FromEntity));
+            http.Response.Headers["X-Excluded-Count"] = excluded.ToString();
+            return Results.Ok(items);
         });
 
         group.MapPatch("/{id:guid}/user-status", async (
@@ -177,26 +188,28 @@ public static class BandiEndpoints
                 sources: result.Sources));
         });
 
-        // ── Keyword exclusions ───────────────────────────────────────────────────
-        group.MapGet("/exclusions", async (IBandoKeywordExclusionRepository repo, CancellationToken ct) =>
+        // ── Keyword exclusions (alias dei tag Bandi/Exclude) ──────────────────────
+        group.MapGet("/exclusions", async (ISearchTagRepository repo, CancellationToken ct) =>
         {
-            var list = await repo.GetAllAsync(ct);
-            return Results.Ok(list.Select(e => new { e.Id, e.Word, e.CreatedAt }));
+            var list = await repo.GetAllAsync(TagScope.Bandi, ct);
+            return Results.Ok(list.Where(t => t.Mode == TagMode.Exclude)
+                .Select(t => new { t.Id, Word = t.Term, t.CreatedAt }));
         });
 
         group.MapPost("/exclusions", async (
             [FromBody] AddExclusionRequest req,
-            IBandoKeywordExclusionRepository repo,
+            ISearchTagRepository repo,
+            HttpContext http,
             CancellationToken ct) =>
         {
-            var word = req.Word?.Trim().ToLowerInvariant();
-            if (string.IsNullOrWhiteSpace(word))
-                return Results.BadRequest("Parola obbligatoria");
-            if (await repo.ExistsByWordAsync(word, ct))
+            if (!SearchTag.TryNormalizeTerm(req.Word, out var word, out var error))
+                return Results.BadRequest(error);
+            var owner = http.User.FindFirst("sub")?.Value ?? http.User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            if (await repo.ExistsAsync(TagScope.Bandi, TagMode.Exclude, word, owner, ct))
                 return Results.Conflict($"'{word}' già presente");
-            var e = BandoKeywordExclusion.Create(word);
+            var e = SearchTag.Create(TagScope.Bandi, TagMode.Exclude, word, owner);
             await repo.AddAsync(e, ct);
-            return Results.Created($"/api/bandi/exclusions/{Uri.EscapeDataString(word)}", new { e.Word });
+            return Results.Created($"/api/bandi/exclusions/{Uri.EscapeDataString(word)}", new { Word = e.Term });
         });
 
         group.MapDelete("/exclusions/{word}", async (
