@@ -5,6 +5,7 @@ using CastingRadar.Application.DTOs;
 using CastingRadar.Application.Interfaces;
 using CastingRadar.Domain.Entities;
 using CastingRadar.Domain.Enums;
+using Microsoft.AspNetCore.Http.Features;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Options;
 
@@ -365,20 +366,94 @@ public static class CrmFase2Endpoints
         });
 
         g.MapDelete("/materials/{id:guid}/versions/{versionId:guid}", async (Guid id, Guid versionId,
-            IMaterialRepository repo, CancellationToken ct) =>
+            IMaterialRepository repo, IFileStorage storage, CancellationToken ct) =>
         {
             var m = await repo.GetAsync(id, ct);
+            var key = m?.FindVersion(versionId)?.StorageKey;
             if (m is null || !m.RemoveVersion(versionId)) return Results.NotFound();
             await repo.SaveAsync(ct);
+            await storage.DeleteAsync(key, ct);
             return Results.Ok(MaterialDto.From(m));
         });
 
-        g.MapDelete("/materials/{id:guid}", async (Guid id, IMaterialRepository repo, CancellationToken ct) =>
+        g.MapDelete("/materials/{id:guid}", async (Guid id, IMaterialRepository repo, IFileStorage storage, CancellationToken ct) =>
         {
             var m = await repo.GetAsync(id, ct);
             if (m is null) return Results.NotFound();
+            var keys = m.Versions.Select(v => v.StorageKey).Where(k => k is not null).ToList();
             await repo.DeleteAsync(m, ct);
+            foreach (var k in keys) await storage.DeleteAsync(k, ct);
             return Results.NoContent();
+        });
+
+        // File di una versione (PDF, PNG, JPEG, WEBP, DOCX; max 15 MB). Il contenuto non viene mai eseguito ne' interpretato.
+        g.MapPut("/materials/{id:guid}/versions/{versionId:guid}/file", async (Guid id, Guid versionId, HttpRequest req,
+            IMaterialRepository repo, IFileStorage storage, CancellationToken ct) =>
+        {
+            var m = await repo.GetAsync(id, ct);
+            if (m?.FindVersion(versionId) is not { } ver) return Results.NotFound();
+            if (!req.HasFormContentType) return Results.BadRequest(new { error = "Atteso multipart/form-data con il campo 'file'." });
+            // Limite specifico per questo endpoint (oltre al controllo sul file): 15 MB + overhead multipart.
+            if (req.HttpContext.Features.Get<IHttpMaxRequestBodySizeFeature>() is { IsReadOnly: false } limit)
+                limit.MaxRequestBodySize = AttachmentRules.MaxFileBytes + 1024 * 1024;
+            IFormCollection form;
+            try { form = await req.ReadFormAsync(ct); }
+            catch (Exception ex) when (ex is BadHttpRequestException or InvalidDataException or IOException)
+            {
+                return Results.BadRequest(new { error = "File troppo grande o richiesta non valida (massimo 15 MB)." });
+            }
+            var file = form.Files["file"];
+            if (file is null) return Results.BadRequest(new { error = "Campo 'file' mancante." });
+            if (file.Length > AttachmentRules.MaxFileBytes)
+                return Results.BadRequest(new { error = "File troppo grande (massimo 15 MB)." });
+            byte[] bytes;
+            await using (var input = file.OpenReadStream())
+            {
+                using var ms = new MemoryStream();
+                await input.CopyToAsync(ms, ct);
+                bytes = ms.ToArray();
+            }
+            var canonical = AttachmentRules.Validate(file.FileName, file.ContentType, bytes, out var error);
+            if (canonical is null) return Results.BadRequest(new { error });
+            string key;
+            using (var content = new MemoryStream(bytes)) key = await storage.SaveAsync(content, ct);
+            string? old;
+            try
+            {
+                old = m.AttachFile(versionId, AttachmentRules.SanitizeFileName(file.FileName), canonical, bytes.LongLength, key);
+                await repo.SaveAsync(ct);
+            }
+            catch
+            {
+                await storage.DeleteAsync(key, CancellationToken.None);
+                throw;
+            }
+            await storage.DeleteAsync(old, ct);
+            return Results.Ok(MaterialVersionDto.From(ver, m.ApprovedVersionId));
+        }).DisableAntiforgery();
+
+        g.MapDelete("/materials/{id:guid}/versions/{versionId:guid}/file", async (Guid id, Guid versionId,
+            IMaterialRepository repo, IFileStorage storage, CancellationToken ct) =>
+        {
+            var m = await repo.GetAsync(id, ct);
+            if (m?.FindVersion(versionId) is null) return Results.NotFound();
+            var old = m.DetachFile(versionId);
+            await repo.SaveAsync(ct);
+            await storage.DeleteAsync(old, ct);
+            return Results.NoContent();
+        });
+
+        g.MapGet("/materials/{id:guid}/versions/{versionId:guid}/file", async (Guid id, Guid versionId, HttpContext http,
+            IMaterialRepository repo, IFileStorage storage, CancellationToken ct) =>
+        {
+            var m = await repo.GetAsync(id, ct);
+            var ver = m?.FindVersion(versionId);
+            if (ver is null || !ver.HasFile) return Results.NotFound();
+            var stream = await storage.OpenReadAsync(ver.StorageKey!, ct);
+            if (stream is null) return Results.NotFound();
+            http.Response.Headers["X-Content-Type-Options"] = "nosniff";
+            return Results.File(stream, ver.ContentType ?? "application/octet-stream",
+                AttachmentRules.SanitizeFileName(ver.FileName));
         });
     }
 
@@ -508,7 +583,7 @@ public static class CrmFase2Endpoints
 
         t.MapPost("", async ([FromBody] EmailTemplateRequest r, HttpContext http, IEmailRepository repo, CancellationToken ct) =>
         {
-            var x = EmailTemplate.Create(r.Name, r.Subject ?? "", r.Body, r.Stage, CurrentUser(http));
+            var x = EmailTemplate.Create(r.Name, r.Subject ?? "", r.Body, r.Stage, CurrentUser(http), r.AttachmentKinds);
             await repo.AddTemplateAsync(x, ct);
             return Results.Created($"/api/crm/email-templates/{x.Id}", EmailTemplateDto.From(x));
         });
@@ -517,7 +592,7 @@ public static class CrmFase2Endpoints
         {
             var x = await repo.GetTemplateAsync(id, ct);
             if (x is null) return Results.NotFound();
-            x.Update(r.Name, r.Subject ?? "", r.Body, r.Stage);
+            x.Update(r.Name, r.Subject ?? "", r.Body, r.Stage, r.AttachmentKinds);
             await repo.SaveAsync(ct);
             return Results.Ok(EmailTemplateDto.From(x));
         });
@@ -530,23 +605,96 @@ public static class CrmFase2Endpoints
             return Results.NoContent();
         });
 
-        // Segnaposto: {organizzazione} {campagna} {produzione} {referente} {nome}. Risultato = bozza (to, subject, body).
+        // Segnaposto: {organizzazione} {campagna} {produzione} {referente} {nome} {{materiali}}. Risultato = bozza (to, subject, body,
+        // materials, warnings). Nessun invio.
         t.MapPost("/{id:guid}/render", async (Guid id, [FromBody] RenderTemplateRequest r, IEmailRepository repo,
             IOpportunityRepository opps, ICampaignRepository campaigns, IProductionRepository prods,
-            ICrmOrganizationRepository orgs, ICrmContactRepository contacts, CancellationToken ct) =>
+            ICrmOrganizationRepository orgs, ICrmContactRepository contacts, IMaterialRepository materials,
+            CancellationToken ct) =>
         {
             var tpl = await repo.GetTemplateAsync(id, ct);
             if (tpl is null) return Results.NotFound();
-            var opp = await opps.GetDetailAsync(r.OpportunityId, ct);
-            if (opp is null) return Results.NotFound(new { error = "Opportunita' non trovata." });
-            var camp = await campaigns.GetByIdAsync(opp.CampaignId, ct);
-            var org = await orgs.GetByIdAsync(opp.OrganizationId, ct);
-            var prod = camp is null ? null : await prods.GetByIdAsync(camp.ProductionId, ct);
-            CrmContact? contact = null;
-            var cid = r.ContactId ?? opp.Contacts.FirstOrDefault()?.ContactId;
-            if (cid is { } c) contact = await contacts.GetByIdAsync(c, ct);
-            return Results.Ok(EmailTemplateRenderer.Render(tpl, org?.Name ?? "", camp?.Name ?? "", prod?.Title, contact));
+            var bundle = await BuildDraftAsync(tpl, r.OpportunityId, r.ContactId, null, opps, campaigns, prods, orgs, contacts,
+                materials, ct);
+            return bundle is null ? Results.NotFound(new { error = "Opportunita' non trovata." }) : Results.Ok(bundle.Draft);
         });
+
+        // Bozza .eml (message/rfc822, X-Unsent: 1) con gli allegati dei materiali scelti (materialIds omesso = tutti i candidati).
+        t.MapPost("/{id:guid}/eml", async (Guid id, [FromBody] EmlTemplateRequest r, IEmailRepository repo,
+            IOpportunityRepository opps, ICampaignRepository campaigns, IProductionRepository prods,
+            ICrmOrganizationRepository orgs, ICrmContactRepository contacts, IMaterialRepository materials,
+            IFileStorage storage, IEmlBuilder eml, CancellationToken ct) =>
+        {
+            var tpl = await repo.GetTemplateAsync(id, ct);
+            if (tpl is null) return Results.NotFound();
+            var only = r.MaterialIds?.ToHashSet();
+            var bundle = await BuildDraftAsync(tpl, r.OpportunityId, r.ContactId, only, opps, campaigns, prods, orgs, contacts,
+                materials, ct);
+            if (bundle is null) return Results.NotFound(new { error = "Opportunita' non trovata." });
+            if (only is not null && only.Except(bundle.All.Select(c => c.Material.Id)).Any())
+                return Results.BadRequest(new { error = "materialIds contiene materiali non allegabili a questo modello." });
+
+            var withFiles = bundle.Candidates.Where(c => c.Version.HasFile).ToList();
+            var total = withFiles.Sum(c => c.Version.SizeBytes ?? 0);
+            if (total > AttachmentRules.MaxEmlAttachmentsBytes)
+                return Results.Json(new { error = "Gli allegati superano 20 MB in totale: deseleziona qualche materiale." },
+                    statusCode: StatusCodes.Status422UnprocessableEntity);
+
+            var attachments = new List<EmlAttachment>();
+            foreach (var c in withFiles)
+            {
+                await using var stream = await storage.OpenReadAsync(c.Version.StorageKey!, ct);
+                if (stream is null)
+                {
+                    return Results.Json(new { error = $"File di «{c.Material.Title}» non disponibile nello storage." },
+                        statusCode: StatusCodes.Status422UnprocessableEntity);
+                }
+                using var ms = new MemoryStream();
+                await stream.CopyToAsync(ms, ct);
+                attachments.Add(new EmlAttachment(AttachmentRules.SanitizeFileName(c.Version.FileName),
+                    c.Version.ContentType ?? "application/octet-stream", ms.ToArray()));
+            }
+            // Mittente solo se configurato: l'utente IMAP e' usato solo se e' un indirizzo email.
+            var username = (await repo.GetSettingsAsync(ct))?.Username;
+            var from = username is not null && username.Contains('@') ? username : null;
+            var d = bundle.Draft;
+            var bytes = eml.Build(new EmlDraft(from, string.IsNullOrWhiteSpace(d.To) ? null : d.To, d.Subject, d.Body, attachments));
+            return Results.File(bytes, "message/rfc822", "bozza.eml");
+        });
+    }
+
+    private sealed record DraftBundle(EmailDraftDto Draft, List<MaterialCandidates.Candidate> Candidates,
+        List<MaterialCandidates.Candidate> All);
+
+    /// <summary>Compila il modello e individua i materiali allegabili (produzione + opportunita', condivisibili, versione approvata).</summary>
+    private static async Task<DraftBundle?> BuildDraftAsync(EmailTemplate tpl, Guid opportunityId, Guid? contactId,
+        HashSet<Guid>? only, IOpportunityRepository opps, ICampaignRepository campaigns, IProductionRepository prods,
+        ICrmOrganizationRepository orgs, ICrmContactRepository contacts, IMaterialRepository materials, CancellationToken ct)
+    {
+        var opp = await opps.GetDetailAsync(opportunityId, ct);
+        if (opp is null) return null;
+        var camp = await campaigns.GetByIdAsync(opp.CampaignId, ct);
+        var org = await orgs.GetByIdAsync(opp.OrganizationId, ct);
+        var prod = camp is null ? null : await prods.GetByIdAsync(camp.ProductionId, ct);
+        CrmContact? contact = null;
+        var cid = contactId ?? opp.Contacts.FirstOrDefault()?.ContactId;
+        if (cid is { } c) contact = await contacts.GetByIdAsync(c, ct);
+
+        var warnings = new List<string>();
+        var candidates = new List<MaterialCandidates.Candidate>();
+        if (tpl.AttachmentKinds.Count > 0)
+        {
+            var all = new List<Material>();
+            if (prod is not null) all.AddRange(await materials.ListAsync(prod.Id, null, ct));
+            all.AddRange(await materials.ListAsync(null, opp.Id, ct));
+            candidates = MaterialCandidates.Select(all, tpl.AttachmentKinds, warnings);
+        }
+        var chosen = only is null ? candidates : candidates.Where(x => only.Contains(x.Material.Id)).ToList();
+        var dto = EmailTemplateRenderer.Render(tpl, org?.Name ?? "", camp?.Name ?? "", prod?.Title, contact,
+            chosen.Select(MaterialCandidates.ToDto).ToList(), warnings);
+        // Il render espone sempre tutti i candidati; il corpo usa solo quelli scelti.
+        if (only is not null) dto = dto with { Materials = candidates.Select(MaterialCandidates.ToDto).ToList() };
+        return new DraftBundle(dto, chosen, candidates);
     }
 
     // -- Report ed export ------------------------------------------------------

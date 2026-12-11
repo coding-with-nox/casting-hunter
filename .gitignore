@@ -61,3 +61,6 @@ coverage/
 
 # Claude agent worktrees
 .claude/worktrees/
+
+# File caricati dai materiali CRM (Storage:FilesPath di default)
+**/App_Data/

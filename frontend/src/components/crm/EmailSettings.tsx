@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Mail, Pencil, Plus, RefreshCw, Trash2 } from 'lucide-react';
 import { crmApi } from '../../api/crmApi';
-import type { EmailTemplate, ImapSecurity, ImapSettings, ImapSettingsRequest, StageKey } from '../../api/crmTypes';
+import type { EmailTemplate, ImapSecurity, MaterialKindKey, ImapSettings, ImapSettingsRequest, StageKey } from '../../api/crmTypes';
 import { useCrmQuery } from '../../hooks/useCrmQuery';
 import { errorMessage } from '../../lib/crm-errors';
 import { formatDateTime } from '../../lib/crm-format';
@@ -19,6 +19,7 @@ import { LoadingRegion, Skeleton } from '../ui/Skeleton';
 import { Switch } from '../ui/Switch';
 import { Textarea } from '../ui/Textarea';
 import { useToast } from '../ui/toast-context';
+import { AttachmentTypesPicker } from './AttachmentTypesPicker';
 import { FormErrorSummary, RequiredLegend } from './form-utils';
 
 type PasswordMode = 'keep' | 'change' | 'remove';
@@ -184,6 +185,7 @@ function TemplateDialog({ template, stages, onClose, onSaved }: {
   const [subject, setSubject] = useState(template?.subject ?? '');
   const [body, setBody] = useState(template?.body ?? '');
   const [stage, setStage] = useState<string>(template?.stage ?? '');
+  const [kinds, setKinds] = useState<MaterialKindKey[]>(template?.attachmentKinds ?? []);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [serverError, setServerError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -196,7 +198,7 @@ function TemplateDialog({ template, stages, onClose, onSaved }: {
     setErrors({});
     setLoading(true);
     setServerError(null);
-    const req = { name: name.trim(), subject: subject.trim() || null, body, stage: (stage || null) as StageKey | null };
+    const req = { name: name.trim(), subject: subject.trim() || null, body, stage: (stage || null) as StageKey | null, attachmentKinds: kinds };
     try {
       if (template) await crmApi.updateEmailTemplate(template.id, req); else await crmApi.createEmailTemplate(req);
       onSaved();
@@ -206,7 +208,7 @@ function TemplateDialog({ template, stages, onClose, onSaved }: {
   return (
     <Dialog
       open size="lg" dismissible={!loading} onOpenChange={o => { if (!o) onClose(); }} title={template ? 'Modifica modello' : 'Nuovo modello'}
-      description="È una bozza da copiare: l'app non invia nulla."
+      description="È una bozza da scaricare o copiare: l'app non invia nulla."
       footer={<><Button variant="secondary" onClick={onClose} disabled={loading}>Annulla</Button><Button type="submit" form="tpl-form" variant="primary" loading={loading}>Salva modello</Button></>}
     >
       <form id="tpl-form" noValidate className="flex flex-col gap-4" onSubmit={e => { e.preventDefault(); void submit(); }}>
@@ -223,9 +225,16 @@ function TemplateDialog({ template, stages, onClose, onSaved }: {
           </Field>
         </div>
         <Field label="Oggetto"><Input value={subject} onChange={e => setSubject(e.target.value)} disabled={loading} /></Field>
-        <Field label="Testo" required error={errors.body} hint="Segnaposto: {organizzazione}, {campagna}, {produzione}, {referente}, {nome}. I dati mancanti restano «[… da completare]».">
+        <Field label="Testo" required error={errors.body} hint="Segnaposto: {organizzazione}, {campagna}, {produzione}, {referente}, {nome}, {{materiali}}. I dati mancanti restano «[… da completare]».">
           <Textarea name="body" rows={10} value={body} onChange={e => setBody(e.target.value)} disabled={loading} />
         </Field>
+        <p className="-mt-2 text-caption text-ink-muted">
+          <code>{'{{materiali}}'}</code>: elenco dei link ai materiali selezionati. I materiali caricati come file vanno in allegato e non compaiono come link.
+        </p>
+        <AttachmentTypesPicker value={kinds} onChange={setKinds} disabled={loading} />
+        {kinds.length > 0 && !body.includes('{{materiali}}') && (
+          <Alert tone="info">Il testo non contiene {'{{materiali}}'}: i link non saranno inseriti nel corpo.</Alert>
+        )}
       </form>
     </Dialog>
   );

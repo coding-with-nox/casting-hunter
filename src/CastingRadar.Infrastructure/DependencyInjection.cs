@@ -105,6 +105,17 @@ public static class DependencyInjection
         services.AddScoped<CastingRadar.Application.Crm.DistributionSettingsService>();
         services.AddScoped<CastingRadar.Application.Crm.CrmReportService>();
 
+        // File caricati (allegati dei materiali): cartella da Storage:FilesPath, relativa al content root se non assoluta
+        services.AddSingleton<IFileStorage>(sp =>
+        {
+            var configured = configuration["Storage:FilesPath"];
+            var root = sp.GetService<Microsoft.Extensions.Hosting.IHostEnvironment>()?.ContentRootPath
+                ?? Directory.GetCurrentDirectory();
+            var path = string.IsNullOrWhiteSpace(configured) ? Path.Combine("App_Data", "files") : configured;
+            return new Storage.FileSystemFileStorage(Path.IsPathRooted(path) ? path : Path.Combine(root, path));
+        });
+        services.AddSingleton<CastingRadar.Application.Crm.IEmlBuilder, Email.MimeKitEmlBuilder>();
+
         // Notifications
         services.AddScoped<INotificationService, TelegramNotificationService>();
 

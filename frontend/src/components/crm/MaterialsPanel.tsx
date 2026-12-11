@@ -1,11 +1,12 @@
 import { useState } from 'react';
-import { BadgeCheck, Copy, FolderOpen, History, Link2, Lock, Pencil, Plus, Share2, Trash2 } from 'lucide-react';
+import { BadgeCheck, Copy, Download, FolderOpen, History, Link2, Lock, Paperclip, Pencil, Plus, Share2, Trash2 } from 'lucide-react';
 import { crmApi } from '../../api/crmApi';
 import type { Material, MaterialKindKey, MaterialRequest, MaterialVisibility } from '../../api/crmTypes';
 import { useCrmQuery } from '../../hooks/useCrmQuery';
 import { errorMessage } from '../../lib/crm-errors';
 import { hostOf } from '../../lib/crm-engagement';
 import { formatDate } from '../../lib/crm-format';
+import { FILE_ACCEPT, MATERIAL_KINDS, MAX_FILE_BYTES, formatBytes, validateFile } from '../../lib/crm-attachments';
 import { Alert } from '../ui/Alert';
 import { Badge } from '../ui/Badge';
 import { Button, ButtonExternalLink } from '../ui/Button';
@@ -19,16 +20,36 @@ import { LoadingRegion, Skeleton } from '../ui/Skeleton';
 import { Tag } from '../ui/Tag';
 import { Textarea } from '../ui/Textarea';
 import { useToast } from '../ui/toast-context';
+import { FileUploadField } from './FileUploadField';
 import { FormErrorSummary, RequiredLegend } from './form-utils';
 
 export type MaterialScope = 'productions' | 'opportunities';
-const KINDS: MaterialKindKey[] = ['Video', 'Audio', 'Documento', 'Immagine', 'Altro'];
+const KINDS: MaterialKindKey[] = MATERIAL_KINDS;
 const VISIBILITIES: { value: MaterialVisibility; label: string }[] = [
   { value: 'Interno', label: 'Interno: solo per il team' },
   { value: 'Condivisibile', label: 'Condivisibile: si può inviare all\'esterno' },
 ];
 const HTTP_RE = /^https?:\/\/[^\s/$.?#][^\s]*$/i;
 
+const NEED_LINK_OR_FILE = 'Aggiungi un link o carica un file.';
+
+function useFileDownload() {
+  const { toast } = useToast();
+  return (materialId: string, versionId: string, name: string) => {
+    crmApi.downloadMaterialFile(materialId, versionId, name)
+      .catch((e: unknown) => toast({ tone: 'danger', title: 'Download non riuscito', description: errorMessage(e) }));
+  };
+}
+
+/** Icone con testo "Link" / "File · dimensione" per una versione. */
+function SourceBadges({ url, file }: { url: string | null; file: { fileName: string; sizeBytes: number } | null }) {
+  return (
+    <>
+      {url && <span className="inline-flex items-center gap-1"><Link2 aria-hidden="true" className="size-3.5" />Link</span>}
+      {file && <span className="inline-flex items-center gap-1 tabular-nums"><Paperclip aria-hidden="true" className="size-3.5" />File · {formatBytes(file.sizeBytes)}</span>}
+    </>
+  );
+}
 
 function MaterialFormDialog({ scope, id, material, nested, onClose, onSaved }: {
   scope: MaterialScope; id: string; material?: Material; nested?: boolean; onClose: () => void; onSaved: () => void;
@@ -41,18 +62,42 @@ function MaterialFormDialog({ scope, id, material, nested, onClose, onSaved }: {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [serverError, setServerError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const { toast } = useToast();
+  const download = useFileDownload();
+  const latest = material?.versions[0];
+  const existingFile = latest?.file ?? null;
+  const [pending, setPending] = useState<File | null>(null);
+  const [removeExisting, setRemoveExisting] = useState(false);
+  const [fileError, setFileError] = useState<string | null>(null);
+  const [confirmRemove, setConfirmRemove] = useState(false);
+  const shown = pending ? { name: pending.name, size: pending.size }
+    : existingFile && !removeExisting ? { name: existingFile.fileName, size: existingFile.sizeBytes } : null;
+
+  const select = (f: File) => {
+    const err = validateFile(f);
+    setFileError(err);
+    if (!err) { setPending(f); setErrors(e => ({ ...e, file: '' })); }
+  };
 
   const submit = async () => {
     const errs: Record<string, string> = {};
     if (title.trim().length < 2) errs.title = 'Indica un nome.';
-    if (!HTTP_RE.test(url.trim())) errs.url = 'Inserisci un indirizzo che inizi con https:// (o http://).';
+    if (url.trim() !== '' && !HTTP_RE.test(url.trim())) errs.url = 'Inserisci un indirizzo che inizi con https:// (o http://).';
+    if (url.trim() === '' && !shown) errs.file = NEED_LINK_OR_FILE;
     if (Object.keys(errs).length) { setErrors(errs); return; }
     setErrors({});
     setLoading(true);
     setServerError(null);
-    const req: MaterialRequest = { title: title.trim(), url: url.trim(), kind, notes: notes.trim() || null, visibility };
+    const req: MaterialRequest = { title: title.trim(), url: url.trim() || null, kind, notes: notes.trim() || null, visibility };
     try {
-      if (material) await crmApi.updateMaterial(material.id, req); else await crmApi.createMaterial(scope, id, req);
+      const saved = material ? await crmApi.updateMaterial(material.id, req) : await crmApi.createMaterial(scope, id, req);
+      const versionId = material ? latest?.id : saved.versions[0]?.id;
+      try {
+        if (versionId && pending) await crmApi.uploadMaterialFile(saved.id, versionId, pending);
+        else if (versionId && removeExisting && existingFile) await crmApi.removeMaterialFile(saved.id, versionId);
+      } catch (e) {
+        toast({ tone: 'danger', title: 'Materiale salvato, ma il file no', description: errorMessage(e, 'Caricamento non riuscito. Riprova da «Modifica».') });
+      }
       onSaved();
     } catch (e) { setServerError(errorMessage(e, 'Salvataggio non riuscito')); setLoading(false); }
   };
@@ -61,17 +106,22 @@ function MaterialFormDialog({ scope, id, material, nested, onClose, onSaved }: {
     <Dialog
       open nested={nested} dismissible={!loading} onOpenChange={o => { if (!o) onClose(); }}
       title={material ? 'Modifica materiale' : 'Nuovo materiale'}
-      description="Si salva solo il link: i file restano dove sono (Drive, YouTube…)."
+      description="Aggiungi un link (Drive, YouTube…) o carica un file da allegare alle email."
       footer={<><Button variant="secondary" onClick={onClose} disabled={loading}>Annulla</Button><Button type="submit" form="material-form" variant="primary" loading={loading}>Salva</Button></>}
     >
       <form id="material-form" noValidate className="flex flex-col gap-4" onSubmit={e => { e.preventDefault(); void submit(); }}>
         <RequiredLegend />
-        <FormErrorSummary errors={errors} labels={{ title: 'Nome', url: 'Link' }} />
+        <FormErrorSummary errors={errors} labels={{ title: 'Nome', url: 'Link', file: 'File' }} />
         {serverError && <Alert tone="danger">{serverError}</Alert>}
         <Field label="Nome" required error={errors.title}><Input name="title" value={title} onChange={e => setTitle(e.target.value)} maxLength={200} disabled={loading} /></Field>
-        <Field label="Link" required error={errors.url}
-          hint={material ? 'Corregge il link della versione più recente. Per un nuovo link usa «Versioni».' : 'Controlla che il link sia condiviso con chi lo riceverà.'}>
+        <Field label="Link" error={errors.url}
+          hint={material ? 'Facoltativo se c\'è un file. Corregge la versione più recente: per una nuova versione usa «Versioni».' : 'Facoltativo se carichi un file. Controlla che il link sia condiviso con chi lo riceverà.'}>
           <Input name="url" type="url" inputMode="url" value={url} onChange={e => setUrl(e.target.value)} disabled={loading} />
+        </Field>
+        <Field label="File" htmlFor="material-file" error={errors.file}>
+          <FileUploadField id="material-file" value={shown} accept={FILE_ACCEPT} maxBytes={MAX_FILE_BYTES} error={fileError} disabled={loading}
+            onSelect={select} onRemove={() => setConfirmRemove(true)}
+            onDownload={!pending && existingFile && !removeExisting && material && latest ? () => download(material.id, latest.id, existingFile.fileName) : undefined} />
         </Field>
         <Field label="Tipo"><Select value={kind} onChange={e => setKind(e.target.value as MaterialKindKey)} options={KINDS.map(k => ({ value: k, label: k }))} disabled={loading} /></Field>
         <Field label="Visibilità" hint="Un materiale interno non va inviato fuori dal team.">
@@ -79,6 +129,11 @@ function MaterialFormDialog({ scope, id, material, nested, onClose, onSaved }: {
         </Field>
         <Field label="Note"><Textarea value={notes} onChange={e => setNotes(e.target.value)} maxLength={1000} disabled={loading} /></Field>
       </form>
+      {confirmRemove && (
+        <ConfirmDialog open nested onOpenChange={o => { if (!o) setConfirmRemove(false); }} tone="danger"
+          title="Rimuovere il file?" description="Il link, se presente, resta. La rimozione avviene al salvataggio." confirmLabel="Rimuovi"
+          onConfirm={() => { if (pending) setPending(null); else setRemoveExisting(true); setFileError(null); }} />
+      )}
     </Dialog>
   );
 }
@@ -93,6 +148,9 @@ function MaterialVersionsDialog({ material, nested, onClose, onChanged }: {
   const [urlError, setUrlError] = useState('');
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [newFile, setNewFile] = useState<File | null>(null);
+  const [fileError, setFileError] = useState<string | null>(null);
+  const download = useFileDownload();
 
   const run = async (key: string, action: () => Promise<Material>, ok: string) => {
     setBusy(key);
@@ -103,9 +161,25 @@ function MaterialVersionsDialog({ material, nested, onClose, onChanged }: {
   };
 
   const add = async () => {
-    if (!HTTP_RE.test(url.trim())) { setUrlError('Inserisci un indirizzo che inizi con https:// (o http://).'); return; }
+    if (url.trim() !== '' && !HTTP_RE.test(url.trim())) { setUrlError('Inserisci un indirizzo che inizi con https:// (o http://).'); return; }
+    if (url.trim() === '' && !newFile) { setUrlError(NEED_LINK_OR_FILE); return; }
     setUrlError('');
-    if (await run('new', () => crmApi.createMaterialVersion(material.id, { url: url.trim(), notes: notes.trim() || null }), 'Versione aggiunta')) { setUrl(''); setNotes(''); }
+    const file = newFile;
+    const ok = await run('new', async () => {
+      const m = await crmApi.createMaterialVersion(material.id, { url: url.trim() || null, notes: notes.trim() || null });
+      const created = m.versions[0];
+      if (file && created) {
+        try {
+          const uv = await crmApi.uploadMaterialFile(m.id, created.id, file);
+          return { ...m, versions: m.versions.map(v => (v.id === uv.id ? uv : v)) };
+        } catch (e) {
+          onChanged(m);
+          throw e;
+        }
+      }
+      return m;
+    }, 'Versione aggiunta');
+    if (ok) { setUrl(''); setNotes(''); setNewFile(null); setFileError(null); }
   };
 
   return (
@@ -125,10 +199,14 @@ function MaterialVersionsDialog({ material, nested, onClose, onChanged }: {
                   Versione {v.number}
                   {v.isApproved && <Badge tone="ok" icon={BadgeCheck}>Approvata</Badge>}
                 </p>
-                <p className="truncate text-caption text-ink-muted">{hostOf(v.url)} · {formatDate(v.createdAt)}{v.notes ? ` · ${v.notes}` : ''}</p>
+                <p className="truncate text-caption text-ink-muted">{v.url ? `${hostOf(v.url)} · ` : ''}{formatDate(v.createdAt)}{v.notes ? ` · ${v.notes}` : ''}</p>
+                <p className="flex flex-wrap items-center gap-x-3 text-caption text-ink-muted"><SourceBadges url={v.url} file={v.file} /></p>
+                {v.file && <p className="truncate text-caption text-ink-muted" title={v.file.fileName}>{v.file.fileName}</p>}
               </div>
               <div className="flex items-center gap-1">
-                <ButtonExternalLink href={v.url} variant="secondary" size="sm" aria-label={`Apri la versione ${v.number}`}>Apri</ButtonExternalLink>
+                {v.url && <ButtonExternalLink href={v.url} variant="secondary" size="sm" aria-label={`Apri la versione ${v.number}`}>Apri</ButtonExternalLink>}
+                {v.file && <Button size="sm" variant="secondary" leadingIcon={Download} aria-label={`Scarica la versione ${v.number}: ${v.file.fileName}`}
+                  onClick={() => download(material.id, v.id, v.file?.fileName ?? 'allegato')}>Scarica</Button>}
                 {v.isApproved ? (
                   <Button size="sm" variant="ghost" loading={busy === `rm-${v.id}`} disabled={busy !== null}
                     onClick={() => { void run(`rm-${v.id}`, () => crmApi.removeMaterialApproval(material.id), 'Approvazione rimossa'); }}>Togli approvazione</Button>
@@ -146,7 +224,13 @@ function MaterialVersionsDialog({ material, nested, onClose, onChanged }: {
         <p className="text-caption text-ink-muted-strong">Una versione approvata o l'unica versione non si possono eliminare.</p>
         <form noValidate className="flex flex-col gap-3" onSubmit={e => { e.preventDefault(); void add(); }}>
           <h3 className="font-display text-h3 text-ink">Nuova versione</h3>
-          <Field label="Link" required error={urlError}><Input name="versionUrl" type="url" inputMode="url" value={url} onChange={e => setUrl(e.target.value)} disabled={busy !== null} /></Field>
+          <Field label="Link" hint="Facoltativo se carichi un file." error={urlError}><Input name="versionUrl" type="url" inputMode="url" value={url} onChange={e => setUrl(e.target.value)} disabled={busy !== null} /></Field>
+          <Field label="File" htmlFor="version-file">
+            <FileUploadField id="version-file" value={newFile ? { name: newFile.name, size: newFile.size } : null} accept={FILE_ACCEPT} maxBytes={MAX_FILE_BYTES}
+              error={fileError} disabled={busy !== null} uploading={busy === 'new' && !!newFile}
+              onSelect={f => { const err = validateFile(f); setFileError(err); if (!err) { setNewFile(f); setUrlError(''); } }}
+              onRemove={() => { setNewFile(null); setFileError(null); }} />
+          </Field>
           <Field label="Note sulla versione"><Input value={notes} onChange={e => setNotes(e.target.value)} maxLength={1000} disabled={busy !== null} /></Field>
           <div><Button type="submit" variant="primary" size="sm" leadingIcon={Plus} loading={busy === 'new'} disabled={busy !== null && busy !== 'new'}>Aggiungi versione</Button></div>
         </form>
@@ -170,8 +254,9 @@ export function MaterialsPanel({ scope, id, nested, emptyHint }: Props) {
   const [dialog, setDialog] = useState<{ material?: Material } | null>(null);
   const [versionsId, setVersionsId] = useState<string | null>(null);
   const [del, setDel] = useState<Material | null>(null);
+  const download = useFileDownload();
 
-  const copy = async (m: Material) => {
+  const copy = async (m: Material & { url: string }) => {
     try { await navigator.clipboard.writeText(m.url); toast({ tone: 'ok', title: 'Link copiato' }); }
     catch { toast({ tone: 'danger', title: 'Non riesco a copiare', description: m.url }); }
   };
@@ -211,12 +296,17 @@ export function MaterialsPanel({ scope, id, nested, emptyHint }: Props) {
                     ? <Badge tone="ok" icon={BadgeCheck}>{`Approvata v${m.approvedVersion}`}</Badge>
                     : <Badge tone="warn">Da approvare</Badge>}
                 </p>
-                <p className="truncate text-caption text-ink-muted">{hostOf(m.url)}{m.versions.length > 1 ? ` · ${m.versions.length} versioni` : ''}{m.notes ? ` · ${m.notes}` : ''}</p>
+                <p className="truncate text-caption text-ink-muted">{m.url ? hostOf(m.url) : ''}{m.versions.length > 1 ? ` · ${m.versions.length} versioni` : ''}{m.notes ? ` · ${m.notes}` : ''}</p>
+                <p className="flex flex-wrap items-center gap-x-3 text-caption text-ink-muted"><SourceBadges url={m.url} file={m.versions[0]?.file ?? null} /></p>
               </div>
-              <div className="flex items-center gap-1">
-                <ButtonExternalLink href={m.url} variant="secondary" size="sm" aria-label={`Apri: ${m.title}`}>Apri</ButtonExternalLink>
+              <div className="flex flex-wrap items-center gap-1">
+                {m.url && <ButtonExternalLink href={m.url} variant="secondary" size="sm" aria-label={`Apri: ${m.title}`}>Apri</ButtonExternalLink>}
+                {m.versions[0]?.file && (
+                  <Button size="sm" variant="secondary" leadingIcon={Download} aria-label={`Scarica: ${m.title}`}
+                    onClick={() => download(m.id, m.versions[0].id, m.versions[0].file?.fileName ?? 'allegato')}>Scarica</Button>
+                )}
                 <IconButton label={`Versioni: ${m.title}`} icon={History} size="sm" onClick={() => setVersionsId(m.id)} />
-                <IconButton label={`Copia link: ${m.title}`} icon={Copy} size="sm" onClick={() => { void copy(m); }} />
+                {m.url && <IconButton label={`Copia link: ${m.title}`} icon={Copy} size="sm" onClick={() => { void copy({ ...m, url: m.url ?? '' }); }} />}
                 <IconButton label={`Modifica: ${m.title}`} icon={Pencil} size="sm" onClick={() => setDialog({ material: m })} />
                 <IconButton label={`Elimina: ${m.title}`} icon={Trash2} size="sm" variant="danger" onClick={() => setDel(m)} />
               </div>
@@ -235,7 +325,7 @@ export function MaterialsPanel({ scope, id, nested, emptyHint }: Props) {
       {del && (
         <ConfirmDialog
           open nested={nested} onOpenChange={o => { if (!o) setDel(null); }} tone="danger"
-          title="Eliminare il materiale?" description={`Verrà rimosso il link «${del.title}». Il file originale non viene toccato.`}
+          title="Eliminare il materiale?" description={`Verrà rimosso «${del.title}» con le sue versioni e gli eventuali file caricati. I file esterni al link non vengono toccati.`}
           confirmLabel="Elimina"
           onConfirm={async () => { await crmApi.deleteMaterial(del.id); toast({ tone: 'ok', title: 'Materiale eliminato' }); q.reload(); }}
         />

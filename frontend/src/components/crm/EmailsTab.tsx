@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Copy, ExternalLink, Inbox, Link2, Mail, MailOpen, PenLine, Send } from 'lucide-react';
+import { Copy, Download, ExternalLink, Inbox, Link2, Mail, MailOpen, PenLine, Send } from 'lucide-react';
 import { crmApi } from '../../api/crmApi';
-import type { Contact, Email, EmailQuery, EmailTemplate } from '../../api/crmTypes';
+import type { Contact, Email, EmailQuery, EmailTemplate, RenderedMaterial } from '../../api/crmTypes';
 import { useCrmQuery } from '../../hooks/useCrmQuery';
 import { errorMessage } from '../../lib/crm-errors';
+import { MAX_EML_ATTACHMENTS_BYTES } from '../../lib/crm-attachments';
 import { contactName, formatDateTime } from '../../lib/crm-format';
 import { Alert } from '../ui/Alert';
 import { Badge } from '../ui/Badge';
@@ -17,6 +18,7 @@ import { Select } from '../ui/Select';
 import { LoadingRegion, Skeleton } from '../ui/Skeleton';
 import { Textarea } from '../ui/Textarea';
 import { useToast } from '../ui/toast-context';
+import { AttachmentCandidateList } from './AttachmentCandidateList';
 
 async function copyText(text: string): Promise<boolean> {
   try { await navigator.clipboard.writeText(text); return true; } catch { return false; }
@@ -171,7 +173,11 @@ export function EmailDraftDialog({ opportunityId, contacts, onClose }: { opportu
   const { toast } = useToast();
   const [templateId, setTemplateId] = useState('');
   const [contactId, setContactId] = useState(contacts.find(c => c.email)?.id ?? '');
-  const [draft, setDraft] = useState<{ to: string; subject: string; body: string; missing: string[] } | null>(null);
+  const [draft, setDraft] = useState<{ to: string; subject: string; body: string; missing: string[]; materials: RenderedMaterial[]; warnings: string[] } | null>(null);
+  const [selected, setSelected] = useState<string[]>([]);
+  const [building, setBuilding] = useState(false);
+  const [emlError, setEmlError] = useState<string | null>(null);
+  const [downloaded, setDownloaded] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -183,9 +189,25 @@ export function EmailDraftDialog({ opportunityId, contacts, onClose }: { opportu
     setError(null);
     try {
       const d = await crmApi.renderEmailTemplate(effectiveId, { opportunityId, contactId: contactId || null });
-      setDraft({ to: d.to, subject: d.subject, body: d.body, missing: d.missingFields });
+      setDraft({ to: d.to, subject: d.subject, body: d.body, missing: d.missingFields, materials: d.materials ?? [], warnings: d.warnings ?? [] });
+      setSelected((d.materials ?? []).map(m => m.materialId));
+      setEmlError(null);
+      setDownloaded(false);
     } catch (e) { setError(errorMessage(e, 'Non riesco a preparare la bozza')); }
     setLoading(false);
+  };
+  const selectedBytes = (draft?.materials ?? []).filter(m => m.file && selected.includes(m.materialId)).reduce((n, m) => n + (m.file?.sizeBytes ?? 0), 0);
+  const overLimit = selectedBytes > MAX_EML_ATTACHMENTS_BYTES;
+  const buildEml = async () => {
+    if (overLimit || building) return;
+    setBuilding(true);
+    setEmlError(null);
+    try {
+      await crmApi.downloadEmailEml(effectiveId, { opportunityId, contactId: contactId || null, materialIds: selected });
+      setDownloaded(true);
+      toast({ tone: 'ok', title: 'Bozza scaricata: aprila con il tuo programma di posta' });
+    } catch (e) { setEmlError(errorMessage(e, 'Non riesco a preparare la bozza .eml')); }
+    setBuilding(false);
   };
   const copy = async (what: string, text: string) => {
     const ok = await copyText(text);
@@ -195,7 +217,7 @@ export function EmailDraftDialog({ opportunityId, contacts, onClose }: { opportu
   return (
     <Dialog
       open nested size="lg" onOpenChange={o => { if (!o) onClose(); }} title="Scrivi email"
-      description="Questa è una bozza: copiala e inviala dal tuo programma di posta. L'app non invia nulla."
+      description="Nessun invio automatico: scarichi una bozza, la controlli e la invii dal tuo programma di posta (Outlook, Thunderbird)."
       footer={<Button variant="secondary" onClick={onClose}>Chiudi</Button>}
     >
       <div className="flex flex-col gap-4">
@@ -225,11 +247,20 @@ export function EmailDraftDialog({ opportunityId, contacts, onClose }: { opportu
                   <Field label="Destinatario (a)"><Input readOnly value={draft.to} /></Field>
                   <Field label="Oggetto"><Input value={draft.subject} onChange={e => setDraft({ ...draft, subject: e.target.value })} /></Field>
                   <Field label="Testo" hint="Le modifiche valgono solo per questa bozza."><Textarea rows={10} value={draft.body} onChange={e => setDraft({ ...draft, body: e.target.value })} /></Field>
+                  {(draft.materials.length > 0 || draft.warnings.length > 0) && (
+                    <AttachmentCandidateList candidates={draft.materials} selectedIds={selected} warnings={draft.warnings}
+                      maxBytes={MAX_EML_ATTACHMENTS_BYTES} onToggle={(id, on) => setSelected(s => (on ? [...s, id] : s.filter(x => x !== id)))} />
+                  )}
+                  {emlError && <Alert tone="danger" action={{ label: 'Riprova', onClick: () => { void buildEml(); } }}>{emlError}</Alert>}
                   <div className="flex flex-wrap gap-2">
                     <Button variant="secondary" leadingIcon={Copy} onClick={() => { void copy('Oggetto', draft.subject); }}>Copia oggetto</Button>
-                    <Button variant="primary" leadingIcon={Copy} onClick={() => { void copy('Testo', draft.body); }}>Copia testo</Button>
+                    <Button variant="secondary" leadingIcon={Copy} onClick={() => { void copy('Testo', draft.body); }}>Copia testo</Button>
+                    <Button variant="primary" leadingIcon={Download} loading={building} aria-disabled={overLimit || building || undefined}
+                      aria-describedby={overLimit ? 'eml-over' : undefined} onClick={() => { void buildEml(); }}>{building ? 'Preparazione…' : 'Prepara email (.eml)'}</Button>
                     {draft.to && <Button variant="ghost" leadingIcon={ExternalLink} onClick={() => { void copy('Destinatario', draft.to); }}>Copia destinatario</Button>}
                   </div>
+                  {overLimit && <p id="eml-over" className="text-caption text-danger">Gli allegati superano il limite: deseleziona un file per scaricare la bozza.</p>}
+                  {downloaded && <p role="status" className="text-caption text-ink-muted">Hai inviato l'email? Registra l'invio tra le email collegate alla trattativa.</p>}
                 </div>
               )}
             </>

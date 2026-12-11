@@ -165,16 +165,17 @@ export interface IcsImportResult {
 
 export type MaterialKindKey = 'Video' | 'Audio' | 'Documento' | 'Immagine' | 'Altro';
 export interface Material {
-  id: string; productionId: string | null; opportunityId: string | null; title: string; url: string; kind: MaterialKindKey;
+  id: string; productionId: string | null; opportunityId: string | null; title: string; url: string | null; kind: MaterialKindKey;
   notes: string | null; createdAt: string; updatedAt: string;
   visibility: MaterialVisibility; approvedVersionId: string | null; approvedVersion: number | null; approvedAt: string | null;
   versions: MaterialVersion[];
 }
 export type MaterialVisibility = 'Interno' | 'Condivisibile';
-export interface MaterialVersion { id: string; number: number; url: string; notes: string | null; isApproved: boolean; createdAt: string }
-export interface MaterialVersionRequest { url: string; notes?: string | null }
+export interface MaterialFile { fileName: string; contentType: string; sizeBytes: number }
+export interface MaterialVersion { id: string; number: number; url: string | null; notes: string | null; isApproved: boolean; createdAt: string; file: MaterialFile | null }
+export interface MaterialVersionRequest { url?: string | null; notes?: string | null }
 export interface MaterialQuery { visibility?: MaterialVisibility; approved?: boolean }
-export interface MaterialRequest { title: string; url: string; kind?: MaterialKindKey; notes?: string | null; visibility?: MaterialVisibility }
+export interface MaterialRequest { title: string; url?: string | null; kind?: MaterialKindKey; notes?: string | null; visibility?: MaterialVisibility }
 
 export interface FollowUpSettings { enabled: boolean; cron: string; timeZone: string; firstReminderDays: number; secondReminderDays: number }
 export interface DistributionSettings { followUp: FollowUpSettings; lossReasons: string[] }
@@ -201,9 +202,16 @@ export interface Email {
   contactId: string | null; linkSource: 'Thread' | 'Address' | 'Manual' | null; webmailUrl: string | null;
 }
 export interface EmailQuery { opportunityId?: string; contactId?: string; unlinked?: boolean; q?: string; page?: number; pageSize?: number }
-export interface EmailTemplate { id: string; name: string; subject: string; body: string; stage: StageKey | null; createdAt: string; updatedAt: string }
-export interface EmailTemplateRequest { name: string; subject?: string | null; body: string; stage?: StageKey | null }
-export interface EmailDraft { to: string; subject: string; body: string; missingFields: string[] }
+export interface EmailTemplate { id: string; name: string; subject: string; body: string; stage: StageKey | null; createdAt: string; updatedAt: string; attachmentKinds: MaterialKindKey[] }
+export interface EmailTemplateRequest { name: string; subject?: string | null; body: string; stage?: StageKey | null; attachmentKinds?: MaterialKindKey[] }
+export interface RenderedMaterial {
+  materialId: string; title: string; kind: MaterialKindKey; versionId: string; versionNumber: number;
+  url: string | null; file: { fileName: string; sizeBytes: number } | null;
+}
+export interface EmailDraft {
+  to: string; subject: string; body: string; missingFields: string[]; materials: RenderedMaterial[]; warnings: string[];
+}
+export interface EmlRequest { opportunityId: string; contactId?: string | null; materialIds?: string[] }
 
 export interface ConversionReport {
   stages: { stage: StageKey; kind: StageKindKey; current: number; reached: number; conversionFromPrevious: number | null }[];

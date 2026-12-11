@@ -172,12 +172,37 @@ public class EmailSyncService(
     }
 }
 
+/// <summary>Candidati allegato: materiali condivisibili del tipo richiesto, con la versione approvata.</summary>
+public static class MaterialCandidates
+{
+    public record Candidate(Material Material, MaterialVersion Version);
+
+    public static List<Candidate> Select(IEnumerable<Material> materials, IReadOnlyCollection<MaterialKind> kinds, List<string> warnings)
+    {
+        var result = new List<Candidate>();
+        foreach (var m in materials.Where(m => m.Visibility == MaterialVisibility.Condivisibile && kinds.Contains(m.Kind))
+                     .OrderBy(m => m.Title, StringComparer.CurrentCultureIgnoreCase))
+        {
+            var v = m.ApprovedVersionId is { } id ? m.Versions.FirstOrDefault(x => x.Id == id) : null;
+            if (v is null) { warnings.Add($"«{m.Title}»: nessuna versione approvata"); continue; }
+            if (v.Url.Length == 0 && !v.HasFile) { warnings.Add($"«{m.Title}»: la versione approvata non ha ne' link ne' file"); continue; }
+            result.Add(new Candidate(m, v));
+        }
+        return result;
+    }
+
+    public static RenderedMaterialDto ToDto(Candidate c) => new(c.Material.Id, c.Material.Title, c.Material.Kind, c.Version.Id,
+        c.Version.Number, c.Version.Url.Length == 0 ? null : c.Version.Url,
+        c.Version.HasFile ? new RenderedFileDto(c.Version.FileName ?? "allegato", c.Version.SizeBytes ?? 0) : null);
+}
+
 /// <summary>Compila un modello con i dati di opportunita' e referente. Solo bozza: nessuna spedizione.</summary>
 public static class EmailTemplateRenderer
 {
     public static EmailDraftDto Render(EmailTemplate t, string organization, string campaign, string? production,
-        CrmContact? contact)
+        CrmContact? contact, IReadOnlyList<RenderedMaterialDto>? materials = null, IReadOnlyList<string>? warnings = null)
     {
+        materials ??= [];
         var missing = new List<string>();
         string Fill(string text)
         {
@@ -200,6 +225,19 @@ public static class EmailTemplateRenderer
             Rep("nome", contact?.FirstName, "nome referente");
             return sb.ToString();
         }
-        return new EmailDraftDto(contact?.Email ?? "", Fill(t.Subject), Fill(t.Body), missing);
+
+        var list = MaterialsList(materials);
+        // Il testo dei materiali puo' contenere graffe: riempi i segnaposto sul modello, poi inserisci l'elenco.
+        const string marker = "\u0001MATERIALI\u0001";
+        var withMarker = t.Body.Contains("{{materiali}}", StringComparison.OrdinalIgnoreCase)
+            ? System.Text.RegularExpressions.Regex.Replace(t.Body, @"\{\{materiali\}\}", marker,
+                System.Text.RegularExpressions.RegexOptions.IgnoreCase)
+            : list.Length > 0 ? t.Body.TrimEnd() + "\n\n" + marker : t.Body;
+        var filled = Fill(withMarker).Replace(marker, list);
+        return new EmailDraftDto(contact?.Email ?? "", Fill(t.Subject), filled, missing, materials, warnings ?? []);
     }
+
+    /// <summary>"- Titolo: url" per i link, "- Titolo (in allegato)" per i soli file.</summary>
+    public static string MaterialsList(IReadOnlyList<RenderedMaterialDto> materials) =>
+        string.Join("\n", materials.Select(m => m.Url is { } u ? $"- {m.Title}: {u}" : $"- {m.Title} (in allegato)"));
 }
