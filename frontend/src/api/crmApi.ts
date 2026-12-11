@@ -2,11 +2,11 @@ import { getAuthToken, refreshAuthToken } from '../auth/keycloak';
 import { apiKeyHeaders, handleUnauthorized } from '../auth/apiKey';
 import type {
   CalendarFeed, Activity, ActivityOverview, ActivityRequest, CalendarEvent, Campaign, ChangeStageRequest, Contact, ContactRequest,
-  ConversionReport, CrmMeta, Email, EmailDraft, EmailQuery, EmailTemplate, EmailTemplateRequest, Engagement,
+  ConversionReport, CrmMeta, Email, EmailDraft, EmailQuery, EmailTemplate, EmlRequest, EmailTemplateRequest, Engagement,
   EngagementRequest, IcsImportResult, ImapSettings, ImapSettingsRequest, ImapTestResult, Material, MaterialRequest,
   OpportunityDetail, OpportunityRequest, OpportunitySummary, Organization, OrganizationDetail, OrganizationQuery,
   OrganizationRequest, OrganizationSummary, Paged, PipelineReport, PriorityKey, Proposal, ProposalRequest, Replica,
-  DistributionSettings, MaterialQuery, MaterialVersionRequest, NextStepKey, NextStepSuggestion, ReliabilityKey, ReplicaActualsRequest, ReplicaCompleteResult, ReplicaRequest, ReportQuery, StageKey, TimesReport, Todo,
+  DistributionSettings, MaterialQuery, MaterialVersion, MaterialVersionRequest, NextStepKey, NextStepSuggestion, ReliabilityKey, ReplicaActualsRequest, ReplicaCompleteResult, ReplicaRequest, ReportQuery, StageKey, TimesReport, Todo,
 } from './crmTypes';
 import type { TeatroContact } from './types';
 
@@ -53,12 +53,16 @@ async function call<T>(url: string, options?: RequestInit): Promise<T> {
 }
 
 /** Scarica un file (CSV, .ics) con l'autenticazione e lo salva col nome indicato. */
-async function downloadFile(path: string, fallbackName: string): Promise<void> {
+async function downloadFile(path: string, fallbackName: string, init?: { method?: string; json?: unknown }): Promise<void> {
   await refreshAuthToken();
   const token = getAuthToken();
-  const res = await fetch(`${BASE}${path}`, { headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}), ...apiKeyHeaders() } });
+  const res = await fetch(`${BASE}${path}`, { method: init?.method, body: init?.json !== undefined ? JSON.stringify(init.json) : undefined, headers: { ...(init?.json !== undefined ? { 'Content-Type': 'application/json' } : {}), ...(token ? { Authorization: `Bearer ${token}` } : {}), ...apiKeyHeaders() } });
   if (res.status === 401) handleUnauthorized();
-  if (!res.ok) throw new CrmApiError(res.status, `Download non riuscito (${res.status})`, null);
+  if (!res.ok) {
+    let msg = `Download non riuscito (${res.status})`;
+    try { const b = await res.json() as { error?: unknown }; if (typeof b.error === 'string') msg = b.error; } catch { /* corpo non JSON */ }
+    throw new CrmApiError(res.status, msg, null);
+  }
   const blob = await res.blob();
   const cd = res.headers.get('content-disposition') ?? '';
   const name = /filename\*?=(?:UTF-8'')?"?([^";]+)"?/i.exec(cd)?.[1];
@@ -72,12 +76,12 @@ async function downloadFile(path: string, fallbackName: string): Promise<void> {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-async function uploadFile<T>(path: string, file: File): Promise<T> {
+async function uploadFile<T>(path: string, file: File, method: 'POST' | 'PUT' = 'POST'): Promise<T> {
   await refreshAuthToken();
   const token = getAuthToken();
   const form = new FormData();
   form.append('file', file);
-  const res = await fetch(`${BASE}${path}`, { method: 'POST', body: form, headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}), ...apiKeyHeaders() } });
+  const res = await fetch(`${BASE}${path}`, { method, body: form, headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}), ...apiKeyHeaders() } });
   if (res.status === 401) handleUnauthorized();
   const text = await res.text();
   let body: Record<string, unknown> | null = null;
@@ -153,6 +157,11 @@ export const crmApi = {
   removeMaterialApproval: (id: string) => request<Material>(`/materials/${id}/approval`, { method: 'DELETE' }),
   deleteMaterialVersion: (id: string, versionId: string) => request<Material>(`/materials/${id}/versions/${versionId}`, { method: 'DELETE' }),
 
+  uploadMaterialFile: (id: string, versionId: string, file: File) =>
+    uploadFile<MaterialVersion>(`/materials/${id}/versions/${versionId}/file`, file, 'PUT'),
+  removeMaterialFile: (id: string, versionId: string) => request<void>(`/materials/${id}/versions/${versionId}/file`, { method: 'DELETE' }),
+  downloadMaterialFile: (id: string, versionId: string, fallbackName: string) => downloadFile(`/materials/${id}/versions/${versionId}/file`, fallbackName),
+
   getDistributionSettings: () => request<DistributionSettings>('/settings/distribuzione'),
   saveDistributionSettings: (r: DistributionSettings) => request<DistributionSettings>('/settings/distribuzione', json('PUT', r)),
   getNextStep: (step: NextStepKey, from?: string) => request<NextStepSuggestion>(`/next-step${qs({ step, from })}`),
@@ -182,6 +191,7 @@ export const crmApi = {
   deleteEmailTemplate: (id: string) => request<void>(`/email-templates/${id}`, { method: 'DELETE' }),
   renderEmailTemplate: (id: string, r: { opportunityId: string; contactId?: string | null }) =>
     request<EmailDraft>(`/email-templates/${id}/render`, json('POST', r)),
+  downloadEmailEml: (id: string, r: EmlRequest) => downloadFile(`/email-templates/${id}/eml`, 'bozza.eml', { method: 'POST', json: r }),
 
   getConversionReport: (q: ReportQuery) => request<ConversionReport>(`/reports/conversion${qs({ ...q })}`),
   getTimesReport: (q: ReportQuery) => request<TimesReport>(`/reports/times${qs({ ...q })}`),

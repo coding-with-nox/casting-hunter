@@ -341,6 +341,7 @@ public class CastingRadarDbContext(DbContextOptions<CastingRadarDbContext> optio
             e.HasKey(x => x.Id);
             e.Property(x => x.Id).ValueGeneratedNever();
             e.Property(x => x.Url).IsRequired();
+            e.Property(x => x.StorageKey).HasMaxLength(64);
             e.HasIndex(x => new { x.MaterialId, x.Number }).IsUnique();
             e.HasIndex(x => x.OwnerId);
         });
@@ -400,6 +401,18 @@ public class CastingRadarDbContext(DbContextOptions<CastingRadarDbContext> optio
             e.Property(x => x.Id).ValueGeneratedNever();
             e.Property(x => x.Stage).HasConversion<string>();
             e.Property(x => x.Name).IsRequired();
+            e.Property(x => x.AttachmentKinds)
+                .HasConversion(
+                    v => string.Join(',', v.Select(k => k.ToString())),
+                    v => v.Length == 0
+                        ? new List<MaterialKind>()
+                        : v.Split(',', StringSplitOptions.RemoveEmptyEntries)
+                            .Select(x => Enum.Parse<MaterialKind>(x)).ToList(),
+                    new ValueComparer<List<MaterialKind>>(
+                        (a, b) => a!.SequenceEqual(b!),
+                        v => v.Aggregate(0, (h, k) => HashCode.Combine(h, (int)k)),
+                        v => v.ToList()))
+                .HasDefaultValue(new List<MaterialKind>());
             e.HasIndex(x => x.OwnerId);
         });
     }

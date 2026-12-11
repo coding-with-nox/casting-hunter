@@ -138,21 +138,32 @@ public class EmailTemplate
     public string Body { get; private set; } = string.Empty;
     /// <summary>Fase per cui il modello e' suggerito (facoltativa).</summary>
     public OpportunityStage? Stage { get; private set; }
+    /// <summary>Tipi di materiale (condivisibile, versione approvata) proposti come allegati al modello.</summary>
+    public List<MaterialKind> AttachmentKinds { get; private set; } = [];
     public string? OwnerId { get; private set; }
     public DateTime CreatedAt { get; private set; }
     public DateTime UpdatedAt { get; private set; }
 
     private EmailTemplate() { }
 
-    public static EmailTemplate Create(string name, string subject, string body, OpportunityStage? stage, string? ownerId = null)
+    public static EmailTemplate Create(string name, string subject, string body, OpportunityStage? stage, string? ownerId = null,
+        IEnumerable<MaterialKind>? attachmentKinds = null)
     {
         var t = new EmailTemplate { Id = Guid.NewGuid(), OwnerId = CrmText.Norm(ownerId), CreatedAt = DateTime.UtcNow };
-        t.Update(name, subject, body, stage);
+        t.Update(name, subject, body, stage, attachmentKinds);
         return t;
     }
 
-    public void Update(string name, string subject, string body, OpportunityStage? stage)
+    /// <summary>attachmentKinds null = invariati.</summary>
+    public void Update(string name, string subject, string body, OpportunityStage? stage,
+        IEnumerable<MaterialKind>? attachmentKinds = null)
     {
+        if (attachmentKinds is not null)
+        {
+            var kinds = attachmentKinds.Distinct().ToList();
+            if (kinds.Any(k => !Enum.IsDefined(k))) throw new DomainValidationException("Tipo di materiale non valido.");
+            AttachmentKinds = kinds;
+        }
         if (string.IsNullOrWhiteSpace(name)) throw new DomainValidationException("Il nome e' obbligatorio.");
         if (string.IsNullOrWhiteSpace(body)) throw new DomainValidationException("Il testo e' obbligatorio.");
         Name = name.Trim();

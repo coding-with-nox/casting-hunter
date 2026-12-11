@@ -51,28 +51,37 @@ public record IcsImportResultDto(
     Guid EngagementId, int Imported, int Duplicates, int Skipped, int Recurring, IReadOnlyList<string> Warnings);
 
 // -- Materiali -----------------------------------------------------------------
-public record MaterialVersionDto(Guid Id, int Number, string Url, string? Notes, bool IsApproved, DateTime CreatedAt)
+/// <summary>File caricato su una versione. La chiave di storage non e' mai esposta.</summary>
+public record MaterialFileDto(string FileName, string ContentType, long SizeBytes);
+
+/// <summary>url = null se la versione ha solo il file; file = null se la versione ha solo il link.</summary>
+public record MaterialVersionDto(Guid Id, int Number, string? Url, string? Notes, bool IsApproved, DateTime CreatedAt,
+    MaterialFileDto? File)
 {
     public static MaterialVersionDto From(MaterialVersion v, Guid? approvedId) =>
-        new(v.Id, v.Number, v.Url, v.Notes, v.Id == approvedId, v.CreatedAt);
+        new(v.Id, v.Number, v.Url.Length == 0 ? null : v.Url, v.Notes, v.Id == approvedId, v.CreatedAt, FileOf(v));
+
+    public static MaterialFileDto? FileOf(MaterialVersion v) =>
+        v.HasFile ? new MaterialFileDto(v.FileName ?? "allegato", v.ContentType ?? "application/octet-stream", v.SizeBytes ?? 0) : null;
 }
 
 /// <summary>url = link dell'ultima versione; versions in ordine decrescente di numero; approvedVersion = numero della versione approvata (null se nessuna).</summary>
 public record MaterialDto(
-    Guid Id, Guid? ProductionId, Guid? OpportunityId, string Title, string Url, MaterialKind Kind, string? Notes,
+    Guid Id, Guid? ProductionId, Guid? OpportunityId, string Title, string? Url, MaterialKind Kind, string? Notes,
     DateTime CreatedAt, DateTime UpdatedAt, MaterialVisibility Visibility, Guid? ApprovedVersionId, int? ApprovedVersion,
     DateTime? ApprovedAt, IReadOnlyList<MaterialVersionDto> Versions)
 {
-    public static MaterialDto From(Material m) => new(m.Id, m.ProductionId, m.OpportunityId, m.Title, m.Url, m.Kind,
+    public static MaterialDto From(Material m) => new(m.Id, m.ProductionId, m.OpportunityId, m.Title, m.Url.Length == 0 ? null : m.Url, m.Kind,
         m.Notes, m.CreatedAt, m.UpdatedAt, m.Visibility, m.ApprovedVersionId,
         m.Versions.FirstOrDefault(v => v.Id == m.ApprovedVersionId)?.Number, m.ApprovedAt,
         m.Versions.OrderByDescending(v => v.Number).Select(v => MaterialVersionDto.From(v, m.ApprovedVersionId)).ToList());
 }
 
 /// <summary>visibility omessa = invariata (Interno in creazione). Su PUT, url corregge il link della versione piu' recente.</summary>
-public record MaterialRequest(string Title, string Url, MaterialKind? Kind, string? Notes, MaterialVisibility? Visibility = null);
+public record MaterialRequest(string Title, string? Url, MaterialKind? Kind, string? Notes, MaterialVisibility? Visibility = null);
 
-public record MaterialVersionRequest(string Url, string? Notes);
+/// <summary>url facoltativo se subito dopo si carica un file sulla versione.</summary>
+public record MaterialVersionRequest(string? Url, string? Notes);
 
 // -- Email ---------------------------------------------------------------------
 /// <summary>La password non e' mai restituita: solo hasPassword.</summary>
@@ -108,17 +117,30 @@ public record EmailDto(
 public record EmailLinkRequest(Guid? OpportunityId, Guid? ContactId);
 
 public record EmailTemplateDto(Guid Id, string Name, string Subject, string Body, OpportunityStage? Stage,
-    DateTime CreatedAt, DateTime UpdatedAt)
+    DateTime CreatedAt, DateTime UpdatedAt, IReadOnlyList<MaterialKind> AttachmentKinds)
 {
-    public static EmailTemplateDto From(EmailTemplate t) => new(t.Id, t.Name, t.Subject, t.Body, t.Stage, t.CreatedAt, t.UpdatedAt);
+    public static EmailTemplateDto From(EmailTemplate t) =>
+        new(t.Id, t.Name, t.Subject, t.Body, t.Stage, t.CreatedAt, t.UpdatedAt, t.AttachmentKinds.ToList());
 }
 
-public record EmailTemplateRequest(string Name, string? Subject, string Body, OpportunityStage? Stage);
+/// <summary>attachmentKinds omesso (null) in modifica = invariato.</summary>
+public record EmailTemplateRequest(string Name, string? Subject, string Body, OpportunityStage? Stage,
+    List<MaterialKind>? AttachmentKinds = null);
 
 public record RenderTemplateRequest(Guid OpportunityId, Guid? ContactId);
 
+/// <summary>Come il render; materialIds = sottoinsieme dei candidati (omesso = tutti).</summary>
+public record EmlTemplateRequest(Guid OpportunityId, Guid? ContactId, List<Guid>? MaterialIds = null);
+
+public record RenderedFileDto(string FileName, long SizeBytes);
+
+/// <summary>Materiale candidato come allegato/link: versione approvata di un materiale condivisibile.</summary>
+public record RenderedMaterialDto(Guid MaterialId, string Title, MaterialKind Kind, Guid VersionId, int VersionNumber,
+    string? Url, RenderedFileDto? File);
+
 /// <summary>Bozza da copiare. Nessun invio: il client non ha alcun endpoint per spedire.</summary>
-public record EmailDraftDto(string To, string Subject, string Body, IReadOnlyList<string> MissingFields);
+public record EmailDraftDto(string To, string Subject, string Body, IReadOnlyList<string> MissingFields,
+    IReadOnlyList<RenderedMaterialDto> Materials, IReadOnlyList<string> Warnings);
 
 public record EmailSyncResultDto(int Imported, int Linked, string? Error);
 

@@ -25,6 +25,7 @@ services:
       CastingRadar__Telegram__ChatId: "${TELEGRAM_CHAT_ID:-}"
       Auth__ApiKey: "${CASTINGRADAR_API_KEY:?CASTINGRADAR_API_KEY obbligatoria (es. in .env)}"
       DataProtection__KeysPath: /keys
+      Storage__FilesPath: /files
       App__PublicBaseUrl: "${APP_PUBLIC_BASE_URL:-}"
       # TODO: attivare Keycloak (ruolo castingradar-admin)
       Keycloak__Enabled: "${KEYCLOAK_ENABLED:-false}"
@@ -37,6 +38,8 @@ services:
     volumes:
       # Chiavi Data Protection condivise con il worker (password IMAP cifrate)
       - dpkeys:/keys
+      # File caricati sui materiali (allegati dei modelli email)
+      - files:/files
     depends_on:
       db:
         condition: service_healthy
@@ -61,6 +64,7 @@ services:
         condition: service_healthy
 
 volumes:
+  files:
   dpkeys:
   scrapetmp:
   pgdata:
